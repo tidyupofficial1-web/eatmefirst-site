@@ -14,7 +14,9 @@
     script.src = 'https://gc.zgo.at/count.js';
     script.async = true;
     script.referrerPolicy = 'no-referrer';
-    script.dataset.goatcounter = 'https://eatmefirst.goatcounter.com/count';
+    script.dataset.goatcounter = area === 'app-ortofirst'
+        ? 'https://ortofirst.goatcounter.com/count'
+        : 'https://eatmefirst.goatcounter.com/count';
     script.dataset.goatcounterSettings = JSON.stringify({
         path: '/' + area,
         title: area,
