@@ -10,6 +10,14 @@
         navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
 
     const isOrto = area === 'app-ortofirst';
+    const channels = new Set(['facebook', 'youtube', 'email-circoli']);
+    const params = new URLSearchParams(location.search);
+    const requestedSource = params.get('utm_source');
+    const source = area === 'sito-pubblico' && channels.has(requestedSource) ? requestedSource : '';
+    const referrer = source && params.get('utm_campaign') === 'verifica-canali'
+        ? 'test-' + source
+        : source;
+
     function count() {
         const script = document.createElement('script');
         script.src = 'https://gc.zgo.at/count.js';
@@ -21,7 +29,7 @@
         script.dataset.goatcounterSettings = JSON.stringify({
             path: isOrto ? '/menu' : '/' + area,
             title: isOrto ? 'Menu OrtoFirst' : area,
-            referrer: '',
+            referrer,
             no_events: true
         });
         document.head.append(script);
