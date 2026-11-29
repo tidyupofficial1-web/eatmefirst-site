@@ -194,7 +194,7 @@
 <script defer src="../js/analytics-consenso.js?v=removed-20261116"></script>
 <script defer src="../js/contatore-visite.js" data-visita="apertura"></script>
 <link rel="stylesheet" href="../css/language-picker.css?v=2">
-<script src="../js/accesso-ortofirst-en.js?v=ritorno-orto" data-lang="DE"></script>
+<script src="../js/accesso-ortofirst-en.js?v=ritorno-guide" data-lang="DE"></script>
 <script defer src="../js/contatore-riservato.js?v=orto-menu-1" data-area="app-eatmefirst"></script></head>
 <body>
 
@@ -204,7 +204,7 @@
             if (!localStorage.getItem('eatmefirst_consent_date')) {
                 if (!localStorage.getItem('eatmefirst_consent_date')) if (!localStorage.getItem('eatmefirst_consent_date')) localStorage.setItem('eatmefirst_consent_date', new Date().toISOString());
             }
-            window.location.href = OrtoFirstAccess.target || 'menu.html';
+            window.location.href = OrtoFirstAccess.target || OrtoFirstAccess.eatTarget || 'menu.html';
         }
     </script>
 
@@ -380,7 +380,11 @@
             } else {
                 localStorage.removeItem('eatmefirst_username');
             }
-            if (OrtoFirstAccess.target) location.href = OrtoFirstAccess.target;
+            const destination = OrtoFirstAccess.target || OrtoFirstAccess.eatTarget;
+            if (destination) {
+                event.preventDefault();
+                location.href = destination;
+            }
         }
     </script>
 <p style="text-align:center"><a href="../sito-bozza/DE/privacy-statistiche.html">Zählung der App-Aufrufe</a></p>

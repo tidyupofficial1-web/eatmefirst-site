@@ -12,6 +12,8 @@
     if (lang === 'IT') {
         const current = window.location;
         entry.searchParams.set('pagina', current.pathname + current.search + current.hash);
+    } else if (['EN', 'FR', 'DE', 'ES'].includes(lang)) {
+        entry.searchParams.set('next', location.pathname + location.search + location.hash);
     }
     function accepted() {
         try {
