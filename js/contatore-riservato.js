@@ -14,9 +14,8 @@
     const params = new URLSearchParams(location.search);
     const requestedSource = params.get('utm_source');
     const source = area === 'sito-pubblico' && channels.has(requestedSource) ? requestedSource : '';
-    const referrer = source && params.get('utm_campaign') === 'verifica-canali'
-        ? 'test-' + source
-        : source;
+    const isChannelTest = source !== '' && params.get('utm_campaign') === 'verifica-canali';
+    const referrer = isChannelTest ? 'test-' + source : source;
 
     function count() {
         const script = document.createElement('script');
@@ -30,6 +29,7 @@
             path: isOrto ? '/menu' : '/' + area,
             title: isOrto ? 'Menu OrtoFirst' : area,
             referrer,
+            no_session: isChannelTest,
             no_events: true
         });
         document.head.append(script);
