@@ -14,6 +14,8 @@
         'inventario/index.html', 'operazioni/index.html', 'scarico/index.html',
         'scarico/index vecchio.html', 'scarico/index vecchio 1.html', 'scarico/index vecchio 2.html',
         'spesa/index.html', 'spesa/index vecchio.html', 'statistiche/index.html',
+        'guardaroba/index.html', 'guardaroba/carico.html', 'guardaroba/inventario.html',
+        'guardaroba/scarico.html', 'guardaroba/utilita.html',
         'utilita/index.html', 'abbonamento/index.html', 'abbonamento/collabora-bug-gratis.html',
         'abbonamento/sicurezza-dati-chiavetta.html', 'questionario/index.html'
     ]);

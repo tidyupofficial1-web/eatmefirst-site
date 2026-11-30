@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/accettazione-it.js" data-proteggi></script>
+  <title>Scarico e cambio di stagione · Guardaroba</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    .eva { display: flex; align-items: flex-start; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva p { margin-top: 0; }
+    a, summary { color: #9ee8bb; }
+    label { display: grid; gap: .25rem; margin-block: .6rem; }
+    .place-caption { display: flex; align-items: center; gap: .5rem; }
+    .place-dot { display: inline-grid; place-items: center; min-width: 1.55rem; height: 1.55rem; border-radius: 50%; color: #111; font-weight: 700; }
+    .place-dot[hidden] { display: none; }
+    input, select, button { font: inherit; padding: .5rem; border-radius: .45rem; min-width: 0; }
+    summary, button { cursor: pointer; }
+    fieldset { border: 1px solid #53646d; border-radius: .6rem; margin: 1rem 0; }
+    #destination { border: 2px solid #93ddb0; background: #192922; }
+    #destination legend { color: #b7f4ce; font-weight: 700; }
+    #current { padding: .8rem 1rem; border: 1px solid #53646d; border-radius: .6rem; }
+    #current p { margin: .25rem 0; }
+    dialog { max-width: 32rem; border: 1px solid #93ddb0; border-radius: .6rem; }
+    dialog::backdrop { background: #000a; }
+    button[type=submit] { background: #93ddb0; color: #12181b; font-weight: 700; }
+  </style>
+  <script defer src="scarico.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="carico.html">Carico</a> · <a href="inventario.html">Inventario</a> · <a href="utilita.html">Utilità</a></nav>
+    <h1>Scarico e cambio di stagione</h1>
+    <div class="eva"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>Eva</strong> · Quando tiri fuori qualcosa, segnalo come <strong>In uso</strong>. Quando lo rimetti via, scegli <strong>Conservato</strong>. Puoi aggiornare anche il posto, per esempio dall’armadio al letto. La stagione, le note e la spunta Da valutare restano sulla stessa scheda.</p></div>
+    <p id="demo" hidden>Stai usando dati di esempio. <a href="scarico.html">Apri il tuo guardaroba</a></p>
+    <form id="move">
+      <label>Cerca il capo o l’oggetto <input id="search" type="search" placeholder="Es. trapunta"></label>
+      <label>Articolo trovato <select id="item" required></select></label>
+      <details><summary aria-label="Aiuto per la scelta dell’articolo">?</summary><p>Scegli l’articolo da spostare e controlla la sua ubicazione attuale nel riepilogo.</p></details>
+      <section id="current" aria-label="Scheda attuale" hidden></section>
+      <fieldset id="destination" disabled>
+        <legend>Modifiche da fare</legend>
+        <label>Nuovo stato <select id="state" required><option value="">Scegli</option><option value="in-use">In uso</option><option value="stored">Conservato</option></select></label>
+        <details><summary aria-label="Aiuto per il nuovo stato">?</summary><p>Puoi cambiare lo stato anche lasciando l’articolo nello stesso posto.</p></details>
+        <label><span class="place-caption">Locale <span class="place-dot" id="room-dot" aria-hidden="true" hidden></span></span><select id="room" required></select></label>
+        <details><summary aria-label="Aiuto per il locale">?</summary><p>Scegli prima la camera, il garage o un altro locale già registrato.</p></details>
+        <label><span class="place-caption">Mobile o contenitore <span class="place-dot" id="place-dot" aria-hidden="true" hidden></span></span><select id="place" required></select></label>
+        <details><summary aria-label="Aiuto per il mobile">?</summary><p>L’elenco mostra solo i mobili e i contenitori del locale scelto. Per aggiungerne uno, usa il Carico.</p></details>
+        <label>Posizione precisa (facoltativa) <input id="position" maxlength="120"></label>
+        <details><summary aria-label="Aiuto per la posizione precisa">?</summary><p>Se cambi mobile, indica dove cercare nel nuovo posto. Per esempio, nel cassetto in alto.</p></details>
+        <button type="submit">Salva spostamento</button>
+      </fieldset>
+    </form>
+    <p id="status" role="status"></p>
+    <dialog id="preview" aria-labelledby="preview-title">
+      <h2 id="preview-title">Anteprima dello spostamento</h2>
+      <p id="preview-item"></p>
+      <p><strong>Prima</strong><br><span id="before"></span></p>
+      <p><strong>Dopo</strong><br><span id="after"></span></p>
+      <button id="back" type="button" autofocus>Torna alle modifiche</button>
+      <button id="confirm" type="button">Conferma e salva</button>
+    </dialog>
+  </main>
+</body>
+</html>

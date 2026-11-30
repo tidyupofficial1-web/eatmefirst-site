@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/accettazione-it.js" data-proteggi></script>
+  <title>Inventario del Guardaroba</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    h1 { line-height: 1.2; }
+    a, summary { color: #9ee8bb; }
+    .eva, .buttons { display: flex; align-items: center; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva { align-items: flex-start; }
+    .eva p { margin: 0 0 .6rem; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin-block: 1rem; }
+    label { display: grid; gap: .25rem; }
+    .filter-help { margin-top: .25rem; }
+    .filter-help summary { width: fit-content; min-width: 1.75rem; padding: .2rem .35rem; }
+    .filter-help p { margin: .15rem 0 .4rem; }
+    input, select, button { font: inherit; padding: .5rem; border-radius: .45rem; min-width: 0; }
+    button, summary { cursor: pointer; }
+    button[aria-pressed=true] { background: #93ddb0; color: #12181b; }
+    ul { list-style: none; padding: 0; }
+    li { padding: .8rem; border: 1px solid #53646d; border-radius: .6rem; margin-bottom: .6rem; }
+    li p { margin: .35rem 0; }
+    mark { border-radius: 50%; padding: .15rem .4rem; color: #111; }
+  </style>
+  <script defer src="tipi.js"></script>
+  <script defer src="inventario.js"></script>
+</head>
+<body>
+  <main>
+    <a href="carico.html">Carico del Guardaroba</a>
+    <h1>Inventario del Guardaroba</h1>
+    <div class="eva">
+      <img src="../../IMG/avatar_eva.png" alt="" width="56" height="56">
+      <div>
+        <p><strong>Eva</strong> · Qui puoi ritrovare quel che hai registrato, dalle scarpe alle trapunte. Sotto il nome vedi il locale, il mobile e, se l’hai annotata, la posizione precisa. Premi sul nome per leggere anche di chi è, se è in uso o conservato e le eventuali note.</p>
+        <p>Puoi combinare i filtri. Per esempio, scegli <strong>I · Inverno</strong> e <strong>Camera matrimoniale</strong> per vedere cosa hai lì per l’inverno. Se ricordi solo un dettaglio, scrivi «verde» nella ricerca. Con <strong>Da valutare</strong> ritrovi tutto quello su cui devi ancora decidere. Per cambiare posto o stato apri <a href="scarico.html">Scarico e cambio di stagione</a>.</p>
+      </div>
+    </div>
+    <p id="demo" hidden>Dati di esempio. <a href="inventario.html">Apri il tuo inventario</a></p>
+    <form id="filters">
+      <div class="filters">
+        <div>
+          <label>Cerca nella descrizione <input name="search" type="search" placeholder="Es. trapunta verde"></label>
+          <details class="filter-help"><summary aria-label="Aiuto per la ricerca nella descrizione">?</summary><p>Scrivi una o più parole della descrizione, per esempio «trapunta verde» o solo «verde».</p></details>
+        </div>
+        <div>
+          <label>Stagione <select name="season"><option value="">T · Tutti</option><option value="I">I · Inverno</option><option value="E">E · Estate</option><option value="A">A · Tutto l’anno</option></select></label>
+          <details class="filter-help"><summary aria-label="Aiuto per la stagione">?</summary><p>I mostra gli articoli invernali, E quelli estivi, A quelli che usi tutto l’anno. T mostra tutte le stagioni.</p></details>
+        </div>
+        <div>
+          <label>Stato <select name="state"><option value="">Tutti gli stati</option><option value="in-use">In uso</option><option value="stored">Conservato</option><option value="unknown">Da indicare</option></select></label>
+          <details class="filter-help"><summary aria-label="Aiuto per lo stato">?</summary><p>Scegli In uso per gli articoli che stai usando, Conservato per quelli messi via o Da indicare per le schede su cui lo stato manca.</p></details>
+        </div>
+        <div>
+          <label>Locale <select name="room"></select></label>
+          <details class="filter-help"><summary aria-label="Aiuto per il locale">?</summary><p>Scegli uno dei locali che hai creato, come Camera matrimoniale o Garage. Nel risultato ritrovi il suo numero e il pallino colorato.</p></details>
+        </div>
+        <div>
+          <label>Mobile o contenitore <select name="place" disabled></select></label>
+          <details class="filter-help"><summary aria-label="Aiuto per il mobile o contenitore">?</summary><p>Scegli prima un locale. Poi puoi limitare la ricerca a un armadio, una cassettiera o un altro posto registrato lì.</p></details>
+        </div>
+        <div>
+          <label>Tipo di abbigliamento <select name="clothing"></select></label>
+          <details class="filter-help"><summary aria-label="Aiuto per il tipo di abbigliamento">?</summary><p>Cerca per tipo, per esempio Scarpe o Guanti. I tipi già associati ad almeno un articolo sono in cima. Scegliendo un tipo di abbigliamento, si azzera il filtro per gli oggetti.</p></details>
+        </div>
+        <div>
+          <label>Tipo di oggetto <select name="object"></select></label>
+          <details class="filter-help"><summary aria-label="Aiuto per il tipo di oggetto">?</summary><p>Cerca per tipo, per esempio Trapunta, Sci o Valigia. I tipi già usati sono in cima. Scegliendo un tipo di oggetto, si azzera il filtro per l’abbigliamento.</p></details>
+        </div>
+        <div>
+          <label>Di chi è <select name="owner"></select></label>
+          <details class="filter-help"><summary aria-label="Aiuto per la persona">?</summary><p>Scegli il nome registrato nella scheda. Se nel Carico hai scritto «Tutti» per gli oggetti condivisi, qui puoi cercare anche quelli.</p></details>
+        </div>
+      </div>
+      <div class="buttons"><button id="review" type="button" aria-pressed="false">Da valutare</button><button type="reset">Azzera filtri</button></div>
+      <details class="filter-help"><summary aria-label="Aiuto per Da valutare e Azzera filtri">?</summary><p>Da valutare azzera la ricerca corrente e mostra tutti gli articoli contrassegnati. Premi di nuovo per disattivarlo. Azzera filtri riapre l’inventario completo.</p></details>
+    </form>
+    <p id="count" role="status"></p>
+    <ul id="results"></ul>
+  </main>
+</body>
+</html>
