@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/accettazione-it.js?v=guardaroba-en" data-lang="EN" data-proteggi></script>
+  <title>Utilities · Wardrobe</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    a { color: #9ee8bb; }
+    section { border: 1px solid #53646d; border-radius: .75rem; padding: 1rem; }
+    .eva { display: flex; align-items: flex-start; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva p { margin-top: 0; }
+    section + section { margin-top: 1rem; }
+    button, input { font: inherit; }
+    button { padding: .5rem .75rem; cursor: pointer; }
+    dialog { max-width: 32rem; margin: auto; }
+    dialog::backdrop { background: #000a; }
+  </style>
+  <script defer src="../../js/storico-it.js"></script>
+  <script defer src="../../js/lancio-gratuito-it.js"></script>
+  <script defer src="utilita.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Wardrobe menu</a> · <a href="carico.html">Add items</a> · <a href="inventario.html">Inventory</a> · <a href="scarico.html">Move items</a></nav>
+    <h1>Wardrobe utilities</h1>
+    <section>
+      <h2>Backup for all apps</h2>
+      <p>A single file contains the EatMeFirst, OrtoFirst, Planner and Wardrobe data saved in this browser. The garden planner is included in OrtoFirst.</p>
+      <p>Automatic saving on your device and restoring your data are free. New exports are free during the launch period. When the subscription comes into effect, it will only be needed to export new copies. You’ll still be able to restore copies you’ve already downloaded.</p>
+      <p><button id="export" type="button">Export everything</button></p>
+      <label>Import everything <input id="import" type="file" accept=".json,application/json"></label>
+      <p>Choose the most recent copy you kept. You’ll see the file date before restoring it.</p>
+    </section>
+    <section>
+      <h2>Clear the wardrobe</h2>
+      <p><button id="empty" type="button">Clear clothes and objects</button> Keep rooms, colours and furniture.</p>
+      <p><button id="reset" type="button">Reset the wardrobe</button> Also remove rooms, colours and furniture.</p>
+    </section>
+    <p id="status" role="status"></p>
+    <section>
+      <h2>Step-by-step demonstration</h2>
+      <div class="eva"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>Eva</strong> · I’ll show you how I set up rooms and furniture, record clothing and other items, find them in the inventory and move a duvet. You can listen to the narration or read the explanations on screen. The demonstration uses sample data.</p></div>
+      <p><a href="carico.html?demo=1#guided-demo">Open Eva’s demonstration</a></p>
+      <ul>
+        <li><a href="carico.html?demo=1&amp;esempio=1">View the completed duvet record</a></li>
+        <li><a href="inventario.html?demo=1">Browse the sample inventory</a></li>
+        <li><a href="scarico.html?demo=1">Try moving the duvet</a></li>
+      </ul>
+    </section>
+  </main>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <button id="cancel" type="button" autofocus>Cancel</button>
+    <button id="apply" type="button">Confirm</button>
+  </dialog>
+</body>
+</html>
