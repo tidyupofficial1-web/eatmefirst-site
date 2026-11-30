@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/accettazione-it.js?v=guardaroba-es" data-lang="ES" data-proteggi></script>
+  <title>Utilidades · Armario</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    a { color: #9ee8bb; }
+    section { border: 1px solid #53646d; border-radius: .75rem; padding: 1rem; }
+    .eva { display: flex; align-items: flex-start; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva p { margin-top: 0; }
+    section + section { margin-top: 1rem; }
+    button, input { font: inherit; }
+    button { padding: .5rem .75rem; cursor: pointer; }
+    dialog { max-width: 32rem; margin: auto; }
+    dialog::backdrop { background: #000a; }
+  </style>
+  <script defer src="../../js/storico-it.js"></script>
+  <script defer src="../../js/lancio-gratuito-it.js"></script>
+  <script defer src="utilita.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Menú del armario</a> · <a href="carico.html">Registro</a> · <a href="inventario.html">Inventario</a> · <a href="scarico.html">Traslados</a></nav>
+    <h1>Utilidades del armario</h1>
+    <section>
+      <h2>Copia de todas las aplicaciones</h2>
+      <p>Un solo archivo reúne los datos de EatMeFirst, OrtoFirst, Agenda y Armario guardados en este navegador. La agenda del huerto está incluida en OrtoFirst.</p>
+      <p>El guardado automático en el dispositivo y la restauración son gratuitos. Las nuevas exportaciones son gratuitas durante la fase de lanzamiento. Cuando entre en vigor la suscripción, solo hará falta para exportar copias nuevas. Podrás seguir restaurando las que ya hayas descargado.</p>
+      <p><button id="export" type="button">Exportar todo</button></p>
+      <label>Importar todo <input id="import" type="file" accept=".json,application/json"></label>
+      <p>Elige la copia más reciente que hayas conservado. Antes de restaurarla, verás la fecha del archivo.</p>
+    </section>
+    <section>
+      <h2>Limpiar el armario</h2>
+      <p><button id="empty" type="button">Vaciar ropa y objetos</button> Conserva las estancias, los colores y los muebles.</p>
+      <p><button id="reset" type="button">Restablecer el armario</button> También elimina las estancias, los colores y los muebles.</p>
+    </section>
+    <p id="status" role="status"></p>
+    <section>
+      <h2>Demostración paso a paso</h2>
+      <div class="eva"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>Eva</strong> · Te enseño cómo preparo las estancias y los muebles, registro ropa y objetos, los encuentro en el inventario y cambio de sitio un edredón. Puedes escuchar la voz o leer las explicaciones en pantalla. La demostración usa datos de ejemplo.</p></div>
+      <p><a href="carico.html?demo=1#guided-demo">Abrir la demostración de Eva</a></p>
+      <ul>
+        <li><a href="carico.html?demo=1&amp;esempio=1">Ver la ficha ya rellenada del edredón</a></li>
+        <li><a href="inventario.html?demo=1">Consultar el inventario de ejemplo</a></li>
+        <li><a href="scarico.html?demo=1">Probar a cambiar de sitio el edredón</a></li>
+      </ul>
+    </section>
+  </main>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <button id="cancel" type="button" autofocus>Cancelar</button>
+    <button id="apply" type="button">Confirmar</button>
+  </dialog>
+</body>
+</html>

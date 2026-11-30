@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/accettazione-it.js?v=guardaroba-es" data-lang="ES" data-proteggi></script>
+  <title>Traslados y cambio de temporada · Armario</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    .eva { display: flex; align-items: flex-start; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva p { margin-top: 0; }
+    a, summary { color: #9ee8bb; }
+    label { display: grid; gap: .25rem; margin-block: .6rem; }
+    .place-caption { display: flex; align-items: center; gap: .5rem; }
+    .place-dot { display: inline-grid; place-items: center; min-width: 1.55rem; height: 1.55rem; border-radius: 50%; color: #111; font-weight: 700; }
+    .place-dot[hidden] { display: none; }
+    input, select, button { font: inherit; padding: .5rem; border-radius: .45rem; min-width: 0; }
+    summary, button { cursor: pointer; }
+    fieldset { border: 1px solid #53646d; border-radius: .6rem; margin: 1rem 0; }
+    #destination { border: 2px solid #93ddb0; background: #192922; }
+    #destination legend { color: #b7f4ce; font-weight: 700; }
+    #current { padding: .8rem 1rem; border: 1px solid #53646d; border-radius: .6rem; }
+    #current p { margin: .25rem 0; }
+    dialog { max-width: 32rem; border: 1px solid #93ddb0; border-radius: .6rem; }
+    dialog::backdrop { background: #000a; }
+    button[type=submit] { background: #93ddb0; color: #12181b; font-weight: 700; }
+  </style>
+  <script defer src="scarico.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="carico.html">Registro</a> · <a href="inventario.html">Inventario</a> · <a href="utilita.html">Utilidades</a></nav>
+    <h1>Traslados y cambio de temporada</h1>
+    <div class="eva"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>Eva</strong> · Cuando saques algo, márcalo como <strong>En uso</strong>. Cuando lo guardes, elige <strong>Guardado</strong>. También puedes cambiar su ubicación, por ejemplo del armario a la cama. La temporada, las notas y la marca «Por revisar» se mantienen en la misma ficha.</p></div>
+    <p id="demo" hidden>Estás usando datos de ejemplo. <a href="scarico.html">Abrir tu armario</a></p>
+    <form id="move">
+      <label>Buscar una prenda o un objeto <input id="search" type="search" placeholder="P. ej., edredón"></label>
+      <label>Artículo encontrado <select id="item" required></select></label>
+      <details><summary aria-label="Ayuda para elegir el artículo">?</summary><p>Elige el artículo que quieres mover y comprueba su ubicación actual en el resumen.</p></details>
+      <section id="current" aria-label="Ficha actual" hidden></section>
+      <fieldset id="destination" disabled>
+        <legend>Cambios que quieres hacer</legend>
+        <label>Nuevo estado <select id="state" required><option value="">Elige</option><option value="in-use">En uso</option><option value="stored">Guardado</option></select></label>
+        <details><summary aria-label="Ayuda para el nuevo estado">?</summary><p>Puedes cambiar el estado aunque el artículo siga en el mismo sitio.</p></details>
+        <label><span class="place-caption">Estancia <span class="place-dot" id="room-dot" aria-hidden="true" hidden></span></span><select id="room" required></select></label>
+        <details><summary aria-label="Ayuda para la estancia">?</summary><p>Elige primero el dormitorio, el garaje u otra estancia que ya hayas registrado.</p></details>
+        <label><span class="place-caption">Mueble o recipiente <span class="place-dot" id="place-dot" aria-hidden="true" hidden></span></span><select id="place" required></select></label>
+        <details><summary aria-label="Ayuda para elegir el mueble">?</summary><p>La lista solo muestra los muebles y recipientes de la estancia elegida. Puedes añadir otro desde Registro.</p></details>
+        <label>Posición exacta (opcional) <input id="position" maxlength="120"></label>
+        <details><summary aria-label="Ayuda para la posición exacta">?</summary><p>Si cambias de mueble, indica dónde buscar en la nueva ubicación. Por ejemplo, en el cajón de arriba.</p></details>
+        <button type="submit">Guardar traslado</button>
+      </fieldset>
+    </form>
+    <p id="status" role="status"></p>
+    <dialog id="preview" aria-labelledby="preview-title">
+      <h2 id="preview-title">Vista previa del traslado</h2>
+      <p id="preview-item"></p>
+      <p><strong>Antes</strong><br><span id="before"></span></p>
+      <p><strong>Después</strong><br><span id="after"></span></p>
+      <button id="back" type="button" autofocus>Volver a los cambios</button>
+      <button id="confirm" type="button">Confirmar y guardar</button>
+    </dialog>
+  </main>
+</body>
+</html>

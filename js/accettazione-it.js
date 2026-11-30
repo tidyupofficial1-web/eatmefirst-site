@@ -4,7 +4,7 @@
     const versione = 'IT-2026-11-28-eat-orto-1';
     window.EatLancioGratuitoIT = true;
     const script = document.currentScript;
-    const lingua = ['EN', 'FR'].includes(script.dataset.lang) ? script.dataset.lang : 'IT';
+    const lingua = ['EN', 'ES', 'FR'].includes(script.dataset.lang) ? script.dataset.lang : 'IT';
     const ingresso = new URL('../' + lingua + '/index.html', script.src);
     const baseApp = new URL('./', ingresso);
     const ultimaApp = 'eatmefirst_ultima_app_it';
