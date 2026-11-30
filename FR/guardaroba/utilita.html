@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/accettazione-it.js?v=guardaroba-fr" data-lang="FR" data-proteggi></script>
+  <title>Utilitaires · Dressing</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    a { color: #9ee8bb; }
+    section { border: 1px solid #53646d; border-radius: .75rem; padding: 1rem; }
+    .eva { display: flex; align-items: flex-start; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva p { margin-top: 0; }
+    section + section { margin-top: 1rem; }
+    button, input { font: inherit; }
+    button { padding: .5rem .75rem; cursor: pointer; }
+    dialog { max-width: 32rem; margin: auto; }
+    dialog::backdrop { background: #000a; }
+  </style>
+  <script defer src="../../js/storico-it.js"></script>
+  <script defer src="../../js/lancio-gratuito-it.js"></script>
+  <script defer src="utilita.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Menu du dressing</a> · <a href="carico.html">Ajout</a> · <a href="inventario.html">Inventaire</a> · <a href="scarico.html">Déplacement</a></nav>
+    <h1>Utilitaires du dressing</h1>
+    <section>
+      <h2>Sauvegarde de toutes les applis</h2>
+      <p>Un seul fichier regroupe les données d’EatMeFirst, d’OrtoFirst, de l’Agenda et du Dressing enregistrées dans ce navigateur. L’agenda du potager est compris dans OrtoFirst.</p>
+      <p>L’enregistrement automatique sur l’appareil et la restauration sont gratuits. Les nouvelles exportations sont gratuites pendant la phase de lancement. Quand l’abonnement entrera en vigueur, il servira uniquement à exporter de nouvelles copies. Tu pourras toujours restaurer celles que tu as déjà téléchargées.</p>
+      <p><button id="export" type="button">Tout exporter</button></p>
+      <label>Tout importer <input id="import" type="file" accept=".json,application/json"></label>
+      <p>Choisis la copie la plus récente que tu as conservée. Avant de restaurer les données, tu verras la date du fichier.</p>
+    </section>
+    <section>
+      <h2>Nettoyer le dressing</h2>
+      <p><button id="empty" type="button">Supprimer les vêtements et objets</button> Conserve les pièces, les couleurs et les meubles.</p>
+      <p><button id="reset" type="button">Réinitialiser le dressing</button> Supprime aussi les pièces, les couleurs et les meubles.</p>
+    </section>
+    <p id="status" role="status"></p>
+    <section>
+      <h2>Démonstration pas à pas</h2>
+      <div class="eva"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>Eva</strong> · Je te montre comment préparer les pièces et les meubles, enregistrer vêtements et objets, les retrouver dans l’inventaire et déplacer une couette. Tu peux écouter la voix ou lire les explications à l’écran. La démonstration utilise des données d’exemple.</p></div>
+      <p><a href="carico.html?demo=1#guided-demo">Ouvrir la démonstration d’Eva</a></p>
+      <ul>
+        <li><a href="carico.html?demo=1&amp;esempio=1">Voir la fiche déjà remplie de la couette</a></li>
+        <li><a href="inventario.html?demo=1">Consulter l’inventaire de démonstration</a></li>
+        <li><a href="scarico.html?demo=1">Essayer de déplacer la couette</a></li>
+      </ul>
+    </section>
+  </main>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <button id="cancel" type="button" autofocus>Annuler</button>
+    <button id="apply" type="button">Confirmer</button>
+  </dialog>
+</body>
+</html>

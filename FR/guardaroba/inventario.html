@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/accettazione-it.js?v=guardaroba-fr" data-lang="FR" data-proteggi></script>
+  <title>Inventaire du dressing</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    h1 { line-height: 1.2; }
+    a, summary { color: #9ee8bb; }
+    .eva, .buttons { display: flex; align-items: center; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva { align-items: flex-start; }
+    .eva p { margin: 0 0 .6rem; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin-block: 1rem; }
+    label { display: grid; gap: .25rem; }
+    .filter-help { margin-top: .25rem; }
+    .filter-help summary { width: fit-content; min-width: 1.75rem; padding: .2rem .35rem; }
+    .filter-help p { margin: .15rem 0 .4rem; }
+    input, select, button { font: inherit; padding: .5rem; border-radius: .45rem; min-width: 0; }
+    button, summary { cursor: pointer; }
+    button[aria-pressed=true] { background: #93ddb0; color: #12181b; }
+    ul { list-style: none; padding: 0; }
+    li { padding: .8rem; border: 1px solid #53646d; border-radius: .6rem; margin-bottom: .6rem; }
+    li p { margin: .35rem 0; }
+    mark { border-radius: 50%; padding: .15rem .4rem; color: #111; }
+  </style>
+  <script defer src="tipi.js"></script>
+  <script defer src="inventario.js"></script>
+</head>
+<body>
+  <main>
+    <a href="carico.html">Ajout au dressing</a>
+    <h1>Inventaire du dressing</h1>
+    <div class="eva">
+      <img src="../../IMG/avatar_eva.png" alt="" width="56" height="56">
+      <div>
+        <p><strong>Eva</strong> · Ici, tu retrouves tout ce que tu as enregistré, des chaussures aux couettes. Sous le nom figurent la pièce, le meuble et, si tu l’as notée, la position précise. Appuie sur le nom pour voir aussi à qui l’article appartient, s’il est utilisé ou rangé et les éventuelles notes.</p>
+        <p>Tu peux combiner les filtres. Par exemple, choisis <strong>H · Hiver</strong> et <strong>Chambre parentale</strong> pour voir ce que tu as dans cette pièce pour l’hiver. Si tu ne te souviens que d’un détail, saisis « vert » dans la recherche. Avec <strong>À revoir</strong> tu retrouves tout ce sur quoi tu dois encore te décider. Pour changer l’emplacement ou l’état, ouvre <a href="scarico.html">Déplacement et changement de saison</a>.</p>
+      </div>
+    </div>
+    <p id="demo" hidden>Données de démonstration. <a href="inventario.html">Ouvrir ton inventaire</a></p>
+    <form id="filters">
+      <div class="filters">
+        <div>
+          <label>Rechercher dans la description <input name="search" type="search" placeholder="Ex. couette verte"></label>
+          <details class="filter-help"><summary aria-label="Aide pour la recherche dans la description">?</summary><p>Saisis un ou plusieurs mots de la description, par exemple « couette verte » ou simplement « verte ».</p></details>
+        </div>
+        <div>
+          <label>Saison <select name="season"><option value="">T · Toutes</option><option value="I">H · Hiver</option><option value="E">É · Été</option><option value="A">A · Toute l’année</option></select></label>
+          <details class="filter-help"><summary aria-label="Aide pour la saison">?</summary><p>H affiche les articles d’hiver, É ceux d’été et A ceux que tu utilises toute l’année. T affiche toutes les saisons.</p></details>
+        </div>
+        <div>
+          <label>État <select name="state"><option value="">Tous les états</option><option value="in-use">En cours d’utilisation</option><option value="stored">Rangé</option><option value="unknown">À préciser</option></select></label>
+          <details class="filter-help"><summary aria-label="Aide pour l’état">?</summary><p>Choisis « En cours d’utilisation » pour les articles que tu utilises, « Rangé » pour ceux que tu as mis de côté ou « À préciser » si la fiche ne renseigne pas l’état.</p></details>
+        </div>
+        <div>
+          <label>Pièce <select name="room"></select></label>
+          <details class="filter-help"><summary aria-label="Aide pour la pièce">?</summary><p>Choisis l’une des pièces que tu as créées, comme la chambre parentale ou le garage. Les résultats affichent son numéro et sa pastille de couleur.</p></details>
+        </div>
+        <div>
+          <label>Meuble ou contenant <select name="place" disabled></select></label>
+          <details class="filter-help"><summary aria-label="Aide pour le meuble ou le contenant">?</summary><p>Choisis d’abord une pièce. Tu peux ensuite limiter la recherche à une armoire, une commode ou un autre rangement enregistré dans cette pièce.</p></details>
+        </div>
+        <div>
+          <label>Type de vêtement <select name="clothing"></select></label>
+          <details class="filter-help"><summary aria-label="Aide pour le type de vêtement">?</summary><p>Recherche par type, par exemple « Chaussures » ou « Gants ». Les types associés à au moins un article apparaissent en premier. Choisir un type de vêtement réinitialise le filtre des objets.</p></details>
+        </div>
+        <div>
+          <label>Type d’objet <select name="object"></select></label>
+          <details class="filter-help"><summary aria-label="Aide pour le type d’objet">?</summary><p>Recherche par type, par exemple « Couette », « Skis » ou « Valise ». Les types déjà utilisés apparaissent en premier. Choisir un type d’objet réinitialise le filtre des vêtements.</p></details>
+        </div>
+        <div>
+          <label>À qui appartient-il ? <select name="owner"></select></label>
+          <details class="filter-help"><summary aria-label="Aide pour la personne">?</summary><p>Choisis le nom enregistré dans la fiche. Si tu as indiqué « Tout le monde » à l’ajout pour les objets partagés, tu peux aussi les rechercher ici.</p></details>
+        </div>
+      </div>
+      <div class="buttons"><button id="review" type="button" aria-pressed="false">À revoir</button><button type="reset">Réinitialiser les filtres</button></div>
+      <details class="filter-help"><summary aria-label="Aide pour les articles à revoir et la réinitialisation des filtres">?</summary><p>« À revoir » efface la recherche en cours et affiche tous les articles marqués. Appuie de nouveau pour désactiver ce filtre. « Réinitialiser les filtres » affiche à nouveau l’inventaire complet.</p></details>
+    </form>
+    <p id="count" role="status"></p>
+    <ul id="results"></ul>
+  </main>
+</body>
+</html>

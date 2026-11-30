@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/accettazione-it.js?v=guardaroba-fr" data-lang="FR" data-proteggi></script>
+  <title>Ajout · Emplacements du dressing</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; background: #12181b; color: #e0e6ed; padding: 1rem; }
+    main { max-width: 44rem; margin: auto; }
+    h1, h2 { line-height: 1.2; }
+    fieldset { border: 1px solid #53646d; border-radius: .75rem; padding: 1rem; }
+    label { display: block; margin: .65rem 0 .25rem; font-weight: 650; }
+    input, select, textarea, button { font: inherit; padding: .45rem .65rem; border-radius: .45rem; }
+    select, textarea { width: 100%; box-sizing: border-box; }
+    input:not([type=color]) { width: 100%; box-sizing: border-box; }
+    button { cursor: pointer; }
+    .save { margin-top: .9rem; background: #93ddb0; color: #12181b; border: 0; font-weight: 700; }
+    details { margin: .25rem 0 .6rem; }
+    summary { cursor: pointer; width: fit-content; color: #9ee8bb; }
+    details p { margin: .25rem 0; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; gap: .5rem; margin-bottom: .45rem; }
+    li button:first-child { flex: 1; color: #14221a; text-align: left; border: 2px solid transparent; }
+    li button[aria-pressed=true] { border-color: white; outline: 2px solid #75df9b; }
+    .palette-row { display: flex; gap: .4rem; padding: .4rem; overflow-x: auto; }
+    .palette-row:empty { display: none; }
+    .swatch { position: relative; flex: 0 0 2rem; margin: 0; cursor: pointer; }
+    .swatch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .swatch span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; font-size: .8rem; font-weight: 750; }
+    .swatch input:checked + span { outline: 2px solid white; outline-offset: 2px; }
+    .swatch input:focus-visible + span { outline: 2px dashed white; outline-offset: 3px; }
+    #selected { min-height: 1.5em; }
+    #locale-list button { display: flex; align-items: center; gap: .65rem; }
+    .locale-code { display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; border-radius: 50%; font-weight: 750; }
+    .place-choice { display: flex; align-items: center; gap: .6rem; background: #202a30; color: inherit; }
+    #setup-locale-list li { align-items: center; }
+    #guided-demo:not([hidden]) { position: sticky; top: 0; z-index: 2; padding: .5rem .7rem; background: #12181b; border-bottom: 1px solid #53646d; }
+    #demo-caption { margin: .35rem 0; }
+    .eva-guide { display: flex; gap: .85rem; align-items: flex-start; }
+    .eva-guide img { border-radius: 50%; }
+    .eva-guide p { margin-top: 0; }
+    #item-list li { align-items: baseline; justify-content: space-between; }
+    #item-list .inventory-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+    #item-list .inventory-actions button { flex: none; color: inherit; }
+    @media (max-width: 38rem) { #item-list li { flex-direction: column; align-items: flex-start; } }
+    :is(input, select, textarea, #inventory-title) { scroll-margin-top: 11rem; }
+  </style>
+  <script defer src="tipi.js"></script>
+  <script defer src="ubicazioni.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Ajout · Emplacements</h1>
+    <p><a href="inventario.html">Ouvrir l’inventaire</a> · <a href="scarico.html">Déplacement et changement de saison</a> · <a href="utilita.html">Utilitaires</a></p>
+    <div id="guided-demo" hidden>
+      <button id="play-demo" type="button">Lancer la démonstration guidée</button>
+      <label><input id="demo-voice" type="checkbox" checked style="width:auto"> Voix d’Eva</label>
+      <p id="demo-caption" role="status"></p>
+    </div>
+    <section id="locale-setup" hidden>
+      <h2>Liste des pièces</h2>
+      <div class="eva-guide">
+        <img src="../../IMG/avatar_eva.png" width="64" height="64" alt="Eva">
+        <div>
+          <p><strong>Eva</strong> · <span id="locale-instruction"></span></p>
+          <p>Commence par les pièces où tu ranges tes affaires. Donne à chacune le nom que tu utilises à la maison, par exemple « Chambre parentale », « Chambre de Gianni » ou « Cave ». Enregistre une pièce à la fois. L’appli lui attribue un numéro et affiche sa couleur dans une pastille de la liste.</p>
+          <p>Avec <strong>Terminer</strong> tu passes aux meubles. Si tu choisis « Chambre parentale », tu peux les appeler « Armoire à six portes » et « Lit coffre ». Les meubles reprennent la couleur de la pièce et sont numérotés à partir de 1 dans chacune.</p>
+        </div>
+      </div>
+      <form id="locale-form">
+        <label for="locale-name"><span class="locale-code" id="next-locale-code"></span> Nom de la pièce</label>
+        <input id="locale-name" required maxlength="80" placeholder="Ex. Chambre parentale">
+        <button class="save">Enregistrer la pièce</button>
+        <button id="locale-done" type="button">Terminer</button>
+      </form>
+      <p id="locale-status" role="status"></p>
+      <ul id="setup-locale-list"></ul>
+      <p><strong>Eva</strong> · Dans les <a href="utilita.html">Utilitaires</a> tu trouveras un dressing de démonstration qui te montre comment créer les pièces et remplir les fiches.</p>
+    </section>
+    <section id="place-step" hidden>
+    <h2>Meubles et contenants</h2>
+    <p><strong>Eva</strong> · <span id="place-instruction">Choisis une pièce pour dresser la liste des meubles et des contenants que tu utilises.</span> Donne à chaque meuble un nom facile à reconnaître, comme « Table de chevet gauche » ou « Étagère des couvertures ».</p>
+    <form id="place-form">
+      <fieldset>
+        <legend id="place-legend">Ajouter un rangement</legend>
+        <label for="room">Dans quelle pièce se trouve-t-il ?</label>
+        <select id="room" name="room" required></select>
+        <details><summary aria-label="Aide pour la pièce">?</summary><p>Choisis une pièce déjà créée pour regrouper ses rangements sous la même couleur.</p></details>
+        <label for="place-name"><span class="locale-code" id="next-place-code" hidden></span> Nom du meuble ou du contenant</label>
+        <input id="place-name" name="name" required maxlength="80" placeholder="Ex. Armoire à six portes">
+        <details><summary aria-label="Aide pour le nom du rangement">?</summary><p>Saisis le nom que tu utilises à la maison. La numérotation reprend à 1 dans chaque pièce.</p></details>
+        <div id="color-picker">
+          <p id="palette-label"><strong>Couleur de la pièce</strong></p>
+          <div role="group" aria-labelledby="palette-label">
+            <div class="palette-row" id="palette"></div>
+            <div class="palette-row" id="extra-palette"></div>
+          </div>
+          <details><summary>Ajouter une couleur</summary>
+            <label for="custom-color">Couleur personnalisée</label>
+            <input id="custom-color" type="color" value="#bdb7ee">
+            <button id="add-color" type="button">Ajouter à la palette</button>
+          </details>
+        </div>
+        <p id="room-color" hidden></p>
+        <details><summary aria-label="Aide pour la couleur de la pièce">?</summary><p>La couleur est attribuée à la pièce. Ses meubles et contenants affichent la même couleur dans leur pastille numérotée.</p></details>
+        <button class="save" id="save-place">Enregistrer le rangement</button>
+        <button id="cancel-edit" type="button" hidden>Annuler la modification</button>
+      </fieldset>
+    </form>
+    <h2>Meubles et contenants de la pièce</h2>
+    <ul id="places"></ul>
+    <p id="selected"></p>
+    <button id="place-done" type="button">Terminer · Aller à la fiche de l’article</button>
+    </section>
+    <section id="load-step" hidden>
+    <h2>Ajout au dressing</h2>
+    <div class="eva-guide">
+      <img src="../../IMG/avatar_eva.png" width="64" height="64" alt="Eva">
+      <p><strong>Eva</strong> · Choisis d’abord le type dans la liste des vêtements ou dans celle des objets. S’il manque, utilise <strong>Ajouter un type</strong>. Décris ensuite ce que tu as en main, par exemple « Skis rouges, 165 cm ». Choisis la saison, indique à qui ils appartiennent et sélectionne la pièce et le meuble où tu les ranges.</p>
+    </div>
+    <p><strong>Eva</strong> · Dans les <a href="utilita.html">Utilitaires</a> tu trouveras un dressing de démonstration pour voir comment remplir les fiches.</p>
+    <form id="item-form">
+      <fieldset>
+        <legend>Fiche du vêtement ou de l’objet</legend>
+        <div id="type-start">
+          <button id="choose-clothing" type="button">Type de vêtement</button>
+          <button id="choose-object" type="button">Type d’objet</button>
+          <details><summary aria-label="Aide pour choisir le type">?</summary><p>Choisis l’un des deux boutons pour ouvrir la liste correspondante. Si le type manque, tu peux l’ajouter.</p></details>
+        </div>
+        <div id="type-panel" hidden>
+        <div id="type-clothing" hidden>
+        <label for="item-clothing">Type de vêtement ou d’accessoire</label>
+        <select id="item-clothing"></select>
+        <details><summary aria-label="Aide pour le type de vêtement">?</summary><p>Choisis une entrée pour les vêtements, les chaussures ou les accessoires. Par exemple, choisis « Gants » et écris « Gants en laine bleue » dans la description. Le type te servira à filtrer l’inventaire.</p></details>
+        </div>
+        <div id="type-object" hidden>
+        <label for="item-object">Type d’objet</label>
+        <select id="item-object"></select>
+        <details><summary aria-label="Aide pour le type d’objet">?</summary><p>Utilise cette liste pour les objets comme les skis, les cannes à pêche, les rollers ou les couettes.</p></details>
+        </div>
+        <details id="custom-type-details">
+          <summary>Ajouter un type</summary>
+          <label for="custom-type-name">Nouveau type</label>
+          <input id="custom-type-name" maxlength="60" placeholder="Ex. Raquette de tennis">
+          <button id="add-item-type" type="button">Utiliser ce type</button>
+          <p id="custom-type-status" role="status"></p>
+        </details>
+        <button id="type-back" type="button">Retour</button>
+        </div>
+        <label for="item-name">Description</label>
+        <input id="item-name" required maxlength="120">
+        <details><summary aria-label="Aide pour la description">?</summary><p>Indique le type, la couleur, la taille ou d’autres détails qui t’aideront à reconnaître l’article. Tu peux aussi enregistrer des chaussures, des couvertures et du matériel.</p></details>
+        <label for="item-season">Saison</label>
+        <select id="item-season" required><option value="">Choisir</option><option value="I">H · Hiver</option><option value="E">É · Été</option><option value="A">A · Toute l’année</option></select>
+        <details><summary aria-label="Aide pour la saison">?</summary><p>La saison concerne chaque article. Une même armoire peut contenir des articles de toutes les saisons.</p></details>
+        <label for="item-state">État actuel</label>
+        <select id="item-state" required><option value="">Choisir</option><option value="in-use">En cours d’utilisation</option><option value="stored">Rangé</option></select>
+        <details><summary aria-label="Aide pour l’état actuel">?</summary><p>Indique si tu utilises l’article ou s’il est rangé. Choisis ensuite où il se trouve actuellement. Son état peut changer tandis que sa saison reste la même.</p></details>
+        <label for="item-owner">À qui appartient-il ?</label>
+        <input id="item-owner" list="item-owners" maxlength="60">
+        <datalist id="item-owners"><option value="Tout le monde"></option></datalist>
+        <details><summary aria-label="Aide pour indiquer à qui appartient l’article">?</summary><p>Saisis ou choisis un nom, par exemple « Gianni » pour les skis. Choisis « Tout le monde » pour un objet partagé, comme le bateau gonflable. Le champ est facultatif.</p></details>
+        <details id="locale-picker">
+          <summary id="locale-summary">Choisir la pièce</summary>
+          <ul id="locale-list"></ul>
+          <button id="item-add-locale" type="button">Ajouter une pièce</button>
+        </details>
+        <label for="item-place">Rangement dans la pièce</label>
+        <select id="item-place" required></select>
+        <details><summary aria-label="Aide pour le rangement">?</summary><p>Choisis la pièce dans la liste numérotée, puis le rangement précis, par exemple l’armoire ou la commode.</p></details>
+        <button id="item-add-place" type="button">Ajouter un meuble ou un contenant</button>
+        <label for="item-position">Position précise</label>
+        <input id="item-position" maxlength="120">
+        <p id="item-location-preview" role="status" hidden></p>
+        <details><summary aria-label="Aide pour la position précise">?</summary><p>Facultatif. Indique où chercher dans le rangement choisi, par exemple en haut à droite.</p></details>
+        <label for="item-note">Note sur l’article</label>
+        <textarea id="item-note" maxlength="400" rows="2"></textarea>
+        <details><summary aria-label="Aide pour la note">?</summary><p>Facultatif. Note ici une réparation, une mesure ou un détail à retenir sur l’article.</p></details>
+        <label><input id="item-review" type="checkbox"> À revoir</label>
+        <details><summary aria-label="Aide pour les articles à revoir">?</summary><p>Coche cette case si tu veux décider plus tard quoi faire du vêtement ou de l’objet. Tu peux expliquer pourquoi dans la note. L’article reste à l’emplacement que tu as choisi.</p></details>
+        <button class="save">Enregistrer la fiche</button>
+        <p id="item-status" role="status"></p>
+      </fieldset>
+    </form>
+    <section id="guided-inventory" hidden>
+    <h2 id="inventory-title" tabindex="-1">Inventaire du dressing</h2>
+    <button id="inventory-review" type="button" aria-pressed="false">À revoir</button>
+    <details><summary aria-label="Aide pour la liste des articles à revoir">?</summary><p>Appuie pour voir tous les articles à revoir avec leurs emplacements. Appuie de nouveau pour revenir à l’inventaire.</p></details>
+    <label for="inventory-type">Type d’article</label>
+    <select id="inventory-type"></select>
+    <details><summary aria-label="Aide pour filtrer par type">?</summary><p>Choisis un type, par exemple « Skis » ou « Gants ». Tu peux le combiner avec les autres filtres.</p></details>
+    <label for="inventory-owner">À qui appartient-il ?</label>
+    <select id="inventory-owner"></select>
+    <details><summary aria-label="Aide pour filtrer par personne">?</summary><p>Choisis un nom ou « Tout le monde » pour afficher les articles partagés.</p></details>
+    <label for="inventory-season">Saison</label>
+    <select id="inventory-season"><option value="">Toutes les saisons</option><option value="I">Hiver</option><option value="E">Été</option><option value="A">Toute l’année</option></select>
+    <details><summary aria-label="Aide pour filtrer par saison">?</summary><p>Par exemple, choisis « Hiver » pour n’afficher que les articles d’hiver.</p></details>
+    <label for="inventory-room">Pièce</label>
+    <select id="inventory-room"></select>
+    <details><summary aria-label="Aide pour filtrer par pièce">?</summary><p>Sélectionne une pièce ou cherche dans toute la maison.</p></details>
+    <label for="inventory-place">Meuble ou contenant</label>
+    <select id="inventory-place"></select>
+    <details><summary aria-label="Aide pour filtrer par meuble">?</summary><p>Choisis d’abord une pièce pour afficher ses meubles et ses contenants.</p></details>
+    <p id="inventory-count" role="status"></p>
+    <p id="inventory-action-status" role="status"></p>
+    <ul id="item-list"></ul>
+    </section>
+    </section>
+  </main>
+</body>
+</html>

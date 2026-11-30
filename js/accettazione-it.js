@@ -4,7 +4,8 @@
     const versione = 'IT-2026-11-28-eat-orto-1';
     window.EatLancioGratuitoIT = true;
     const script = document.currentScript;
-    const ingresso = new URL('../IT/index.html', script.src);
+    const francese = script.dataset.lang === 'FR';
+    const ingresso = new URL(francese ? '../FR/index.html' : '../IT/index.html', script.src);
     const baseApp = new URL('./', ingresso);
     const ultimaApp = 'eatmefirst_ultima_app_it';
     const menuOrto = 'agenda-orto/index.html';
@@ -66,7 +67,10 @@
         const pagina = new URL(window.location.href);
         if (pagina.pathname.endsWith('/')) pagina.pathname += 'index.html';
         const richiesta = paginaValida(pagina.href);
-        if (richiesta) ingresso.searchParams.set('pagina', richiesta);
+        if (richiesta && francese) {
+            ingresso.searchParams.set('dest', 'eat');
+            ingresso.searchParams.set('next', richiesta);
+        } else if (richiesta) ingresso.searchParams.set('pagina', richiesta);
         function controlla() {
             if (!valida()) {
                 window.location.replace(ingresso);
