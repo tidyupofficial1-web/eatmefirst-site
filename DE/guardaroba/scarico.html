@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/accettazione-it.js?v=guardaroba-de" data-lang="DE" data-proteggi></script>
+  <title>Umräumen und Saisonwechsel · Familiengarderobe</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    .eva { display: flex; align-items: flex-start; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva p { margin-top: 0; }
+    a, summary { color: #9ee8bb; }
+    label { display: grid; gap: .25rem; margin-block: .6rem; }
+    .place-caption { display: flex; align-items: center; gap: .5rem; }
+    .place-dot { display: inline-grid; place-items: center; min-width: 1.55rem; height: 1.55rem; border-radius: 50%; color: #111; font-weight: 700; }
+    .place-dot[hidden] { display: none; }
+    input, select, button { font: inherit; padding: .5rem; border-radius: .45rem; min-width: 0; }
+    summary, button { cursor: pointer; }
+    fieldset { border: 1px solid #53646d; border-radius: .6rem; margin: 1rem 0; }
+    #destination { border: 2px solid #93ddb0; background: #192922; }
+    #destination legend { color: #b7f4ce; font-weight: 700; }
+    #current { padding: .8rem 1rem; border: 1px solid #53646d; border-radius: .6rem; }
+    #current p { margin: .25rem 0; }
+    dialog { max-width: 32rem; border: 1px solid #93ddb0; border-radius: .6rem; }
+    dialog::backdrop { background: #000a; }
+    button[type=submit] { background: #93ddb0; color: #12181b; font-weight: 700; }
+  </style>
+  <script defer src="scarico.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="carico.html">Erfassen</a> · <a href="inventario.html">Inventar</a> · <a href="utilita.html">Werkzeuge</a></nav>
+    <h1>Umräumen und Saisonwechsel</h1>
+    <div class="eva"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>Eva</strong> · Wenn du etwas hervorholst, markiere es als <strong>In Gebrauch</strong>. Wenn du es wieder wegräumst, wähle <strong>Verstaut</strong>. Du kannst auch den Aufbewahrungsort ändern, zum Beispiel vom Schrank zum Bett. Saison, Notizen und die Markierung „Zu prüfen“ bleiben auf derselben Karte erhalten.</p></div>
+    <p id="demo" hidden>Du verwendest Beispieldaten. <a href="scarico.html">Eigene Familiengarderobe öffnen</a></p>
+    <form id="move">
+      <label>Kleidungsstück oder Gegenstand suchen <input id="search" type="search" placeholder="Z. B. Bettdecke"></label>
+      <label>Gefundener Artikel <select id="item" required></select></label>
+      <details><summary aria-label="Hilfe bei der Artikelauswahl">?</summary><p>Wähle den Artikel aus, den du umräumen möchtest, und prüfe seinen aktuellen Aufbewahrungsort in der Übersicht.</p></details>
+      <section id="current" aria-label="Aktuelle Karte" hidden></section>
+      <fieldset id="destination" disabled>
+        <legend>Gewünschte Änderungen</legend>
+        <label>Neuer Status <select id="state" required><option value="">Auswählen</option><option value="in-use">In Gebrauch</option><option value="stored">Verstaut</option></select></label>
+        <details><summary aria-label="Hilfe zum neuen Status">?</summary><p>Du kannst den Status ändern und den Artikel dabei am selben Ort lassen.</p></details>
+        <label><span class="place-caption">Raum <span class="place-dot" id="room-dot" aria-hidden="true" hidden></span></span><select id="room" required></select></label>
+        <details><summary aria-label="Hilfe zur Raumauswahl">?</summary><p>Wähle zuerst das Schlafzimmer, die Garage oder einen anderen bereits erfassten Raum.</p></details>
+        <label><span class="place-caption">Möbelstück oder Behälter <span class="place-dot" id="place-dot" aria-hidden="true" hidden></span></span><select id="place" required></select></label>
+        <details><summary aria-label="Hilfe zur Möbelauswahl">?</summary><p>Die Liste zeigt nur die Möbel und Behälter des gewählten Raums. Um etwas hinzuzufügen, wechsle zur Erfassung.</p></details>
+        <label>Genaue Position (optional) <input id="position" maxlength="120"></label>
+        <details><summary aria-label="Hilfe zur genauen Position">?</summary><p>Wenn du das Möbelstück änderst, gib an, wo du am neuen Aufbewahrungsort suchen musst, zum Beispiel in der obersten Schublade.</p></details>
+        <button type="submit">Änderung speichern</button>
+      </fieldset>
+    </form>
+    <p id="status" role="status"></p>
+    <dialog id="preview" aria-labelledby="preview-title">
+      <h2 id="preview-title">Vorschau der Änderung</h2>
+      <p id="preview-item"></p>
+      <p><strong>Vorher</strong><br><span id="before"></span></p>
+      <p><strong>Nachher</strong><br><span id="after"></span></p>
+      <button id="back" type="button" autofocus>Zurück zur Bearbeitung</button>
+      <button id="confirm" type="button">Bestätigen und speichern</button>
+    </dialog>
+  </main>
+</body>
+</html>

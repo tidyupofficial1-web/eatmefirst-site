@@ -200,7 +200,8 @@
 
     <!-- SKRIPT ZUR ERSTEN EINWILLIGUNGSKONTROLLE -->
     <script>
-        if (OrtoFirstAccess.target ? OrtoFirstAccess.accepted() : (localStorage.getItem('eatmefirst_consent_de') === 'accepted' || localStorage.getItem('eatmefirst_consent') === 'accepted')) {
+        const wardrobeTarget = OrtoFirstAccess.eatTarget && new URL(OrtoFirstAccess.eatTarget).pathname.includes('/DE/guardaroba/');
+        if ((OrtoFirstAccess.target || wardrobeTarget) ? OrtoFirstAccess.accepted() : (localStorage.getItem('eatmefirst_consent_de') === 'accepted' || localStorage.getItem('eatmefirst_consent') === 'accepted')) {
             if (!localStorage.getItem('eatmefirst_consent_date')) {
                 if (!localStorage.getItem('eatmefirst_consent_date')) if (!localStorage.getItem('eatmefirst_consent_date')) localStorage.setItem('eatmefirst_consent_date', new Date().toISOString());
             }
@@ -368,7 +369,7 @@
             
             localStorage.setItem('eatmefirst_consent_de', 'accepted');
             localStorage.setItem('eatmefirst_consent', 'accepted');
-            if (OrtoFirstAccess.target) {
+            if (OrtoFirstAccess.target || wardrobeTarget) {
                 event.preventDefault();
                 OrtoFirstAccess.accept();
             }

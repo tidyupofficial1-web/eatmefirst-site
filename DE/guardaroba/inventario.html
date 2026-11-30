@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/accettazione-it.js?v=guardaroba-de" data-lang="DE" data-proteggi></script>
+  <title>Inventar der Familiengarderobe</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    h1 { line-height: 1.2; }
+    a, summary { color: #9ee8bb; }
+    .eva, .buttons { display: flex; align-items: center; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva { align-items: flex-start; }
+    .eva p { margin: 0 0 .6rem; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin-block: 1rem; }
+    label { display: grid; gap: .25rem; }
+    .filter-help { margin-top: .25rem; }
+    .filter-help summary { width: fit-content; min-width: 1.75rem; padding: .2rem .35rem; }
+    .filter-help p { margin: .15rem 0 .4rem; }
+    input, select, button { font: inherit; padding: .5rem; border-radius: .45rem; min-width: 0; }
+    button, summary { cursor: pointer; }
+    button[aria-pressed=true] { background: #93ddb0; color: #12181b; }
+    ul { list-style: none; padding: 0; }
+    li { padding: .8rem; border: 1px solid #53646d; border-radius: .6rem; margin-bottom: .6rem; }
+    li p { margin: .35rem 0; }
+    mark { border-radius: 50%; padding: .15rem .4rem; color: #111; }
+  </style>
+  <script defer src="tipi.js"></script>
+  <script defer src="inventario.js"></script>
+</head>
+<body>
+  <main>
+    <a href="carico.html">Artikel erfassen</a>
+    <h1>Inventar der Familiengarderobe</h1>
+    <div class="eva">
+      <img src="../../IMG/avatar_eva.png" alt="" width="56" height="56">
+      <div>
+        <p><strong>Eva</strong> · Hier findest du alles wieder, was du erfasst hast, von Schuhen bis zu Bettdecken. Unter dem Namen stehen der Raum, das Möbelstück und, wenn du sie notiert hast, die genaue Position. Wähle den Namen aus, um auch zu sehen, wem der Artikel gehört, ob er in Gebrauch oder verstaut ist und welche Notizen es gibt.</p>
+        <p>Du kannst die Filter kombinieren. Wähle zum Beispiel <strong>W · Winter</strong> und <strong>Elternschlafzimmer</strong> um zu sehen, was dort für den Winter liegt. Wenn du dich nur an ein Detail erinnerst, gib „grün“ in die Suche ein. Unter <strong>Zu prüfen</strong> findest du alles, worüber du noch entscheiden möchtest. Um den Aufbewahrungsort oder Status zu ändern, öffne <a href="scarico.html">Umräumen und Saisonwechsel</a>.</p>
+      </div>
+    </div>
+    <p id="demo" hidden>Beispieldaten. <a href="inventario.html">Eigenes Inventar öffnen</a></p>
+    <form id="filters">
+      <div class="filters">
+        <div>
+          <label>In der Beschreibung suchen <input name="search" type="search" placeholder="Z. B. grüne Bettdecke"></label>
+          <details class="filter-help"><summary aria-label="Hilfe zur Suche in Beschreibungen">?</summary><p>Gib ein oder mehrere Wörter aus der Beschreibung ein, zum Beispiel „grüne Bettdecke“ oder nur „grün“.</p></details>
+        </div>
+        <div>
+          <label>Saison <select name="season"><option value="">A · Alle Jahreszeiten</option><option value="I">W · Winter</option><option value="E">S · Sommer</option><option value="A">G · Ganzjährig</option></select></label>
+          <details class="filter-help"><summary aria-label="Hilfe zur Saison">?</summary><p>W zeigt Winterartikel, S zeigt Sommerartikel und G zeigt Dinge, die du ganzjährig verwendest. A zeigt alle Jahreszeiten.</p></details>
+        </div>
+        <div>
+          <label>Status <select name="state"><option value="">Alle Zustände</option><option value="in-use">In Gebrauch</option><option value="stored">Verstaut</option><option value="unknown">Nicht angegeben</option></select></label>
+          <details class="filter-help"><summary aria-label="Hilfe zum Status">?</summary><p>Wähle „In Gebrauch“ für Dinge, die du gerade verwendest, „Verstaut“ für weggeräumte Artikel oder „Nicht angegeben“ für Karten ohne Status.</p></details>
+        </div>
+        <div>
+          <label>Raum <select name="room"></select></label>
+          <details class="filter-help"><summary aria-label="Hilfe zur Raumauswahl">?</summary><p>Wähle einen Raum, den du angelegt hast, etwa das Elternschlafzimmer oder die Garage. Das Ergebnis zeigt seine Nummer und den farbigen Punkt.</p></details>
+        </div>
+        <div>
+          <label>Möbelstück oder Behälter <select name="place" disabled></select></label>
+          <details class="filter-help"><summary aria-label="Hilfe zur Auswahl eines Möbelstücks oder Behälters">?</summary><p>Wähle zuerst einen Raum. Dann kannst du die Suche auf einen Schrank, eine Kommode oder einen anderen dort erfassten Aufbewahrungsort eingrenzen.</p></details>
+        </div>
+        <div>
+          <label>Kleidungsart <select name="clothing"></select></label>
+          <details class="filter-help"><summary aria-label="Hilfe zur Kleidungsart">?</summary><p>Suche nach einer Art wie Schuhe oder Handschuhe. Arten, denen mindestens ein Artikel zugeordnet ist, stehen oben. Wenn du eine Kleidungsart wählst, wird der Gegenstandsfilter zurückgesetzt.</p></details>
+        </div>
+        <div>
+          <label>Gegenstandsart <select name="object"></select></label>
+          <details class="filter-help"><summary aria-label="Hilfe zur Gegenstandsart">?</summary><p>Suche nach einer Art wie Bettdecke, Skier oder Koffer. Bereits genutzte Arten stehen oben. Wenn du eine Gegenstandsart wählst, wird der Kleidungsfilter zurückgesetzt.</p></details>
+        </div>
+        <div>
+          <label>Wem gehört der Artikel? <select name="owner"></select></label>
+          <details class="filter-help"><summary aria-label="Hilfe zum Filtern nach Person">?</summary><p>Wähle den Namen aus der Karte. Wenn du beim Erfassen für gemeinsam genutzte Dinge „Alle“ eingetragen hast, kannst du auch danach suchen.</p></details>
+        </div>
+      </div>
+      <div class="buttons"><button id="review" type="button" aria-pressed="false">Zu prüfen</button><button type="reset">Filter zurücksetzen</button></div>
+      <details class="filter-help"><summary aria-label="Hilfe zu „Zu prüfen“ und „Filter zurücksetzen“">?</summary><p>„Zu prüfen“ setzt die laufende Suche zurück und zeigt alle markierten Artikel. Wähle die Option erneut, um sie auszuschalten. „Filter zurücksetzen“ zeigt wieder das vollständige Inventar.</p></details>
+    </form>
+    <p id="count" role="status"></p>
+    <ul id="results"></ul>
+  </main>
+</body>
+</html>
