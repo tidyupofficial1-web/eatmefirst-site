@@ -1,7 +1,7 @@
 /* Unica accettazione locale delle condizioni italiane. Nessun invio esterno. */
 (function () {
     'use strict';
-    const versione = 'IT-2026-11-28-eat-orto-1';
+    const versione = 'IT-2026-12-01-app-1';
     window.EatLancioGratuitoIT = true;
     const script = document.currentScript;
     const lingua = ['DE', 'EN', 'ES', 'FR'].includes(script.dataset.lang) ? script.dataset.lang : 'IT';

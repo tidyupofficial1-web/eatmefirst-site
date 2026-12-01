@@ -28,23 +28,15 @@
         return menu.href;
     }
 
-    const consentKey = 'eatmefirst_terms_' + locale;
-    const termsVersion = locale === 'ar' ? 'ar-2026-11-launch-1' : 'IT-2026-11-15-lancio-2';
-    const commonVersion = 'IT-2026-11-28-eat-orto-1';
+    const commonVersion = 'IT-2026-12-01-app-1';
     const ortoOpened = window.location.pathname.startsWith(orto.pathname);
-    const destinationPath = new URL(destinazione()).pathname;
-    const wardrobe = new URL('guardaroba/', root).pathname;
-    const commonTermsRequired = ortoOpened || destinationPath.startsWith(orto.pathname) ||
-        window.location.pathname.startsWith(wardrobe) || destinationPath.startsWith(wardrobe);
     const dateKey = 'eatmefirst_consent_date';
     const nameKey = 'eatmefirst_username';
 
     function accepted() {
         try {
-            if (localStorage.getItem('eatmefirst_consent') === 'accepted' &&
-                localStorage.getItem('eatmefirst_terms_version') === commonVersion) return true;
-            if (commonTermsRequired) return false;
-            return localStorage.getItem(consentKey) === termsVersion;
+            return localStorage.getItem('eatmefirst_consent') === 'accepted' &&
+                localStorage.getItem('eatmefirst_terms_version') === commonVersion;
         } catch (_) {
             return false;
         }
@@ -89,12 +81,9 @@
             if (!localStorage.getItem(dateKey)) {
                 localStorage.setItem(dateKey, new Date().toISOString());
             }
-            localStorage.setItem(consentKey, termsVersion);
-            if (commonTermsRequired) {
-                localStorage.setItem('eatmefirst_terms_version', commonVersion);
-                localStorage.setItem('eatmefirst_terms_accepted_at', new Date().toISOString());
-                localStorage.setItem('eatmefirst_consent', 'accepted');
-            }
+            localStorage.setItem('eatmefirst_terms_version', commonVersion);
+            localStorage.setItem('eatmefirst_terms_accepted_at', new Date().toISOString());
+            localStorage.setItem('eatmefirst_consent', 'accepted');
             if (!accepted()) throw new Error('Consent was not saved');
         } catch (_) {
             status.textContent = form.dataset.error;

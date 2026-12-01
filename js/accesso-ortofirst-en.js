@@ -5,7 +5,7 @@
     const entry = new URL('../' + language + '/index.html', script.src);
     const languageRoot = new URL('./', entry);
     const folder = new URL('./agenda-orto/', entry);
-    const version = 'IT-2026-11-28-eat-orto-1';
+    const version = 'IT-2026-12-01-app-1';
     const lastAppKey = 'eatmefirst_ultima_app_it';
     const pages = new Set(['index.html', 'presentazione.html', 'simulazione-agenda.html']);
     function requested(value) {

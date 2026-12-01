@@ -17,12 +17,8 @@
     }
     function accepted() {
         try {
-            if (lang === 'IT') {
-                return localStorage.getItem('eatmefirst_consent') === 'accepted' &&
-                    localStorage.getItem('eatmefirst_terms_version') === 'IT-2026-11-28-eat-orto-1';
-            }
-            return localStorage.getItem('eatmefirst_consent') === 'accepted' ||
-                localStorage.getItem('eatmefirst_consent_' + lang.toLowerCase()) === 'accepted';
+            return localStorage.getItem('eatmefirst_consent') === 'accepted' &&
+                localStorage.getItem('eatmefirst_terms_version') === 'IT-2026-12-01-app-1';
         } catch (_) { return false; }
     }
     function check() {
