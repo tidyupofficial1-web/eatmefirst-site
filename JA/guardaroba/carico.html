@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/ingresso-ja-pt.js?v=guardaroba-ja" data-proteggi></script>
+  <title>登録 · クローゼットの収納場所</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; background: #12181b; color: #e0e6ed; padding: 1rem; }
+    main { max-width: 44rem; margin: auto; }
+    h1, h2 { line-height: 1.2; }
+    fieldset { border: 1px solid #53646d; border-radius: .75rem; padding: 1rem; }
+    label { display: block; margin: .65rem 0 .25rem; font-weight: 650; }
+    input, select, textarea, button { font: inherit; padding: .45rem .65rem; border-radius: .45rem; }
+    select, textarea { width: 100%; box-sizing: border-box; }
+    input:not([type=color]) { width: 100%; box-sizing: border-box; }
+    button { cursor: pointer; }
+    .save { margin-top: .9rem; background: #93ddb0; color: #12181b; border: 0; font-weight: 700; }
+    details { margin: .25rem 0 .6rem; }
+    summary { cursor: pointer; width: fit-content; color: #9ee8bb; }
+    details p { margin: .25rem 0; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; gap: .5rem; margin-bottom: .45rem; }
+    li button:first-child { flex: 1; color: #14221a; text-align: left; border: 2px solid transparent; }
+    li button[aria-pressed=true] { border-color: white; outline: 2px solid #75df9b; }
+    .palette-row { display: flex; gap: .4rem; padding: .4rem; overflow-x: auto; }
+    .palette-row:empty { display: none; }
+    .swatch { position: relative; flex: 0 0 2rem; margin: 0; cursor: pointer; }
+    .swatch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .swatch span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; font-size: .8rem; font-weight: 750; }
+    .swatch input:checked + span { outline: 2px solid white; outline-offset: 2px; }
+    .swatch input:focus-visible + span { outline: 2px dashed white; outline-offset: 3px; }
+    #selected { min-height: 1.5em; }
+    #locale-list button { display: flex; align-items: center; gap: .65rem; }
+    .locale-code { display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; border-radius: 50%; font-weight: 750; }
+    .place-choice { display: flex; align-items: center; gap: .6rem; background: #202a30; color: inherit; }
+    #setup-locale-list li { align-items: center; }
+    #guided-demo:not([hidden]) { position: sticky; top: 0; z-index: 2; padding: .5rem .7rem; background: #12181b; border-bottom: 1px solid #53646d; }
+    #demo-caption { margin: .35rem 0; }
+    .eva-guide { display: flex; gap: .85rem; align-items: flex-start; }
+    .eva-guide img { border-radius: 50%; }
+    .eva-guide p { margin-top: 0; }
+    #item-list li { align-items: baseline; justify-content: space-between; }
+    #item-list .inventory-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+    #item-list .inventory-actions button { flex: none; color: inherit; }
+    @media (max-width: 38rem) { #item-list li { flex-direction: column; align-items: flex-start; } }
+    :is(input, select, textarea, #inventory-title) { scroll-margin-top: 11rem; }
+  </style>
+  <script defer src="tipi.js"></script>
+  <script defer src="ubicazioni.js"></script>
+</head>
+<body>
+  <main>
+    <h1>登録 · 収納場所</h1>
+    <p><a href="inventario.html">持ち物一覧を開く</a> · <a href="scarico.html">移動・衣替え</a> · <a href="utilita.html">ツール</a></p>
+    <div id="guided-demo" hidden>
+      <button id="play-demo" type="button">ガイド付きデモを開始</button>
+      <label><input id="demo-voice" type="checkbox" checked style="width:auto"> エヴァのナレーション</label>
+      <p id="demo-caption" role="status"></p>
+    </div>
+    <section id="locale-setup" hidden>
+      <h2>部屋の一覧</h2>
+      <div class="eva-guide">
+        <img src="../../IMG/avatar_eva.png" width="64" height="64" alt="エヴァ">
+        <div>
+          <p><strong>エヴァ</strong> · <span id="locale-instruction"></span></p>
+          <p>まずは物を収納する部屋から始めます。「夫婦の寝室」「ジャンニの部屋」「物置」など、家で普段使っている名前を付けます。1部屋ずつ保存すると、アプリが番号を付け、一覧に色付きの丸印を表示します。</p>
+          <p>ボタン <strong>完了</strong> を押すと、家具の登録に進みます。「夫婦の寝室」なら、たとえば「6枚扉のクローゼット」や「収納付きベッド」と名付けます。家具には部屋と同じ色が付き、番号は部屋ごとに1から始まります。</p>
+        </div>
+      </div>
+      <form id="locale-form">
+        <label for="locale-name"><span class="locale-code" id="next-locale-code"></span> 部屋の名前</label>
+        <input id="locale-name" required maxlength="80" placeholder="例：夫婦の寝室">
+        <button class="save">部屋を保存</button>
+        <button id="locale-done" type="button">完了</button>
+      </form>
+      <p id="locale-status" role="status"></p>
+      <ul id="setup-locale-list"></ul>
+      <p><strong>エヴァ</strong> · <a href="utilita.html">ツール</a> には、部屋の作り方や持ち物情報の入力方法を試せるサンプルがあります。</p>
+    </section>
+    <section id="place-step" hidden>
+    <h2>家具と収納箱</h2>
+    <p><strong>エヴァ</strong> · <span id="place-instruction">部屋を選び、そこで使う家具や収納箱を登録しましょう。</span> 「左側のベッドサイドテーブル」「毛布の棚」など、家具ごとに分かりやすい名前を付けます。</p>
+    <form id="place-form">
+      <fieldset>
+        <legend id="place-legend">収納場所を追加</legend>
+        <label for="room">どの部屋にありますか？</label>
+        <select id="room" name="room" required></select>
+        <details><summary aria-label="部屋の選び方">?</summary><p>登録済みの部屋を選ぶと、その部屋の収納場所は同じ色で表示されます。</p></details>
+        <label for="place-name"><span class="locale-code" id="next-place-code" hidden></span> 家具・収納箱の名前</label>
+        <input id="place-name" name="name" required maxlength="80" placeholder="例：6枚扉のクローゼット">
+        <details><summary aria-label="収納場所の名前の付け方">?</summary><p>家で普段使っている名前を入力します。番号は部屋ごとに1から始まります。</p></details>
+        <div id="color-picker">
+          <p id="palette-label"><strong>部屋の色</strong></p>
+          <div role="group" aria-labelledby="palette-label">
+            <div class="palette-row" id="palette"></div>
+            <div class="palette-row" id="extra-palette"></div>
+          </div>
+          <details><summary>色を追加</summary>
+            <label for="custom-color">カスタム色</label>
+            <input id="custom-color" type="color" value="#bdb7ee">
+            <button id="add-color" type="button">パレットに追加</button>
+          </details>
+        </div>
+        <p id="room-color" hidden></p>
+        <details><summary aria-label="部屋の色について">?</summary><p>色は部屋に割り当てられます。その部屋の家具や収納箱の丸印にも同じ色が付きます。</p></details>
+        <button class="save" id="save-place">収納場所を保存</button>
+        <button id="cancel-edit" type="button" hidden>変更を取り消す</button>
+      </fieldset>
+    </form>
+    <h2>部屋の家具・収納箱</h2>
+    <ul id="places"></ul>
+    <p id="selected"></p>
+    <button id="place-done" type="button">完了 · 持ち物の登録へ</button>
+    </section>
+    <section id="load-step" hidden>
+    <h2>クローゼットに登録</h2>
+    <div class="eva-guide">
+      <img src="../../IMG/avatar_eva.png" width="64" height="64" alt="エヴァ">
+      <p><strong>エヴァ</strong> · 最初に「衣類」か「道具」の一覧から種類を選びます。見当たらない場合は次のボタンを使います。 <strong>種類を追加</strong>. 続いて「赤いスキー板、165 cm」のように、手元にあるものを説明します。季節と持ち主を指定し、保管する部屋と家具を選びます。</p>
+    </div>
+    <p><strong>エヴァ</strong> · <a href="utilita.html">ツール</a> には、入力方法を確認できるクローゼットのサンプルがあります。</p>
+    <form id="item-form">
+      <fieldset>
+        <legend>服・道具の登録</legend>
+        <div id="type-start">
+          <button id="choose-clothing" type="button">衣類の種類</button>
+          <button id="choose-object" type="button">道具の種類</button>
+          <details><summary aria-label="種類の選び方">?</summary><p>どちらかのボタンを押すと、対応する一覧が開きます。見当たらない種類は追加できます。</p></details>
+        </div>
+        <div id="type-panel" hidden>
+        <div id="type-clothing" hidden>
+        <label for="item-clothing">衣類・服飾小物の種類</label>
+        <select id="item-clothing"></select>
+        <details><summary aria-label="衣類の種類について">?</summary><p>服、靴、服飾小物の種類を選びます。たとえば「手袋」を選び、説明に「青いウールの手袋」と入力します。持ち物一覧を種類で絞り込むときに使えます。</p></details>
+        </div>
+        <div id="type-object" hidden>
+        <label for="item-object">道具の種類</label>
+        <select id="item-object"></select>
+        <details><summary aria-label="道具の種類について">?</summary><p>スキー板、釣り竿、ローラースケート、掛け布団などはこの一覧を使います。</p></details>
+        </div>
+        <details id="custom-type-details">
+          <summary>種類を追加</summary>
+          <label for="custom-type-name">新しい種類</label>
+          <input id="custom-type-name" maxlength="60" placeholder="例：テニスラケット">
+          <button id="add-item-type" type="button">この種類を使う</button>
+          <p id="custom-type-status" role="status"></p>
+        </details>
+        <button id="type-back" type="button">戻る</button>
+        </div>
+        <label for="item-name">説明</label>
+        <input id="item-name" required maxlength="120">
+        <details><summary aria-label="説明の書き方">?</summary><p>種類、色、サイズなど、見分けるのに役立つ情報を入力します。靴、毛布、用具も登録できます。</p></details>
+        <label for="item-season">季節</label>
+        <select id="item-season" required><option value="">選択してください</option><option value="I">冬</option><option value="E">夏</option><option value="A">通年</option></select>
+        <details><summary aria-label="季節について">?</summary><p>季節は持ち物ごとに指定します。同じクローゼットに異なる季節のものを登録できます。</p></details>
+        <label for="item-state">現在の状態</label>
+        <select id="item-state" required><option value="">選択してください</option><option value="in-use">使用中</option><option value="stored">収納中</option></select>
+        <details><summary aria-label="現在の状態について">?</summary><p>使っているか、しまってあるかを指定し、現在の置き場所を選びます。季節を変えずに状態だけ変更できます。</p></details>
+        <label for="item-owner">持ち主</label>
+        <input id="item-owner" list="item-owners" maxlength="60">
+        <datalist id="item-owners"><option value="家族共用"></option></datalist>
+        <details><summary aria-label="持ち主の指定方法">?</summary><p>名前を入力するか選びます。たとえばスキー板なら「ジャンニ」です。ゴムボートなど家族で使うものは「家族共用」を選びます。この項目は任意です。</p></details>
+        <details id="locale-picker">
+          <summary id="locale-summary">部屋を選ぶ</summary>
+          <ul id="locale-list"></ul>
+          <button id="item-add-locale" type="button">部屋を追加</button>
+        </details>
+        <label for="item-place">部屋の中の収納場所</label>
+        <select id="item-place" required></select>
+        <details><summary aria-label="収納場所について">?</summary><p>番号付きの一覧から部屋を選び、クローゼットやタンスなど詳しい収納場所を選びます。</p></details>
+        <button id="item-add-place" type="button">家具・収納箱を追加</button>
+        <label for="item-position">詳しい位置</label>
+        <input id="item-position" maxlength="120">
+        <p id="item-location-preview" role="status" hidden></p>
+        <details><summary aria-label="詳しい位置について">?</summary><p>任意です。選んだ収納場所の中で探す位置を、「右上」のように入力します。</p></details>
+        <label for="item-note">持ち物のメモ</label>
+        <textarea id="item-note" maxlength="400" rows="2"></textarea>
+        <details><summary aria-label="メモについて">?</summary><p>任意です。修理、寸法、覚えておきたいことなどを書きます。</p></details>
+        <label><input id="item-review" type="checkbox"> 要確認</label>
+        <details><summary aria-label="「要確認」について">?</summary><p>服や道具をどうするか後で決めたいときにチェックします。理由はメモに記録できます。持ち物の置き場所は、選択した場所のままです。</p></details>
+        <button class="save">保存</button>
+        <p id="item-status" role="status"></p>
+      </fieldset>
+    </form>
+    <section id="guided-inventory" hidden>
+    <h2 id="inventory-title" tabindex="-1">クローゼットの持ち物一覧</h2>
+    <button id="inventory-review" type="button" aria-pressed="false">要確認</button>
+    <details><summary aria-label="「要確認」の一覧について">?</summary><p>押すと「要確認」の持ち物とそれぞれの置き場所が表示されます。もう一度押すと持ち物一覧に戻ります。</p></details>
+    <label for="inventory-type">持ち物の種類</label>
+    <select id="inventory-type"></select>
+    <details><summary aria-label="種類で絞り込む方法">?</summary><p>「スキー板」「手袋」などの種類を選びます。他の条件と組み合わせられます。</p></details>
+    <label for="inventory-owner">持ち主</label>
+    <select id="inventory-owner"></select>
+    <details><summary aria-label="持ち主で絞り込む方法">?</summary><p>名前や「家族共用」を選ぶと、該当する持ち物を表示できます。</p></details>
+    <label for="inventory-season">季節</label>
+    <select id="inventory-season"><option value="">すべての季節</option><option value="I">冬</option><option value="E">夏</option><option value="A">通年</option></select>
+    <details><summary aria-label="季節で絞り込む方法">?</summary><p>たとえば「冬」を選ぶと、冬物だけが表示されます。</p></details>
+    <label for="inventory-room">部屋</label>
+    <select id="inventory-room"></select>
+    <details><summary aria-label="部屋で絞り込む方法">?</summary><p>部屋を1つ選ぶか、家全体を対象に検索できます。</p></details>
+    <label for="inventory-place">家具・収納箱</label>
+    <select id="inventory-place"></select>
+    <details><summary aria-label="家具で絞り込む方法">?</summary><p>まず部屋を選ぶと、その部屋に登録された家具や収納箱が表示されます。</p></details>
+    <p id="inventory-count" role="status"></p>
+    <p id="inventory-action-status" role="status"></p>
+    <ul id="item-list"></ul>
+    </section>
+    </section>
+  </main>
+</body>
+</html>
