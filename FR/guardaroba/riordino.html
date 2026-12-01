@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/accettazione-it.js?v=termini-20261201" data-lang="FR" data-proteggi></script>
+  <title>Liste de réapprovisionnement du dressing</title>
+  <link rel="stylesheet" href="navigazione.css">
+  <style>
+    #orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .85rem; }
+    #orders h2 { overflow-wrap: anywhere; }
+    #orders label { display: block; margin-block: .7rem .35rem; }
+    #orders form > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #orders input, #orders button { font: inherit; padding: .5rem; border: 1px solid #53646d; border-radius: .4rem; }
+    #orders input { width: 7rem; }
+    #orders button[type=submit] { background: #a7eac0; color: #10251a; font-weight: 700; }
+  </style>
+  <script defer src="merci.js"></script>
+  <script defer src="riordino.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Dressing"><a href="index.html">Menu</a> · <a href="scarico.html">Sortir ou déplacer des articles</a> · <a href="inventario.html">Inventaire</a></nav>
+    <h1>Liste de réapprovisionnement</h1>
+    <div class="guide"><img src="../../IMG/avatar_eva.png" alt="Eva" width="56" height="56"><p><strong>Eva</strong> · Lorsque vous retirez la dernière pièce d’un article, il apparaît ici. Si vous souhaitez le recommander, vous choisissez la quantité. Une fois la commande passée, vous pouvez retirer l’article de la liste.</p></div>
+    <details><summary aria-label="Aide sur la quantité à commander">?</summary><p>Le champ reste vide tant que vous n’avez pas choisi la quantité à commander. Vous pouvez modifier le nombre, laisser le champ vide ou retirer l’article de la liste.</p></details>
+    <p id="reorder-status" role="status"></p>
+    <div class="cards" id="orders"></div>
+  </main>
+</body>
+</html>

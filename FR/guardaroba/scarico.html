@@ -29,6 +29,7 @@
     dialog::backdrop { background: #000a; }
     button[type=submit] { background: #93ddb0; color: #12181b; font-weight: 700; }
   </style>
+  <script defer src="merci.js"></script>
   <script defer src="scarico.js"></script>
   <link rel="stylesheet" href="../../css/language-picker.css">
   <script defer src="../../js/guardaroba-lingue.js"></script>
@@ -50,10 +51,11 @@
       </div>
     </details>
   </nav>
-    <nav><a href="carico.html">Ajout</a> · <a href="inventario.html">Inventaire</a> · <a href="utilita.html">Utilitaires</a></nav>
+    <nav><a href="carico.html">Ajouter des articles</a> · <a href="inventario.html">Inventaire</a> · <a href="riordino.html">Liste de réapprovisionnement</a> · <a href="utilita.html">Utilitaires</a></nav>
     <h1>Déplacement et changement de saison</h1>
     <div class="eva"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>Eva</strong> · Quand tu ressors quelque chose, choisis <strong>En cours d’utilisation</strong>. Quand tu le remets à sa place, choisis <strong>Rangé</strong>. Tu peux aussi changer son emplacement, par exemple de l’armoire au lit. La saison, les notes et la case « À revoir » restent sur la même fiche.</p></div>
     <p id="demo" hidden>Tu utilises des données de démonstration. <a href="scarico.html">Ouvrir ton dressing</a></p>
+    <p>Pour enregistrer une vente ou une sortie, choisissez <strong>Retirer des pièces</strong>. Quand la dernière pièce de cet article a été retirée de tous les emplacements, l’article apparaît dans la liste de réapprovisionnement.</p>
     <form id="move">
       <label>Rechercher le vêtement ou l’objet <input id="search" type="search" placeholder="Ex. couette"></label>
       <label>Article trouvé <select id="item" required></select></label>
@@ -61,6 +63,11 @@
       <section id="current" aria-label="Fiche actuelle" hidden></section>
       <fieldset id="destination" disabled>
         <legend>Modifications à apporter</legend>
+        <label>Action <select id="operation"><option value="move">Déplacer ou changer le statut</option><option value="remove">Retirer des pièces</option></select></label>
+        <label>Combien de pièces ? <input id="quantity" type="number" min="1" step="1" value="1" required></label>
+        <details><summary aria-label="Aide sur la quantité à retirer ou à déplacer">?</summary><p>Indiquez le nombre de pièces que vous vendez, retirez ou déplacez depuis cet emplacement. Les pièces restantes restent dans la fiche d’origine.</p></details>
+        <fieldset id="move-fields">
+        <legend>Destination</legend>
         <label>Nouvel état <select id="state" required><option value="">Choisir</option><option value="in-use">En cours d’utilisation</option><option value="stored">Rangé</option></select></label>
         <details><summary aria-label="Aide pour le nouvel état">?</summary><p>Tu peux changer l’état de l’article même s’il reste au même endroit.</p></details>
         <label><span class="place-caption">Pièce <span class="place-dot" id="room-dot" aria-hidden="true" hidden></span></span><select id="room" required></select></label>
@@ -69,12 +76,13 @@
         <details><summary aria-label="Aide pour le meuble">?</summary><p>La liste affiche seulement les meubles et les contenants de la pièce choisie. Pour en ajouter un, passe par l’écran d’ajout.</p></details>
         <label>Position précise (facultative) <input id="position" maxlength="120"></label>
         <details><summary aria-label="Aide pour la position précise">?</summary><p>Si tu changes de meuble, indique où chercher dans le nouveau rangement, par exemple dans le tiroir du haut.</p></details>
-        <button type="submit">Enregistrer le déplacement</button>
+        </fieldset>
+        <button type="submit">Voir l’aperçu</button>
       </fieldset>
     </form>
     <p id="status" role="status"></p>
     <dialog id="preview" aria-labelledby="preview-title">
-      <h2 id="preview-title">Aperçu du déplacement</h2>
+      <h2 id="preview-title">Aperçu de la sortie ou du déplacement</h2>
       <p id="preview-item"></p>
       <p><strong>Avant</strong><br><span id="before"></span></p>
       <p><strong>Après</strong><br><span id="after"></span></p>
