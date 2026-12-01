@@ -10,3 +10,7 @@
 .wardrobe-guide-image { max-width: 720px; }
 .wardrobe-guide-image img { display: block; width: 100%; height: auto; border-radius: 16px; }
 html[dir="rtl"] .page-intro h1, html[dir="rtl"] .examples h2 { letter-spacing: normal; line-height: 1.35; }
+
+.wardrobe-guide-cards > li { display: flex; flex-direction: column; align-items: flex-start; }
+.wardrobe-guide-cards > li > .button { margin-block-start: auto; font-size: 1rem; text-wrap: balance; }
+.wardrobe-guide-cards > li > p { margin-block-end: 1rem; }
