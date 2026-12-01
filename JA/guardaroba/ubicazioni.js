@@ -733,20 +733,7 @@ if (demo && !filledDemo) {
     caption.textContent = text;
     showField(field);
     const readingTime = Math.max(4200, Array.from(text).length * 160);
-    if (!document.querySelector('#demo-voice').checked || !window.speechSynthesis) {
-      return wait(readingTime);
-    }
-    await Promise.all([wait(readingTime), new Promise(resolve => {
-      const speech = new SpeechSynthesisUtterance(text);
-      speech.lang = 'ja-JP';
-      speech.rate = 0.83;
-      const synth = window.speechSynthesis;
-      const voices = synth.getVoices().filter(voice => voice.lang.toLowerCase().startsWith('ja'));
-      speech.voice = voices.find(voice => /haruka|nanami|kyoko/i.test(voice.name)) || voices[0] || null;
-      const timer = setTimeout(() => { synth.cancel(); resolve(); }, Math.max(16000, readingTime + 4500));
-      speech.onend = speech.onerror = () => { clearTimeout(timer); resolve(); };
-      synth.speak(speech);
-    })]);
+    return wait(readingTime);
   }
 
   async function typeExample(field, value) {

@@ -733,20 +733,7 @@ if (demo && !filledDemo) {
     caption.textContent = text;
     showField(field);
     const readingTime = Math.max(4200, text.split(/\s+/).length * 425);
-    if (!document.querySelector('#demo-voice').checked || !window.speechSynthesis) {
-      return wait(readingTime);
-    }
-    await Promise.all([wait(readingTime), new Promise(resolve => {
-      const speech = new SpeechSynthesisUtterance(text);
-      speech.lang = 'ar-SA';
-      speech.rate = 0.83;
-      const synth = window.speechSynthesis;
-      const voices = synth.getVoices().filter(voice => voice.lang.toLowerCase().startsWith('ar'));
-      speech.voice = voices.find(voice => /hoda|salma|zira|layla/i.test(voice.name)) || voices[0] || null;
-      const timer = setTimeout(() => { synth.cancel(); resolve(); }, Math.max(16000, readingTime + 4500));
-      speech.onend = speech.onerror = () => { clearTimeout(timer); resolve(); };
-      synth.speak(speech);
-    })]);
+    return wait(readingTime);
   }
 
   async function typeExample(field, value) {
