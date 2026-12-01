@@ -1,7 +1,7 @@
 'use strict';
 
 const demo = new URLSearchParams(location.search).get('demo') === '1';
-const itemKey = 'guardaroba-capi';
+const { quantita, scarica, leggi, snapshot, esclusiva, salva } = GuardarobaMerci;
 const form = document.querySelector('#move');
 const item = document.querySelector('#item');
 const search = document.querySelector('#search');
@@ -13,6 +13,10 @@ const current = document.querySelector('#current');
 const status = document.querySelector('#status');
 const destination = document.querySelector('#destination');
 const preview = document.querySelector('#preview');
+const operation = document.querySelector('#operation');
+const quantity = document.querySelector('#quantity');
+const moveFields = document.querySelector('#move-fields');
+const confirm = document.querySelector('#confirm');
 const states = { 'in-use': 'Em uso', stored: 'Guardado' };
 const seasons = { I: 'Inverno', E: 'Verão', A: 'Ano todo' };
 
@@ -32,11 +36,12 @@ try {
   const directory = new Map(savedRooms.map(entry => [entry.name, entry.color]));
   for (const entry of places) if (!directory.has(entry.room)) directory.set(entry.room, entry.color);
   const roomNumbers = new Map([...directory.keys()].map((name, index) => [name, index + 1]));
-  let itemsRaw = demo ? null : localStorage.getItem(itemKey);
+  let saved = demo ? null : snapshot();
+  let orders = demo ? [] : leggi(saved.ordersRaw);
   let items = demo ? [{
     name: 'Edredom verde de casal', season: 'I', state: 'stored', placeId: 1,
     position: 'Prateleira de cima', note: 'Conferir a costura', review: true
-  }] : JSON.parse(itemsRaw || '[]');
+  }] : leggi(saved.itemsRaw);
   const byId = new Map(places.map(entry => [String(entry.id), entry]));
   const label = entry => `${entry.room} › ${entry.name}`;
   const selected = () => item.value === '' ? undefined : items[Number(item.value)];
@@ -46,7 +51,10 @@ try {
     const words = search.value.toLocaleLowerCase('pt-BR').trim().split(/\s+/);
     item.replaceChildren(new Option('Escolha um item', ''));
     for (const [offset, entry] of items.entries()) {
-      if (words.every(word => entry.name.toLocaleLowerCase('pt-BR').includes(word))) item.append(new Option(entry.name, offset));
+      if (words.every(word => entry.name.toLocaleLowerCase('pt-BR').includes(word))) {
+        const location = byId.get(String(entry.placeId));
+        item.append(new Option([entry.name, `${quantita(entry)} un.`, location && label(location), entry.position].filter(Boolean).join(' · '), offset));
+      }
     }
     const matches = Array.from(item.options).slice(1);
     item.value = matches.some(option => option.value === index) ? index : matches.length === 1 ? matches[0].value : '';
@@ -89,6 +97,8 @@ try {
     destination.disabled = !entry;
     current.hidden = !entry;
     if (!entry) return;
+    quantity.max = quantita(entry);
+    quantity.value = 1;
     const location = byId.get(String(entry.placeId));
     state.value = Object.hasOwn(states, entry.state) ? entry.state : '';
     room.value = location?.room || '';
@@ -97,7 +107,7 @@ try {
     const heading = document.createElement('strong');
     heading.textContent = 'Onde está agora';
     current.replaceChildren(heading);
-    for (const [caption, value] of [['Cômodo', location?.room], ['Estação', seasons[entry.season]], ['Situação', states[entry.state]], ['Móvel ou recipiente', location?.name], ['Posição exata', entry.position]]) {
+    for (const [caption, value] of [['Unidades disponíveis neste local', quantita(entry)], ['Cômodo', location?.room], ['Estação', seasons[entry.season]], ['Status', states[entry.state]], ['Móvel ou recipiente', location?.name], ['Posição exata', entry.position]]) {
       const line = document.createElement('p');
       line.textContent = `${caption} · ${value || 'Não informada'}`;
       current.append(line);
@@ -112,6 +122,9 @@ try {
     status.textContent = item.disabled ? 'Nenhum item encontrado.' : '';
   });
   item.addEventListener('change', () => { status.textContent = ''; showCurrent(); });
+  operation.addEventListener('change', () => {
+    moveFields.hidden = moveFields.disabled = operation.value === 'remove';
+  });
   room.addEventListener('change', () => {
     populatePlaces();
     position.value = '';
@@ -125,42 +138,57 @@ try {
   form.addEventListener('submit', event => {
     event.preventDefault();
     const entry = selected();
-    const target = byId.get(place.value);
-    if (!entry || !target || target.room !== room.value || !Object.hasOwn(states, state.value)) return;
-    const updated = { ...entry, state: state.value, placeId: target.id, position: position.value.trim() };
-    const describe = (record, location) => [seasons[record.season], states[record.state] || 'Situação não informada', location ? label(location) : 'Local a conferir', record.position].filter(Boolean).join(' · ');
+    if (!entry) return;
+    const moving = operation.value === 'move';
+    const target = moving ? byId.get(place.value) : null;
+    if (moving && (!target || target.room !== room.value || !Object.hasOwn(states, state.value))) return;
+    const numero = quantity.valueAsNumber;
+    const changed = moving ? { state: state.value, placeId: target.id, position: position.value.trim() } : null;
+    let next;
+    try {
+      next = scarica(items, orders, Number(item.value), numero, changed);
+    } catch (error) {
+      status.textContent = error.message;
+      return;
+    }
+    const origin = byId.get(String(entry.placeId));
+    const before = [`${quantita(entry)} un.`, origin && label(origin), states[entry.state], entry.position].filter(Boolean).join(' · ');
+    const rimasti = quantita(entry) - numero;
+    const after = moving ? `${numero} un. → ${label(target)} · ${states[changed.state]}${changed.position ? ' · ' + changed.position : ''}`
+      : `${numero} un. retiradas.${next.aggiunto ? ' Item adicionado à lista de reposição.' : ''}`;
     document.querySelector('#preview-item').textContent = entry.name;
-    document.querySelector('#before').textContent = describe(entry, byId.get(String(entry.placeId)));
-    document.querySelector('#after').textContent = describe(updated, target);
-    pending = { index: Number(item.value), updated, target };
+    document.querySelector('#before').textContent = before;
+    document.querySelector('#after').textContent = `${after} Unidades restantes no registro original: ${rimasti}.`;
+    pending = { next, moving, numero, name: entry.name, index: Number(item.value), rimasti };
     preview.showModal();
   });
   document.querySelector('#back').addEventListener('click', () => preview.close());
   preview.addEventListener('close', () => { pending = null; });
-  document.querySelector('#confirm').addEventListener('click', () => {
+  confirm.addEventListener('click', async () => {
     if (!pending) return;
-    const { index, updated, target } = pending;
+    const { next, moving, numero, name, index, rimasti } = pending;
     pending = null;
+    destination.disabled = true;
     preview.close();
-    const next = items.map((record, offset) => offset === index ? updated : record);
-    const nextRaw = JSON.stringify(next);
     try {
-      if (!demo) {
-        if (localStorage.getItem(itemKey) !== itemsRaw || localStorage.getItem('guardaroba-ubicazioni') !== placesRaw || localStorage.getItem('guardaroba-locali') !== roomsRaw) {
-          status.textContent = 'O guarda-roupa mudou em outra aba. Recarregue antes de salvar.';
-          return;
+      if (!demo) saved = await esclusiva(() => {
+        if (localStorage.getItem('guardaroba-ubicazioni') !== placesRaw || localStorage.getItem('guardaroba-locali') !== roomsRaw) {
+          throw Error('Os locais mudaram em outra aba. Recarregue a página antes de salvar.');
         }
-        localStorage.setItem(itemKey, nextRaw);
-        itemsRaw = nextRaw;
-      }
-    } catch {
-      status.textContent = 'O navegador não conseguiu salvar a movimentação.';
+        return salva(saved, next.items, next.orders === orders ? undefined : next.orders);
+      });
+    } catch (error) {
+      status.textContent = error.message || 'O navegador não conseguiu salvar a alteração.';
+      showCurrent();
       return;
     }
-    items = next;
+    items = next.items;
+    orders = next.orders;
+    if (!rimasti) item.value = '';
+    else item.value = String(index);
     populateItems();
     showCurrent();
-    status.textContent = `Movimentação salva${demo ? ' na demonstração' : ''}. ${updated.name} · ${states[updated.state]} · ${label(target)}.`;
+    status.textContent = `${name} · ${numero} un. ${moving ? 'transferidas ou atualizadas' : 'retiradas'}${demo ? ' na demonstração' : ''}.${next.aggiunto ? ' Adicionado à lista de reposição.' : ''}`;
   });
   document.querySelector('#demo').hidden = !demo;
   populateItems();

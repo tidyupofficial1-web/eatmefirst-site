@@ -49,6 +49,7 @@
     :is(input, select, textarea, #inventory-title) { scroll-margin-top: 11rem; }
   </style>
   <script defer src="tipi.js"></script>
+  <script defer src="merci.js"></script>
   <script defer src="ubicazioni.js"></script>
   <link rel="stylesheet" href="../../css/language-picker.css">
   <script defer src="../../js/guardaroba-lingue.js"></script>
@@ -170,6 +171,9 @@
         <label for="item-name">Descrição</label>
         <input id="item-name" required maxlength="120">
         <details><summary aria-label="Ajuda para a descrição">?</summary><p>Indique tipo, cor, tamanho ou outros detalhes para reconhecer o item. Você também pode cadastrar calçados, cobertores e equipamentos.</p></details>
+        <label for="item-quantity">Quantidade</label>
+        <input id="item-quantity" type="number" min="1" step="1" value="1" required>
+        <details><summary aria-label="Ajuda sobre a quantidade">?</summary><p>Agrupe itens idênticos no mesmo registro somente se eles estiverem guardados no mesmo local. Informe o modelo, a cor e o tamanho ou formato na descrição quando essas características ajudarem a distinguir os itens.</p></details>
         <label for="item-season">Estação</label>
         <select id="item-season" required><option value="">Escolher</option><option value="I">I · Inverno</option><option value="E">V · Verão</option><option value="A">A · Ano todo</option></select>
         <details><summary aria-label="Ajuda para a estação">?</summary><p>A estação é definida para cada item. No mesmo guarda-roupa você pode ter peças de todas as estações.</p></details>

@@ -75,7 +75,7 @@ try {
       const row = document.createElement('li');
       const details = document.createElement('details');
       const title = document.createElement('summary');
-      title.textContent = item.name;
+      title.textContent = `${item.name} · ${GuardarobaMerci.quantita(item)} un.`;
       const info = document.createElement('p');
       info.textContent = [item.type, seasons[item.season], states[item.state] || 'Situação não informada', item.owner, item.review ? 'Para avaliar' : '', item.note].filter(Boolean).join(' · ');
       details.append(title, info);
@@ -90,7 +90,10 @@ try {
       row.append(details, location);
       results.append(row);
     }
-    count.textContent = matches.length === 1 ? '1 item' : matches.length ? `${matches.length} itens` : 'Nenhum item corresponde a esses filtros.';
+    const units = matches.reduce((total, item) => total + BigInt(GuardarobaMerci.quantita(item)), 0n);
+    count.textContent = matches.length
+      ? `${units} ${units === 1n ? 'unidade' : 'unidades'} · ${matches.length} ${matches.length === 1 ? 'registro' : 'registros'}`
+      : 'Nenhum item corresponde a esses filtros.';
   }
 
   form.addEventListener('submit', event => event.preventDefault());

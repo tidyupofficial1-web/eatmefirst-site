@@ -29,6 +29,7 @@
     dialog::backdrop { background: #000a; }
     button[type=submit] { background: #93ddb0; color: #12181b; font-weight: 700; }
   </style>
+  <script defer src="merci.js"></script>
   <script defer src="scarico.js"></script>
   <link rel="stylesheet" href="../../css/language-picker.css">
   <script defer src="../../js/guardaroba-lingue.js"></script>
@@ -50,10 +51,11 @@
       </div>
     </details>
   </nav>
-    <nav><a href="carico.html">Cadastro</a> · <a href="inventario.html">Inventário</a> · <a href="utilita.html">Utilitários</a></nav>
+    <nav><a href="carico.html">Cadastrar itens</a> · <a href="inventario.html">Inventário</a> · <a href="riordino.html">Lista de reposição</a> · <a href="utilita.html">Utilitários</a></nav>
     <h1>Movimentação e troca de estação</h1>
     <div class="eva"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>Eva</strong> · Quando tirar alguma coisa do armário, marque como <strong>Em uso</strong>. Quando for guardar de novo, selecione <strong>Guardado</strong>. Você também pode mudar o local, por exemplo do armário para a cama. A estação, as notas e a marcação “Para avaliar” continuam na mesma ficha.</p></div>
     <p id="demo" hidden>Você está usando dados de exemplo. <a href="scarico.html">Abrir seu guarda-roupa</a></p>
+    <p>Para registrar uma venda ou uma saída, selecione <strong>Retirar unidades</strong>. Quando não restar nenhuma unidade do item em nenhum local, ele aparece na lista de reposição.</p>
     <form id="move">
       <label>Buscar uma peça ou um objeto <input id="search" type="search" placeholder="Ex.: edredom"></label>
       <label>Item encontrado <select id="item" required></select></label>
@@ -61,6 +63,11 @@
       <section id="current" aria-label="Ficha atual" hidden></section>
       <fieldset id="destination" disabled>
         <legend>Alterações a fazer</legend>
+        <label>Operação <select id="operation"><option value="move">Transferir ou alterar o status</option><option value="remove">Retirar unidades</option></select></label>
+        <label>Quantas unidades? <input id="quantity" type="number" min="1" step="1" value="1" required></label>
+        <details><summary aria-label="Ajuda sobre a quantidade a retirar ou transferir">?</summary><p>Informe quantas unidades você vende, retira ou transfere deste local. As unidades restantes ficam no registro original.</p></details>
+        <fieldset id="move-fields">
+        <legend>Destination</legend>
         <label>Nova situação <select id="state" required><option value="">Escolher</option><option value="in-use">Em uso</option><option value="stored">Guardado</option></select></label>
         <details><summary aria-label="Ajuda para a nova situação">?</summary><p>Você pode alterar a situação e deixar o item no mesmo lugar.</p></details>
         <label><span class="place-caption">Cômodo <span class="place-dot" id="room-dot" aria-hidden="true" hidden></span></span><select id="room" required></select></label>
@@ -69,12 +76,13 @@
         <details><summary aria-label="Ajuda para escolher o móvel">?</summary><p>A lista mostra só os móveis e recipientes do cômodo escolhido. Para adicionar um, vá ao Cadastro.</p></details>
         <label>Posição exata (opcional) <input id="position" maxlength="120"></label>
         <details><summary aria-label="Ajuda para a posição exata">?</summary><p>Se mudar de móvel, indique onde procurar no novo local. Por exemplo, na gaveta de cima.</p></details>
-        <button type="submit">Salvar movimentação</button>
+        </fieldset>
+        <button type="submit">Ver prévia</button>
       </fieldset>
     </form>
     <p id="status" role="status"></p>
     <dialog id="preview" aria-labelledby="preview-title">
-      <h2 id="preview-title">Prévia da movimentação</h2>
+      <h2 id="preview-title">Prévia da retirada ou transferência</h2>
       <p id="preview-item"></p>
       <p><strong>Antes</strong><br><span id="before"></span></p>
       <p><strong>Depois</strong><br><span id="after"></span></p>

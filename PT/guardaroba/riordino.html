@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/ingresso-ja-pt.js?v=termini-20261201" data-proteggi></script>
+  <title>Lista de reposição do guarda-roupa</title>
+  <link rel="stylesheet" href="navigazione.css">
+  <style>
+    #orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .85rem; }
+    #orders h2 { overflow-wrap: anywhere; }
+    #orders label { display: block; margin-block: .7rem .35rem; }
+    #orders form > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #orders input, #orders button { font: inherit; padding: .5rem; border: 1px solid #53646d; border-radius: .4rem; }
+    #orders input { width: 7rem; }
+    #orders button[type=submit] { background: #a7eac0; color: #10251a; font-weight: 700; }
+  </style>
+  <script defer src="merci.js"></script>
+  <script defer src="riordino.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Guarda-roupa"><a href="index.html">Menu</a> · <a href="scarico.html">Retirar ou transferir itens</a> · <a href="inventario.html">Inventário</a></nav>
+    <h1>Lista de reposição</h1>
+    <div class="guide"><img src="../../IMG/avatar_eva.png" alt="Eva" width="56" height="56"><p><strong>Eva</strong> · Quando você retira a última unidade de um item, ele aparece aqui. Se quiser repor o item, você decide quantas unidades pedir. Depois de fazer o pedido, você pode retirar o item da lista.</p></div>
+    <details><summary aria-label="Ajuda sobre a quantidade a pedir">?</summary><p>O campo fica em branco até você decidir quantas unidades pedir. Você pode mudar a quantidade, deixar o campo em branco ou retirar o item da lista.</p></details>
+    <p id="reorder-status" role="status"></p>
+    <div class="cards" id="orders"></div>
+  </main>
+</body>
+</html>

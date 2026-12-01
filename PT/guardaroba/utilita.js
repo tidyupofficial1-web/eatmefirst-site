@@ -2,6 +2,7 @@
 
 const itemKey = 'guardaroba-capi';
 const wardrobe = [itemKey, 'guardaroba-locali', 'guardaroba-ubicazioni'];
+const reorderKey = GuardarobaMerci.riordini;
 const garden = ['eat_dispensa_orto_it_v1', 'eat_agenda_orto_it_v1'];
 const agenda = 'eat_agenda_personale_it_v1';
 const pantry = EatStorico.chiaviBackup.filter(key => !/consent|terms|expiry|questionario|_visto$/.test(key));
@@ -64,6 +65,16 @@ function validate(copy) {
       : key === garden[1] ? records(value) || (records(value?.events) && Array.isArray(value?.categories))
       : records(value) || (records(value?.places) && Array.isArray(value?.extraColors));
     if (!valid) throw Error('A cópia contém dados inválidos.');
+    if (key === itemKey && value.some(item => item.quantity !== undefined && !GuardarobaMerci.intero(item.quantity))) {
+      throw Error('O backup contém quantidades de estoque inválidas.');
+    }
+  }
+  if (copy.wardrobeReorder != null) {
+    const orders = typeof copy.wardrobeReorder === 'string' ? JSON.parse(copy.wardrobeReorder) : null;
+    if (!records(orders) || orders.some(order => typeof order.id !== 'string' || typeof order.name !== 'string'
+        || (order.quantity != null && !GuardarobaMerci.intero(order.quantity)))) {
+      throw Error('O backup contém uma lista de reposição inválida.');
+    }
   }
   return copy;
 }
@@ -94,7 +105,7 @@ $('export').addEventListener('click', async () => {
   try {
     const access = await window.EatServizioEsportazioneIT?.autorizza();
     if (!access?.consentita) throw Error('O serviço de exportação não está disponível.');
-    const copy = validate({ format, version: 1, date: new Date().toISOString(), data: snapshot(keys) });
+    const copy = validate({ format, version: 1, date: new Date().toISOString(), data: snapshot(keys), wardrobeReorder: localStorage.getItem(reorderKey) });
     const url = URL.createObjectURL(new Blob([JSON.stringify(copy)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
@@ -122,15 +133,15 @@ $('import').addEventListener('change', async event => {
     const copy = validate(JSON.parse(await file.text()));
     if (attempt !== reading) return;
     const date = new Date(copy.date).toLocaleString('pt-BR');
-    showConfirmation('Importar tudo', `Cópia de ${date}. Os dados atuais do EatMeFirst, do OrtoFirst, da Agenda e do Guarda-roupa serão substituídos, inclusive se a cópia não tiver dados de algum aplicativo.`, copy.data);
+    showConfirmation('Importar tudo', `Cópia de ${date}. Os dados atuais do EatMeFirst, do OrtoFirst, da Agenda e do Guarda-roupa serão substituídos, inclusive se a cópia não tiver dados de algum aplicativo.`, { ...copy.data, [reorderKey]: copy.wardrobeReorder ?? null });
   } catch (error) {
     if (attempt === reading) status.textContent = 'Não foi possível importar. ' + error.message;
   }
 });
 
 $('empty').addEventListener('click', () => {
-  showConfirmation('Apagar roupas e objetos', 'Todas as roupas e objetos serão apagados. Os cômodos, as cores e os móveis continuam disponíveis.', { [itemKey]: null });
+  showConfirmation('Apagar roupas e objetos', 'As roupas, os objetos e a lista de reposição serão apagados. Os cômodos, as cores e os móveis continuarão disponíveis.', { [itemKey]: null, [reorderKey]: null });
 });
 $('reset').addEventListener('click', () => {
-  showConfirmation('Zerar o guarda-roupa', 'As roupas, os objetos, os cômodos, as cores e os móveis serão apagados. Você pode exportar uma cópia antes de confirmar.', Object.fromEntries(wardrobe.map(key => [key, null])));
+  showConfirmation('Zerar o guarda-roupa', 'As roupas, os objetos, os cômodos, as cores, os móveis e a lista de reposição serão apagados. Você pode exportar um backup antes de confirmar.', Object.fromEntries([...wardrobe, reorderKey].map(key => [key, null])));
 });
