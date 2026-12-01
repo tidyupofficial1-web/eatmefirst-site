@@ -49,6 +49,7 @@
     :is(input, select, textarea, #inventory-title) { scroll-margin-top: 11rem; }
   </style>
   <script defer src="tipi.js"></script>
+  <script defer src="merci.js"></script>
   <script defer src="ubicazioni.js"></script>
   <link rel="stylesheet" href="../../css/language-picker.css">
   <script defer src="../../js/guardaroba-lingue.js"></script>
@@ -170,6 +171,9 @@
         <label for="item-name">Descripción</label>
         <input id="item-name" required maxlength="120">
         <details><summary aria-label="Ayuda para la descripción">?</summary><p>Indica el tipo, el color, la talla u otros detalles que te ayuden a reconocerlo. También puedes registrar zapatos, mantas y material deportivo.</p></details>
+        <label for="item-quantity">Cantidad</label>
+        <input id="item-quantity" type="number" min="1" step="1" value="1" required>
+        <details><summary aria-label="Ayuda sobre la cantidad">?</summary><p>Agrupa los artículos idénticos en una sola ficha únicamente si los guardas en el mismo sitio. Indica el modelo, el color y la talla o el formato en la descripción si sirven para distinguirlos.</p></details>
         <label for="item-season">Temporada</label>
         <select id="item-season" required><option value="">Elige</option><option value="I">I · Invierno</option><option value="E">V · Verano</option><option value="A">A · Todo el año</option></select>
         <details><summary aria-label="Ayuda para la temporada">?</summary><p>La temporada se indica para cada artículo. En un mismo armario puedes tener artículos de todas las temporadas.</p></details>

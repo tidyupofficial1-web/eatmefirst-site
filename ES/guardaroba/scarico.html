@@ -29,6 +29,7 @@
     dialog::backdrop { background: #000a; }
     button[type=submit] { background: #93ddb0; color: #12181b; font-weight: 700; }
   </style>
+  <script defer src="merci.js"></script>
   <script defer src="scarico.js"></script>
   <link rel="stylesheet" href="../../css/language-picker.css">
   <script defer src="../../js/guardaroba-lingue.js"></script>
@@ -50,10 +51,11 @@
       </div>
     </details>
   </nav>
-    <nav><a href="carico.html">Registro</a> · <a href="inventario.html">Inventario</a> · <a href="utilita.html">Utilidades</a></nav>
+    <nav><a href="carico.html">Registrar artículos</a> · <a href="inventario.html">Inventario</a> · <a href="riordino.html">Lista de reposición</a> · <a href="utilita.html">Utilidades</a></nav>
     <h1>Traslados y cambio de temporada</h1>
     <div class="eva"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>Eva</strong> · Cuando saques algo, márcalo como <strong>En uso</strong>. Cuando lo guardes, elige <strong>Guardado</strong>. También puedes cambiar su ubicación, por ejemplo del armario a la cama. La temporada, las notas y la marca «Por revisar» se mantienen en la misma ficha.</p></div>
     <p id="demo" hidden>Estás usando datos de ejemplo. <a href="scarico.html">Abrir tu armario</a></p>
+    <p>Para registrar una venta o una salida, elige <strong>Retirar unidades</strong>. Cuando ya no quede ninguna unidad del artículo en ninguna ubicación, aparecerá en la lista de reposición.</p>
     <form id="move">
       <label>Buscar una prenda o un objeto <input id="search" type="search" placeholder="P. ej., edredón"></label>
       <label>Artículo encontrado <select id="item" required></select></label>
@@ -61,6 +63,11 @@
       <section id="current" aria-label="Ficha actual" hidden></section>
       <fieldset id="destination" disabled>
         <legend>Cambios que quieres hacer</legend>
+        <label>Operación <select id="operation"><option value="move">Mover o cambiar el estado</option><option value="remove">Retirar unidades</option></select></label>
+        <label>¿Cuántas unidades? <input id="quantity" type="number" min="1" step="1" value="1" required></label>
+        <details><summary aria-label="Ayuda sobre la cantidad que se va a retirar o mover">?</summary><p>Indica cuántas unidades vendes, retiras o mueves de esta ubicación. Las unidades restantes se quedan en la ficha original.</p></details>
+        <fieldset id="move-fields">
+        <legend>Destination</legend>
         <label>Nuevo estado <select id="state" required><option value="">Elige</option><option value="in-use">En uso</option><option value="stored">Guardado</option></select></label>
         <details><summary aria-label="Ayuda para el nuevo estado">?</summary><p>Puedes cambiar el estado aunque el artículo siga en el mismo sitio.</p></details>
         <label><span class="place-caption">Estancia <span class="place-dot" id="room-dot" aria-hidden="true" hidden></span></span><select id="room" required></select></label>
@@ -69,12 +76,13 @@
         <details><summary aria-label="Ayuda para elegir el mueble">?</summary><p>La lista solo muestra los muebles y recipientes de la estancia elegida. Puedes añadir otro desde Registro.</p></details>
         <label>Posición exacta (opcional) <input id="position" maxlength="120"></label>
         <details><summary aria-label="Ayuda para la posición exacta">?</summary><p>Si cambias de mueble, indica dónde buscar en la nueva ubicación. Por ejemplo, en el cajón de arriba.</p></details>
-        <button type="submit">Guardar traslado</button>
+        </fieldset>
+        <button type="submit">Ver vista previa</button>
       </fieldset>
     </form>
     <p id="status" role="status"></p>
     <dialog id="preview" aria-labelledby="preview-title">
-      <h2 id="preview-title">Vista previa del traslado</h2>
+      <h2 id="preview-title">Vista previa de la salida o el traslado</h2>
       <p id="preview-item"></p>
       <p><strong>Antes</strong><br><span id="before"></span></p>
       <p><strong>Después</strong><br><span id="after"></span></p>
