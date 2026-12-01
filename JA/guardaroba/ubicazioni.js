@@ -562,7 +562,7 @@ inventoryReview.addEventListener('click', () => {
   renderItems();
 });
 
-itemForm.addEventListener('submit', event => {
+itemForm.addEventListener('submit', async event => {
   event.preventDefault();
   const name = itemName.value.trim().replace(/\s+/g, ' ');
   const season = itemSeason.value;
@@ -577,24 +577,30 @@ itemForm.addEventListener('submit', event => {
   const owner = ownerField.value.trim().replace(/\s+/g, ' ');
   const type = activeTypeGroup ? typeFields[activeTypeGroup].value : '';
   const typeGroup = type ? activeTypeGroup : '';
-  if (items.some(item => normalize(item.name) === normalize(name) && item.placeId === place.id && item.season === season && normalize(item.position) === normalize(position) && normalize(item.note) === normalize(note) && normalize(item.owner || '') === normalize(owner) && (item.typeGroup || '') === typeGroup && normalize(item.type || '') === normalize(type))) {
-    itemStatus.textContent = '同じ持ち物がすでに登録されています。';
-    return;
-  }
   const review = document.querySelector('#item-review').checked;
-  const next = [...items, { name, season, state, placeId: place.id, position, note, typeGroup, type, owner, review }];
+  const quantity = document.querySelector('#item-quantity').valueAsNumber;
+  const articolo = { name, season, state, placeId: place.id, position, note, typeGroup, type, owner, review, quantity };
+  const submit = event.submitter || itemForm.querySelector('.save');
+  if (submit.disabled) return;
+  submit.disabled = true;
   try {
-    if (!demo) localStorage.setItem(itemKey, JSON.stringify(next));
-  } catch {
-    itemStatus.textContent = 'ブラウザーが登録を保存できませんでした。';
+    items = demo ? GuardarobaMerci.carica(items, articolo) : await GuardarobaMerci.esclusiva(() => {
+      const current = GuardarobaMerci.snapshot();
+      const next = GuardarobaMerci.carica(GuardarobaMerci.leggi(current.itemsRaw), articolo);
+      GuardarobaMerci.salva(current, next);
+      return next;
+    });
+  } catch (error) {
+    itemStatus.textContent = error.message || 'ブラウザーが登録内容を保存できませんでした。';
     return;
+  } finally {
+    submit.disabled = false;
   }
-  items = next;
   itemForm.reset();
   showTypeGroup('');
   activeLocale = '';
   renderLocales();
-  itemStatus.textContent = demo ? 'デモ内に保存しました。' : '端末に保存しました。';
+  itemStatus.textContent = `${quantity}個を登録しました${demo ? '（デモ）' : '（端末に保存）'}.`;
   renderItems();
 });
 

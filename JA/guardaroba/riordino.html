@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/ingresso-ja-pt.js?v=termini-20261201" data-proteggi></script>
+  <title>クローゼットの補充リスト</title>
+  <link rel="stylesheet" href="navigazione.css">
+  <style>
+    #orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .85rem; }
+    #orders h2 { overflow-wrap: anywhere; }
+    #orders label { display: block; margin-block: .7rem .35rem; }
+    #orders form > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #orders input, #orders button { font: inherit; padding: .5rem; border: 1px solid #53646d; border-radius: .4rem; }
+    #orders input { width: 7rem; }
+    #orders button[type=submit] { background: #a7eac0; color: #10251a; font-weight: 700; }
+  </style>
+  <script defer src="merci.js"></script>
+  <script defer src="riordino.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="クローゼット"><a href="index.html">メニュー</a> · <a href="scarico.html">取り出し・移動</a> · <a href="inventario.html">持ち物一覧</a></nav>
+    <h1>補充リスト</h1>
+    <div class="guide"><img src="../../IMG/avatar_eva.png" alt="エヴァ" width="56" height="56"><p><strong>Eva</strong> · 品物を最後の１個まで取り出すと、ここに表示されます。補充する場合は、注文する個数を自分で決めてください。注文後はリストから削除できます。</p></div>
+    <details><summary aria-label="注文する個数について">?</summary><p>注文する個数を決めるまでは空欄です。個数を変更することも、空欄のままにすることも、品物をリストから削除することもできます。</p></details>
+    <p id="reorder-status" role="status"></p>
+    <div class="cards" id="orders"></div>
+  </main>
+</body>
+</html>

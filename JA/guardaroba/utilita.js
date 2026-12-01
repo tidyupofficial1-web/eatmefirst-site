@@ -2,6 +2,7 @@
 
 const itemKey = 'guardaroba-capi';
 const wardrobe = [itemKey, 'guardaroba-locali', 'guardaroba-ubicazioni'];
+const reorderKey = GuardarobaMerci.riordini;
 const garden = ['eat_dispensa_orto_it_v1', 'eat_agenda_orto_it_v1'];
 const agenda = 'eat_agenda_personale_it_v1';
 const pantry = EatStorico.chiaviBackup.filter(key => !/consent|terms|expiry|questionario|_visto$/.test(key));
@@ -64,6 +65,16 @@ function validate(copy) {
       : key === garden[1] ? records(value) || (records(value?.events) && Array.isArray(value?.categories))
       : records(value) || (records(value?.places) && Array.isArray(value?.extraColors));
     if (!valid) throw Error('バックアップに無効なデータが含まれています。');
+    if (key === itemKey && value.some(item => item.quantity !== undefined && !GuardarobaMerci.intero(item.quantity))) {
+      throw Error('バックアップに無効な在庫数が含まれています。');
+    }
+  }
+  if (copy.wardrobeReorder != null) {
+    const orders = typeof copy.wardrobeReorder === 'string' ? JSON.parse(copy.wardrobeReorder) : null;
+    if (!records(orders) || orders.some(order => typeof order.id !== 'string' || typeof order.name !== 'string'
+        || (order.quantity != null && !GuardarobaMerci.intero(order.quantity)))) {
+      throw Error('バックアップに無効な補充リストが含まれています。');
+    }
   }
   return copy;
 }
@@ -94,7 +105,7 @@ $('export').addEventListener('click', async () => {
   try {
     const access = await window.EatServizioEsportazioneIT?.autorizza();
     if (!access?.consentita) throw Error('書き出しサービスを利用できません。');
-    const copy = validate({ format, version: 1, date: new Date().toISOString(), data: snapshot(keys) });
+    const copy = validate({ format, version: 1, date: new Date().toISOString(), data: snapshot(keys), wardrobeReorder: localStorage.getItem(reorderKey) });
     const url = URL.createObjectURL(new Blob([JSON.stringify(copy)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
@@ -122,15 +133,15 @@ $('import').addEventListener('change', async event => {
     const copy = validate(JSON.parse(await file.text()));
     if (attempt !== reading) return;
     const date = new Date(copy.date).toLocaleString('ja');
-    showConfirmation('すべて読み込む', `バックアップの日付：${date}。EatMeFirst、OrtoFirst、家族の予定表、クローゼットの現在のデータを置き換えます。バックアップにデータがないアプリも対象です。`, copy.data);
+    showConfirmation('すべて読み込む', `バックアップの日付：${date}。EatMeFirst、OrtoFirst、家族の予定表、クローゼットの現在のデータを置き換えます。バックアップにデータがないアプリも対象です。`, { ...copy.data, [reorderKey]: copy.wardrobeReorder ?? null });
   } catch (error) {
     if (attempt === reading) status.textContent = '読み込めませんでした。 ' + error.message;
   }
 });
 
 $('empty').addEventListener('click', () => {
-  showConfirmation('服と道具を削除', 'すべての服と道具を削除します。部屋、色、家具は残ります。', { [itemKey]: null });
+  showConfirmation('服や道具を削除', '服や道具の登録と補充リストがすべて削除されます。部屋、色、家具の設定は残ります。', { [itemKey]: null, [reorderKey]: null });
 });
 $('reset').addEventListener('click', () => {
-  showConfirmation('クローゼットを初期化', '服、道具、部屋、色、家具をすべて削除します。確認する前にバックアップを書き出すこともできます。', Object.fromEntries(wardrobe.map(key => [key, null])));
+  showConfirmation('クローゼットを初期化', '服、道具、部屋、色、家具、補充リストが削除されます。確定する前にバックアップを書き出せます。', Object.fromEntries([...wardrobe, reorderKey].map(key => [key, null])));
 });

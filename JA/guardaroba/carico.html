@@ -49,6 +49,7 @@
     :is(input, select, textarea, #inventory-title) { scroll-margin-top: 11rem; }
   </style>
   <script defer src="tipi.js"></script>
+  <script defer src="merci.js"></script>
   <script defer src="ubicazioni.js?v=demo-caption-1"></script>
   <link rel="stylesheet" href="../../css/language-picker.css">
   <script defer src="../../js/guardaroba-lingue.js"></script>
@@ -169,6 +170,9 @@
         <label for="item-name">説明</label>
         <input id="item-name" required maxlength="120">
         <details><summary aria-label="説明の書き方">?</summary><p>種類、色、サイズなど、見分けるのに役立つ情報を入力します。靴、毛布、用具も登録できます。</p></details>
+        <label for="item-quantity">個数</label>
+        <input id="item-quantity" type="number" min="1" step="1" value="1" required>
+        <details><summary aria-label="個数の入力について">?</summary><p>同じ品物を同じ場所に保管する場合に限り、１件にまとめて登録できます。品物を区別できるように、必要に応じて型番、色、サイズ、規格を説明欄に記入してください。</p></details>
         <label for="item-season">季節</label>
         <select id="item-season" required><option value="">選択してください</option><option value="I">冬</option><option value="E">夏</option><option value="A">通年</option></select>
         <details><summary aria-label="季節について">?</summary><p>季節は持ち物ごとに指定します。同じクローゼットに異なる季節のものを登録できます。</p></details>

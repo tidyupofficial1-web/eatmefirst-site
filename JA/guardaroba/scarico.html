@@ -29,6 +29,7 @@
     dialog::backdrop { background: #000a; }
     button[type=submit] { background: #93ddb0; color: #12181b; font-weight: 700; }
   </style>
+  <script defer src="merci.js"></script>
   <script defer src="scarico.js"></script>
   <link rel="stylesheet" href="../../css/language-picker.css">
   <script defer src="../../js/guardaroba-lingue.js"></script>
@@ -50,10 +51,11 @@
       </div>
     </details>
   </nav>
-    <nav><a href="carico.html">登録</a> · <a href="inventario.html">持ち物一覧</a> · <a href="utilita.html">ツール</a></nav>
+    <nav><a href="carico.html">登録</a> · <a href="inventario.html">持ち物一覧</a> · <a href="riordino.html">補充リスト</a> · <a href="utilita.html">ツール</a></nav>
     <h1>移動・衣替え</h1>
     <div class="eva"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>エヴァ</strong> · 取り出したら <strong>使用中</strong>にします。しまうときは、<strong>収納中</strong>を選びます。収納場所も変更できます。たとえばクローゼットからベッドへ移動できます。季節、メモ、「要確認」の設定は同じ記録に残ります。</p></div>
     <p id="demo" hidden>サンプルデータを使用しています。 <a href="scarico.html">自分のクローゼットを開く</a></p>
+    <p>売った品物や取り出した品物を記録するには、<strong>取り出す</strong>を選びます。どの置き場所にもその品物が残っていなければ、補充リストに表示されます。</p>
     <form id="move">
       <label>服や道具を探す <input id="search" type="search" placeholder="例：掛け布団"></label>
       <label>見つかった持ち物 <select id="item" required></select></label>
@@ -61,6 +63,11 @@
       <section id="current" aria-label="現在の情報" hidden></section>
       <fieldset id="destination" disabled>
         <legend>変更する内容</legend>
+        <label>操作 <select id="operation"><option value="move">移動・状態変更</option><option value="remove">取り出す</option></select></label>
+        <label>個数 <input id="quantity" type="number" min="1" step="1" value="1" required></label>
+        <details><summary aria-label="取り出す・移動する個数について">?</summary><p>この場所から販売、取り出し、移動する個数を入力してください。残りは元の登録に残ります。</p></details>
+        <fieldset id="move-fields">
+        <legend>Destination</legend>
         <label>変更後の状態 <select id="state" required><option value="">選択してください</option><option value="in-use">使用中</option><option value="stored">収納中</option></select></label>
         <details><summary aria-label="変更後の状態について">?</summary><p>持ち物を同じ場所に置いたまま状態だけ変えることもできます。</p></details>
         <label><span class="place-caption">部屋 <span class="place-dot" id="room-dot" aria-hidden="true" hidden></span></span><select id="room" required></select></label>
@@ -69,12 +76,13 @@
         <details><summary aria-label="家具の選び方">?</summary><p>選んだ部屋の家具や収納箱だけが表示されます。追加するには登録画面を開きます。</p></details>
         <label>詳しい位置（任意） <input id="position" maxlength="120"></label>
         <details><summary aria-label="詳しい位置について">?</summary><p>家具を変える場合は、「一番上の引き出し」のように、新しい収納場所のどこを探せばよいか入力します。</p></details>
-        <button type="submit">変更を保存</button>
+        </fieldset>
+        <button type="submit">変更内容を確認</button>
       </fieldset>
     </form>
     <p id="status" role="status"></p>
     <dialog id="preview" aria-labelledby="preview-title">
-      <h2 id="preview-title">変更内容のプレビュー</h2>
+      <h2 id="preview-title">取り出し・移動の確認</h2>
       <p id="preview-item"></p>
       <p><strong>変更前</strong><br><span id="before"></span></p>
       <p><strong>変更後</strong><br><span id="after"></span></p>

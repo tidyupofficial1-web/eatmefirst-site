@@ -1,7 +1,7 @@
 'use strict';
 
 const demo = new URLSearchParams(location.search).get('demo') === '1';
-const itemKey = 'guardaroba-capi';
+const { quantita, scarica, leggi, snapshot, esclusiva, salva } = GuardarobaMerci;
 const form = document.querySelector('#move');
 const item = document.querySelector('#item');
 const search = document.querySelector('#search');
@@ -13,6 +13,10 @@ const current = document.querySelector('#current');
 const status = document.querySelector('#status');
 const destination = document.querySelector('#destination');
 const preview = document.querySelector('#preview');
+const operation = document.querySelector('#operation');
+const quantity = document.querySelector('#quantity');
+const moveFields = document.querySelector('#move-fields');
+const confirm = document.querySelector('#confirm');
 const states = { 'in-use': '使用中', stored: '収納中' };
 const seasons = { I: '冬', E: '夏', A: '通年' };
 
@@ -32,11 +36,12 @@ try {
   const directory = new Map(savedRooms.map(entry => [entry.name, entry.color]));
   for (const entry of places) if (!directory.has(entry.room)) directory.set(entry.room, entry.color);
   const roomNumbers = new Map([...directory.keys()].map((name, index) => [name, index + 1]));
-  let itemsRaw = demo ? null : localStorage.getItem(itemKey);
+  let saved = demo ? null : snapshot();
+  let orders = demo ? [] : leggi(saved.ordersRaw);
   let items = demo ? [{
     name: '緑のダブル掛け布団', season: 'I', state: 'stored', placeId: 1,
     position: '棚の上段', note: '縫い目を確認する', review: true
-  }] : JSON.parse(itemsRaw || '[]');
+  }] : leggi(saved.itemsRaw);
   const byId = new Map(places.map(entry => [String(entry.id), entry]));
   const label = entry => `${entry.room} › ${entry.name}`;
   const selected = () => item.value === '' ? undefined : items[Number(item.value)];
@@ -46,7 +51,10 @@ try {
     const words = search.value.toLocaleLowerCase('ja').trim().split(/\s+/);
     item.replaceChildren(new Option('持ち物を選択', ''));
     for (const [offset, entry] of items.entries()) {
-      if (words.every(word => entry.name.toLocaleLowerCase('ja').includes(word))) item.append(new Option(entry.name, offset));
+      if (words.every(word => entry.name.toLocaleLowerCase('ja').includes(word))) {
+        const location = byId.get(String(entry.placeId));
+        item.append(new Option([entry.name, `${quantita(entry)}個`, location && label(location), entry.position].filter(Boolean).join(' · '), offset));
+      }
     }
     const matches = Array.from(item.options).slice(1);
     item.value = matches.some(option => option.value === index) ? index : matches.length === 1 ? matches[0].value : '';
@@ -89,6 +97,8 @@ try {
     destination.disabled = !entry;
     current.hidden = !entry;
     if (!entry) return;
+    quantity.max = quantita(entry);
+    quantity.value = 1;
     const location = byId.get(String(entry.placeId));
     state.value = Object.hasOwn(states, entry.state) ? entry.state : '';
     room.value = location?.room || '';
@@ -97,7 +107,7 @@ try {
     const heading = document.createElement('strong');
     heading.textContent = '現在の置き場所';
     current.replaceChildren(heading);
-    for (const [caption, value] of [['部屋', location?.room], ['季節', seasons[entry.season]], ['状態', states[entry.state]], ['家具・収納箱', location?.name], ['詳しい位置', entry.position]]) {
+    for (const [caption, value] of [['この場所にある個数', quantita(entry)], ['部屋', location?.room], ['季節', seasons[entry.season]], ['状態', states[entry.state]], ['家具・収納箱', location?.name], ['詳しい収納位置', entry.position]]) {
       const line = document.createElement('p');
       line.textContent = `${caption} · ${value || '未設定'}`;
       current.append(line);
@@ -112,6 +122,9 @@ try {
     status.textContent = item.disabled ? '持ち物が見つかりませんでした。' : '';
   });
   item.addEventListener('change', () => { status.textContent = ''; showCurrent(); });
+  operation.addEventListener('change', () => {
+    moveFields.hidden = moveFields.disabled = operation.value === 'remove';
+  });
   room.addEventListener('change', () => {
     populatePlaces();
     position.value = '';
@@ -125,42 +138,57 @@ try {
   form.addEventListener('submit', event => {
     event.preventDefault();
     const entry = selected();
-    const target = byId.get(place.value);
-    if (!entry || !target || target.room !== room.value || !Object.hasOwn(states, state.value)) return;
-    const updated = { ...entry, state: state.value, placeId: target.id, position: position.value.trim() };
-    const describe = (record, location) => [seasons[record.season], states[record.state] || '状態未設定', location ? label(location) : '収納場所を確認してください', record.position].filter(Boolean).join(' · ');
+    if (!entry) return;
+    const moving = operation.value === 'move';
+    const target = moving ? byId.get(place.value) : null;
+    if (moving && (!target || target.room !== room.value || !Object.hasOwn(states, state.value))) return;
+    const numero = quantity.valueAsNumber;
+    const changed = moving ? { state: state.value, placeId: target.id, position: position.value.trim() } : null;
+    let next;
+    try {
+      next = scarica(items, orders, Number(item.value), numero, changed);
+    } catch (error) {
+      status.textContent = error.message;
+      return;
+    }
+    const origin = byId.get(String(entry.placeId));
+    const before = [`${quantita(entry)}個`, origin && label(origin), states[entry.state], entry.position].filter(Boolean).join(' · ');
+    const rimasti = quantita(entry) - numero;
+    const after = moving ? `${numero}個 →  ${label(target)} · ${states[changed.state]}${changed.position ? ' · ' + changed.position : ''}`
+      : `${numero}個を取り出します。${next.aggiunto ? ' 補充リストに追加します。' : ''}`;
     document.querySelector('#preview-item').textContent = entry.name;
-    document.querySelector('#before').textContent = describe(entry, byId.get(String(entry.placeId)));
-    document.querySelector('#after').textContent = describe(updated, target);
-    pending = { index: Number(item.value), updated, target };
+    document.querySelector('#before').textContent = before;
+    document.querySelector('#after').textContent = `${after} 元の登録に残る個数：${rimasti}個。`;
+    pending = { next, moving, numero, name: entry.name, index: Number(item.value), rimasti };
     preview.showModal();
   });
   document.querySelector('#back').addEventListener('click', () => preview.close());
   preview.addEventListener('close', () => { pending = null; });
-  document.querySelector('#confirm').addEventListener('click', () => {
+  confirm.addEventListener('click', async () => {
     if (!pending) return;
-    const { index, updated, target } = pending;
+    const { next, moving, numero, name, index, rimasti } = pending;
     pending = null;
+    destination.disabled = true;
     preview.close();
-    const next = items.map((record, offset) => offset === index ? updated : record);
-    const nextRaw = JSON.stringify(next);
     try {
-      if (!demo) {
-        if (localStorage.getItem(itemKey) !== itemsRaw || localStorage.getItem('guardaroba-ubicazioni') !== placesRaw || localStorage.getItem('guardaroba-locali') !== roomsRaw) {
-          status.textContent = '別のタブでデータが変更されました。保存する前にページを再読み込みしてください。';
-          return;
+      if (!demo) saved = await esclusiva(() => {
+        if (localStorage.getItem('guardaroba-ubicazioni') !== placesRaw || localStorage.getItem('guardaroba-locali') !== roomsRaw) {
+          throw Error('別のタブで置き場所が変更されました。保存する前にページを再読み込みしてください。');
         }
-        localStorage.setItem(itemKey, nextRaw);
-        itemsRaw = nextRaw;
-      }
-    } catch {
-      status.textContent = 'ブラウザーが変更を保存できませんでした。';
+        return salva(saved, next.items, next.orders === orders ? undefined : next.orders);
+      });
+    } catch (error) {
+      status.textContent = error.message || 'ブラウザーが変更を保存できませんでした。';
+      showCurrent();
       return;
     }
-    items = next;
+    items = next.items;
+    orders = next.orders;
+    if (!rimasti) item.value = '';
+    else item.value = String(index);
     populateItems();
     showCurrent();
-    status.textContent = `変更を保存しました${demo ? '（デモ）' : ''}. ${updated.name} · ${states[updated.state]} · ${label(target)}.`;
+    status.textContent = `${name} · ${numero}個 · ${moving ? '移動または更新' : '取り出し'}${demo ? '（デモ）' : ''}.${next.aggiunto ? ' 補充リストに追加しました。' : ''}`;
   });
   document.querySelector('#demo').hidden = !demo;
   populateItems();

@@ -30,6 +30,7 @@
     mark { border-radius: 50%; padding: .15rem .4rem; color: #111; }
   </style>
   <script defer src="tipi.js"></script>
+  <script defer src="merci.js"></script>
   <script defer src="inventario.js"></script>
   <link rel="stylesheet" href="../../css/language-picker.css">
   <script defer src="../../js/guardaroba-lingue.js"></script>
@@ -100,6 +101,7 @@
       <details class="filter-help"><summary aria-label="「要確認」と絞り込みの解除について">?</summary><p>「要確認」を押すと現在の絞り込みが解除され、印を付けた持ち物がすべて表示されます。もう一度押すと「要確認」の絞り込みを解除します。「絞り込みを解除」を押すと、すべての持ち物が表示されます。</p></details>
     </form>
     <p id="count" role="status"></p>
+    <details class="filter-help"><summary aria-label="個数の集計について">?</summary><p>合計には、絞り込み条件に合う登録の個数がすべて含まれます。品物名の横には、表示されている置き場所にある個数が出ます。</p></details>
     <ul id="results"></ul>
   </main>
 </body>

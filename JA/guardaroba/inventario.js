@@ -75,7 +75,7 @@ try {
       const row = document.createElement('li');
       const details = document.createElement('details');
       const title = document.createElement('summary');
-      title.textContent = item.name;
+      title.textContent = `${item.name} · ${GuardarobaMerci.quantita(item)}個`;
       const info = document.createElement('p');
       info.textContent = [item.type, seasons[item.season], states[item.state] || '状態未設定', item.owner, item.review ? '要確認' : '', item.note].filter(Boolean).join(' · ');
       details.append(title, info);
@@ -90,7 +90,10 @@ try {
       row.append(details, location);
       results.append(row);
     }
-    count.textContent = matches.length === 1 ? '1件' : matches.length ? `${matches.length}件` : '条件に一致する持ち物はありません。';
+    const units = matches.reduce((total, item) => total + BigInt(GuardarobaMerci.quantita(item)), 0n);
+    count.textContent = matches.length
+      ? `${units} ${units === 1n ? '個' : '個'} · ${matches.length} ${matches.length === 1 ? '件' : '件'}`
+      : '条件に合う持ち物がありません。';
   }
 
   form.addEventListener('submit', event => event.preventDefault());
