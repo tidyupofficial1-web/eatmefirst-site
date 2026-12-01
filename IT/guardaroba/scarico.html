@@ -29,6 +29,7 @@
     dialog::backdrop { background: #000a; }
     button[type=submit] { background: #93ddb0; color: #12181b; font-weight: 700; }
   </style>
+  <script defer src="merci.js"></script>
   <script defer src="scarico.js"></script>
   <link rel="stylesheet" href="../../css/language-picker.css">
   <script defer src="../../js/guardaroba-lingue.js"></script>
@@ -50,10 +51,11 @@
       </div>
     </details>
   </nav>
-    <nav><a href="carico.html">Carico</a> · <a href="inventario.html">Inventario</a> · <a href="utilita.html">Utilità</a></nav>
+    <nav><a href="carico.html">Carico</a> · <a href="inventario.html">Inventario</a> · <a href="riordino.html">Lista di riordino</a> · <a href="utilita.html">Utilità</a></nav>
     <h1>Scarico e cambio di stagione</h1>
     <div class="eva"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>Eva</strong> · Quando tiri fuori qualcosa, segnalo come <strong>In uso</strong>. Quando lo rimetti via, scegli <strong>Conservato</strong>. Puoi aggiornare anche il posto, per esempio dall’armadio al letto. La stagione, le note e la spunta Da valutare restano sulla stessa scheda.</p></div>
     <p id="demo" hidden>Stai usando dati di esempio. <a href="scarico.html">Apri il tuo guardaroba</a></p>
+    <p>Per una vendita o un’uscita, scegli <strong>Rimuovi pezzi</strong>. Quando finisce l’ultimo pezzo dell’articolo in tutti i posti, lo trovi nella Lista di riordino.</p>
     <form id="move">
       <label>Cerca il capo o l’oggetto <input id="search" type="search" placeholder="Es. trapunta"></label>
       <label>Articolo trovato <select id="item" required></select></label>
@@ -61,6 +63,11 @@
       <section id="current" aria-label="Scheda attuale" hidden></section>
       <fieldset id="destination" disabled>
         <legend>Modifiche da fare</legend>
+        <label>Operazione <select id="operation"><option value="move">Sposta o cambia stato</option><option value="remove">Rimuovi pezzi</option></select></label>
+        <label>Quanti pezzi? <input id="quantity" type="number" min="1" step="1" value="1" required></label>
+        <details><summary aria-label="Aiuto per la quantità da scaricare">?</summary><p>Indica quanti pezzi vendi, togli o sposti da questo posto. Gli altri pezzi restano nella scheda originale.</p></details>
+        <fieldset id="move-fields">
+        <legend>Destinazione</legend>
         <label>Nuovo stato <select id="state" required><option value="">Scegli</option><option value="in-use">In uso</option><option value="stored">Conservato</option></select></label>
         <details><summary aria-label="Aiuto per il nuovo stato">?</summary><p>Puoi cambiare lo stato anche lasciando l’articolo nello stesso posto.</p></details>
         <label><span class="place-caption">Locale <span class="place-dot" id="room-dot" aria-hidden="true" hidden></span></span><select id="room" required></select></label>
@@ -69,12 +76,13 @@
         <details><summary aria-label="Aiuto per il mobile">?</summary><p>L’elenco mostra solo i mobili e i contenitori del locale scelto. Per aggiungerne uno, usa il Carico.</p></details>
         <label>Posizione precisa (facoltativa) <input id="position" maxlength="120"></label>
         <details><summary aria-label="Aiuto per la posizione precisa">?</summary><p>Se cambi mobile, indica dove cercare nel nuovo posto. Per esempio, nel cassetto in alto.</p></details>
-        <button type="submit">Salva spostamento</button>
+        </fieldset>
+        <button type="submit">Vedi anteprima</button>
       </fieldset>
     </form>
     <p id="status" role="status"></p>
     <dialog id="preview" aria-labelledby="preview-title">
-      <h2 id="preview-title">Anteprima dello spostamento</h2>
+      <h2 id="preview-title">Anteprima dello scarico</h2>
       <p id="preview-item"></p>
       <p><strong>Prima</strong><br><span id="before"></span></p>
       <p><strong>Dopo</strong><br><span id="after"></span></p>

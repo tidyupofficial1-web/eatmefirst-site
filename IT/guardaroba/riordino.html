@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/accettazione-it.js?v=termini-20261201" data-proteggi></script>
+  <title>Lista di riordino del Guardaroba</title>
+  <link rel="stylesheet" href="navigazione.css">
+  <style>
+    #orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .85rem; }
+    #orders h2 { overflow-wrap: anywhere; }
+    #orders label { display: block; margin-block: .7rem .35rem; }
+    #orders form > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #orders input, #orders button { font: inherit; padding: .5rem; border: 1px solid #53646d; border-radius: .4rem; }
+    #orders input { width: 7rem; }
+    #orders button[type=submit] { background: #a7eac0; color: #10251a; font-weight: 700; }
+  </style>
+  <script defer src="merci.js"></script>
+  <script defer src="riordino.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Guardaroba"><a href="index.html">Menu</a> · <a href="scarico.html">Scarico</a> · <a href="inventario.html">Inventario</a></nav>
+    <h1>Lista di riordino</h1>
+    <div class="guide"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>Eva</strong> · Quando dallo Scarico togli l’ultimo pezzo di un articolo, lo trovi qui. Se vuoi riordinarlo, decidi tu quante unità prendere. Quando hai fatto l’ordine, puoi togliere la voce.</p></div>
+    <details><summary aria-label="Aiuto per la quantità da ordinare">?</summary><p>Il campo resta vuoto finché non decidi quanti pezzi ordinare. Puoi cambiare il numero, lasciarlo vuoto o togliere la voce dalla lista.</p></details>
+    <p id="reorder-status" role="status"></p>
+    <div class="cards" id="orders"></div>
+  </main>
+</body>
+</html>

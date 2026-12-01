@@ -2,6 +2,7 @@
 
 const itemKey = 'guardaroba-capi';
 const wardrobe = [itemKey, 'guardaroba-locali', 'guardaroba-ubicazioni'];
+const reorderKey = GuardarobaMerci.riordini;
 const garden = ['eat_dispensa_orto_it_v1', 'eat_agenda_orto_it_v1'];
 const agenda = 'eat_agenda_personale_it_v1';
 const pantry = EatStorico.chiaviBackup.filter(key => !/consent|terms|expiry|questionario|_visto$/.test(key));
@@ -64,6 +65,16 @@ function validate(copy) {
       : key === garden[1] ? records(value) || (records(value?.events) && Array.isArray(value?.categories))
       : records(value) || (records(value?.places) && Array.isArray(value?.extraColors));
     if (!valid) throw Error('La copia contiene dati non validi.');
+    if (key === itemKey && value.some(item => item.quantity !== undefined && !GuardarobaMerci.intero(item.quantity))) {
+      throw Error('La copia contiene quantità di magazzino non valide.');
+    }
+  }
+  if (copy.wardrobeReorder != null) {
+    const orders = typeof copy.wardrobeReorder === 'string' ? JSON.parse(copy.wardrobeReorder) : null;
+    if (!records(orders) || orders.some(order => typeof order.id !== 'string' || typeof order.name !== 'string'
+        || (order.quantity != null && !GuardarobaMerci.intero(order.quantity)))) {
+      throw Error('La copia contiene una lista di riordino non valida.');
+    }
   }
   return copy;
 }
@@ -94,7 +105,7 @@ $('export').addEventListener('click', async () => {
   try {
     const access = await window.EatServizioEsportazioneIT?.autorizza();
     if (!access?.consentita) throw Error('Il servizio di esportazione non è disponibile.');
-    const copy = validate({ format, version: 1, date: new Date().toISOString(), data: snapshot(keys) });
+    const copy = validate({ format, version: 1, date: new Date().toISOString(), data: snapshot(keys), wardrobeReorder: localStorage.getItem(reorderKey) });
     const url = URL.createObjectURL(new Blob([JSON.stringify(copy)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
@@ -122,15 +133,15 @@ $('import').addEventListener('change', async event => {
     const copy = validate(JSON.parse(await file.text()));
     if (attempt !== reading) return;
     const date = new Date(copy.date).toLocaleString('it-IT');
-    showConfirmation('Importa tutto', `Copia del ${date}. I dati attuali di EatMeFirst, OrtoFirst, Agenda e Guardaroba verranno sostituiti, anche dove la copia è vuota.`, copy.data);
+    showConfirmation('Importa tutto', `Copia del ${date}. I dati attuali di EatMeFirst, OrtoFirst, Agenda e Guardaroba verranno sostituiti, anche dove la copia è vuota.`, { ...copy.data, [reorderKey]: copy.wardrobeReorder ?? null });
   } catch (error) {
     if (attempt === reading) status.textContent = 'Importazione non riuscita. ' + error.message;
   }
 });
 
 $('empty').addEventListener('click', () => {
-  showConfirmation('Svuota capi e oggetti', 'Verranno cancellati tutti i capi e gli oggetti. Locali, colori e mobili resteranno disponibili.', { [itemKey]: null });
+  showConfirmation('Svuota capi e oggetti', 'Verranno cancellati tutti i capi, gli oggetti e la lista di riordino. Locali, colori e mobili resteranno disponibili.', { [itemKey]: null, [reorderKey]: null });
 });
 $('reset').addEventListener('click', () => {
-  showConfirmation('Azzera il Guardaroba', 'Verranno cancellati capi, oggetti, locali, colori e mobili. Puoi esportare una copia prima di confermare.', Object.fromEntries(wardrobe.map(key => [key, null])));
+  showConfirmation('Azzera il Guardaroba', 'Verranno cancellati capi, oggetti, locali, colori, mobili e lista di riordino. Puoi esportare una copia prima di confermare.', Object.fromEntries([...wardrobe, reorderKey].map(key => [key, null])));
 });
