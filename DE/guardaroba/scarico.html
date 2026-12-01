@@ -29,6 +29,7 @@
     dialog::backdrop { background: #000a; }
     button[type=submit] { background: #93ddb0; color: #12181b; font-weight: 700; }
   </style>
+  <script defer src="merci.js"></script>
   <script defer src="scarico.js"></script>
   <link rel="stylesheet" href="../../css/language-picker.css">
   <script defer src="../../js/guardaroba-lingue.js"></script>
@@ -50,10 +51,11 @@
       </div>
     </details>
   </nav>
-    <nav><a href="carico.html">Erfassen</a> · <a href="inventario.html">Inventar</a> · <a href="utilita.html">Werkzeuge</a></nav>
+    <nav><a href="carico.html">Erfassen</a> · <a href="inventario.html">Inventar</a> · <a href="riordino.html">Nachbestellliste</a> · <a href="utilita.html">Werkzeuge</a></nav>
     <h1>Umräumen und Saisonwechsel</h1>
     <div class="eva"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>Eva</strong> · Wenn du etwas hervorholst, markiere es als <strong>In Gebrauch</strong>. Wenn du es wieder wegräumst, wähle <strong>Verstaut</strong>. Du kannst auch den Aufbewahrungsort ändern, zum Beispiel vom Schrank zum Bett. Saison, Notizen und die Markierung „Zu prüfen“ bleiben auf derselben Karte erhalten.</p></div>
     <p id="demo" hidden>Du verwendest Beispieldaten. <a href="scarico.html">Eigene Familiengarderobe öffnen</a></p>
+    <p>Wähle <strong>Stücke entnehmen</strong>, wenn du einen Verkauf oder eine andere Entnahme erfasst. Sobald an keinem Aufbewahrungsort mehr ein Stück des Artikels vorhanden ist, erscheint der Artikel auf der Nachbestellliste.</p>
     <form id="move">
       <label>Kleidungsstück oder Gegenstand suchen <input id="search" type="search" placeholder="Z. B. Bettdecke"></label>
       <label>Gefundener Artikel <select id="item" required></select></label>
@@ -61,6 +63,11 @@
       <section id="current" aria-label="Aktuelle Karte" hidden></section>
       <fieldset id="destination" disabled>
         <legend>Gewünschte Änderungen</legend>
+        <label>Aktion <select id="operation"><option value="move">Umräumen oder Status ändern</option><option value="remove">Stücke entnehmen</option></select></label>
+        <label>Wie viele Stück? <input id="quantity" type="number" min="1" step="1" value="1" required></label>
+        <details><summary aria-label="Hilfe zur Stückzahl beim Entnehmen oder Umräumen">?</summary><p>Gib an, wie viele Stück du hier verkaufst, entnimmst oder umräumst. Die übrigen Stücke bleiben im ursprünglichen Eintrag.</p></details>
+        <fieldset id="move-fields">
+        <legend>Destination</legend>
         <label>Neuer Status <select id="state" required><option value="">Auswählen</option><option value="in-use">In Gebrauch</option><option value="stored">Verstaut</option></select></label>
         <details><summary aria-label="Hilfe zum neuen Status">?</summary><p>Du kannst den Status ändern und den Artikel dabei am selben Ort lassen.</p></details>
         <label><span class="place-caption">Raum <span class="place-dot" id="room-dot" aria-hidden="true" hidden></span></span><select id="room" required></select></label>
@@ -69,12 +76,13 @@
         <details><summary aria-label="Hilfe zur Möbelauswahl">?</summary><p>Die Liste zeigt nur die Möbel und Behälter des gewählten Raums. Um etwas hinzuzufügen, wechsle zur Erfassung.</p></details>
         <label>Genaue Position (optional) <input id="position" maxlength="120"></label>
         <details><summary aria-label="Hilfe zur genauen Position">?</summary><p>Wenn du das Möbelstück änderst, gib an, wo du am neuen Aufbewahrungsort suchen musst, zum Beispiel in der obersten Schublade.</p></details>
-        <button type="submit">Änderung speichern</button>
+        </fieldset>
+        <button type="submit">Vorschau anzeigen</button>
       </fieldset>
     </form>
     <p id="status" role="status"></p>
     <dialog id="preview" aria-labelledby="preview-title">
-      <h2 id="preview-title">Vorschau der Änderung</h2>
+      <h2 id="preview-title">Vorschau der Entnahme oder des Umräumens</h2>
       <p id="preview-item"></p>
       <p><strong>Vorher</strong><br><span id="before"></span></p>
       <p><strong>Nachher</strong><br><span id="after"></span></p>

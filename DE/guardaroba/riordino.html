@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/accettazione-it.js?v=termini-20261201" data-lang="DE" data-proteggi></script>
+  <title>Nachbestellliste für die Garderobe</title>
+  <link rel="stylesheet" href="navigazione.css">
+  <style>
+    #orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .85rem; }
+    #orders h2 { overflow-wrap: anywhere; }
+    #orders label { display: block; margin-block: .7rem .35rem; }
+    #orders form > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #orders input, #orders button { font: inherit; padding: .5rem; border: 1px solid #53646d; border-radius: .4rem; }
+    #orders input { width: 7rem; }
+    #orders button[type=submit] { background: #a7eac0; color: #10251a; font-weight: 700; }
+  </style>
+  <script defer src="merci.js"></script>
+  <script defer src="riordino.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Garderobe"><a href="index.html">Menu</a> · <a href="scarico.html">Entnehmen oder umräumen</a> · <a href="inventario.html">Inventar</a></nav>
+    <h1>Nachbestellliste</h1>
+    <div class="guide"><img src="../../IMG/avatar_eva.png" alt="Eva" width="56" height="56"><p><strong>Eva</strong> · Wenn du das letzte Stück eines Artikels entnimmst, erscheint der Artikel hier. Wenn du ihn nachbestellen möchtest, entscheidest du, wie viele Stück du brauchst. Sobald du bestellt hast, kannst du den Eintrag aus der Liste entfernen.</p></div>
+    <details><summary aria-label="Hilfe zur Nachbestellmenge">?</summary><p>Das Feld bleibt leer, bis du die Nachbestellmenge festlegst. Du kannst die Zahl ändern, das Feld frei lassen oder den Eintrag aus der Liste entfernen.</p></details>
+    <p id="reorder-status" role="status"></p>
+    <div class="cards" id="orders"></div>
+  </main>
+</body>
+</html>

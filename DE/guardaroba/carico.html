@@ -49,6 +49,7 @@
     :is(input, select, textarea, #inventory-title) { scroll-margin-top: 11rem; }
   </style>
   <script defer src="tipi.js"></script>
+  <script defer src="merci.js"></script>
   <script defer src="ubicazioni.js"></script>
   <link rel="stylesheet" href="../../css/language-picker.css">
   <script defer src="../../js/guardaroba-lingue.js"></script>
@@ -170,6 +171,9 @@
         <label for="item-name">Beschreibung</label>
         <input id="item-name" required maxlength="120">
         <details><summary aria-label="Hilfe zur Beschreibung">?</summary><p>Gib den Typ, die Farbe, die Größe oder andere Merkmale an, an denen du den Artikel erkennst. Auch Schuhe, Decken und Ausrüstung kannst du erfassen.</p></details>
+        <label for="item-quantity">Stückzahl</label>
+        <input id="item-quantity" type="number" min="1" step="1" value="1" required>
+        <details><summary aria-label="Hilfe zur Stückzahl">?</summary><p>Fasse identische Artikel nur dann in einem Eintrag zusammen, wenn du sie am selben Ort aufbewahrst. Gib Modell, Farbe und Größe oder Format in der Beschreibung an, wenn sich die Artikel dadurch unterscheiden.</p></details>
         <label for="item-season">Saison</label>
         <select id="item-season" required><option value="">Auswählen</option><option value="I">W · Winter</option><option value="E">S · Sommer</option><option value="A">G · Ganzjährig</option></select>
         <details><summary aria-label="Hilfe zur Saison">?</summary><p>Die Saison gilt für jeden Artikel einzeln. Im selben Schrank können Sachen für jede Jahreszeit liegen.</p></details>
