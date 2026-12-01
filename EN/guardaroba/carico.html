@@ -49,6 +49,7 @@
     :is(input, select, textarea, #inventory-title) { scroll-margin-top: 11rem; }
   </style>
   <script defer src="tipi.js"></script>
+  <script defer src="merci.js"></script>
   <script defer src="ubicazioni.js"></script>
   <link rel="stylesheet" href="../../css/language-picker.css">
   <script defer src="../../js/guardaroba-lingue.js"></script>
@@ -170,6 +171,9 @@
         <label for="item-name">Description</label>
         <input id="item-name" required maxlength="120">
         <details><summary aria-label="Help with the description">?</summary><p>Include the type, colour, size or other useful details so you can recognise it. You can also record shoes, blankets and equipment.</p></details>
+        <label for="item-quantity">Quantity</label>
+        <input id="item-quantity" type="number" min="1" step="1" value="1" required>
+        <details><summary aria-label="Help with quantity">?</summary><p>Group identical items in one record only if you keep them in the same place. Include the model, colour, and size or format in the description if they distinguish the items.</p></details>
         <label for="item-season">Season</label>
         <select id="item-season" required><option value="">Choose</option><option value="I">W · Winter</option><option value="E">S · Summer</option><option value="A">A · All year</option></select>
         <details><summary aria-label="Help with the season">?</summary><p>Season applies to each item. One wardrobe can hold things for every season.</p></details>

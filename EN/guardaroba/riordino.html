@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/accettazione-it.js?v=termini-20261201" data-lang="EN" data-proteggi></script>
+  <title>Wardrobe reorder list</title>
+  <link rel="stylesheet" href="navigazione.css">
+  <style>
+    #orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .85rem; }
+    #orders h2 { overflow-wrap: anywhere; }
+    #orders label { display: block; margin-block: .7rem .35rem; }
+    #orders form > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #orders input, #orders button { font: inherit; padding: .5rem; border: 1px solid #53646d; border-radius: .4rem; }
+    #orders input { width: 7rem; }
+    #orders button[type=submit] { background: #a7eac0; color: #10251a; font-weight: 700; }
+  </style>
+  <script defer src="merci.js"></script>
+  <script defer src="riordino.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="Wardrobe"><a href="index.html">Menu</a> · <a href="scarico.html">Remove or move items</a> · <a href="inventario.html">Inventory</a></nav>
+    <h1>Reorder list</h1>
+    <div class="guide"><img src="../../IMG/avatar_eva.png" alt="Eva" width="56" height="56"><p><strong>Eva</strong> · When you remove the last unit of an item, it appears here. If you want to reorder it, you decide how many units to get. Once you have placed the order, you can remove the entry.</p></div>
+    <details><summary aria-label="Help with the quantity to reorder">?</summary><p>The field stays empty until you decide how many units to order. You can change the number, leave it blank, or remove the entry from the list.</p></details>
+    <p id="reorder-status" role="status"></p>
+    <div class="cards" id="orders"></div>
+  </main>
+</body>
+</html>
