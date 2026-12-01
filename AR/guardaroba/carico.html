@@ -49,6 +49,7 @@
     :is(input, select, textarea, #inventory-title) { scroll-margin-top: 11rem; }
   </style>
   <script defer src="tipi.js"></script>
+  <script defer src="merci.js"></script>
   <script defer src="ubicazioni.js?v=demo-caption-1"></script>
   <link rel="stylesheet" href="../../css/language-picker.css">
   <script defer src="../../js/guardaroba-lingue.js"></script>
@@ -169,6 +170,9 @@
         <label for="item-name">الوصف</label>
         <input id="item-name" required maxlength="120">
         <details><summary aria-label="مساعدة بشأن الوصف">؟</summary><p>اذكروا النوع واللون والمقاس وأي تفاصيل تساعدكم على تمييز الغرض. ويمكنكم تسجيل الأحذية والبطانيات والمعدّات أيضًا.</p></details>
+        <label for="item-quantity">الكمية</label>
+        <input id="item-quantity" type="number" min="1" step="1" value="1" required>
+        <details><summary aria-label="مساعدة في إدخال الكمية">?</summary><p>اجمعوا الأغراض المتطابقة في بطاقة واحدة فقط إذا كانت محفوظة في المكان نفسه. اذكروا في الوصف الطراز واللون والمقاس أو النوع إذا كانت هذه التفاصيل تساعد على التمييز بينها.</p></details>
         <label for="item-season">الموسم</label>
         <select id="item-season" required><option value="">اختاروا</option><option value="I">الشتاء</option><option value="E">الصيف</option><option value="A">طوال العام</option></select>
         <details><summary aria-label="مساعدة بشأن الموسم">؟</summary><p>الموسم يخص كل قطعة على حدة. يمكن أن تضم الخزانة نفسها أغراضًا لكل الفصول.</p></details>

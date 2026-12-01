@@ -2,6 +2,7 @@
 
 const itemKey = 'guardaroba-capi';
 const wardrobe = [itemKey, 'guardaroba-locali', 'guardaroba-ubicazioni'];
+const reorderKey = GuardarobaMerci.riordini;
 const garden = ['eat_dispensa_orto_it_v1', 'eat_agenda_orto_it_v1'];
 const agenda = 'eat_agenda_personale_it_v1';
 const pantry = EatStorico.chiaviBackup.filter(key => !/consent|terms|expiry|questionario|_visto$/.test(key));
@@ -64,6 +65,16 @@ function validate(copy) {
       : key === garden[1] ? records(value) || (records(value?.events) && Array.isArray(value?.categories))
       : records(value) || (records(value?.places) && Array.isArray(value?.extraColors));
     if (!valid) throw Error('تحتوي النسخة على بيانات غير صالحة.');
+    if (key === itemKey && value.some(item => item.quantity !== undefined && !GuardarobaMerci.intero(item.quantity))) {
+      throw Error('تتضمّن النسخة الاحتياطية كميات مخزون غير صالحة.');
+    }
+  }
+  if (copy.wardrobeReorder != null) {
+    const orders = typeof copy.wardrobeReorder === 'string' ? JSON.parse(copy.wardrobeReorder) : null;
+    if (!records(orders) || orders.some(order => typeof order.id !== 'string' || typeof order.name !== 'string'
+        || (order.quantity != null && !GuardarobaMerci.intero(order.quantity)))) {
+      throw Error('تتضمّن النسخة الاحتياطية قائمة إعادة طلب غير صالحة.');
+    }
   }
   return copy;
 }
@@ -94,7 +105,7 @@ $('export').addEventListener('click', async () => {
   try {
     const access = await window.EatServizioEsportazioneIT?.autorizza();
     if (!access?.consentita) throw Error('خدمة التصدير غير متاحة.');
-    const copy = validate({ format, version: 1, date: new Date().toISOString(), data: snapshot(keys) });
+    const copy = validate({ format, version: 1, date: new Date().toISOString(), data: snapshot(keys), wardrobeReorder: localStorage.getItem(reorderKey) });
     const url = URL.createObjectURL(new Blob([JSON.stringify(copy)], { type: 'application/json' }));
     const link = document.createElement('a');
     link.href = url;
@@ -122,15 +133,15 @@ $('import').addEventListener('change', async event => {
     const copy = validate(JSON.parse(await file.text()));
     if (attempt !== reading) return;
     const date = new Date(copy.date).toLocaleString('ar');
-    showConfirmation('استوردوا كل البيانات', `نسخة بتاريخ ${date}. ستُستبدل بيانات EatMeFirst وOrtoFirst ومفكّرة العائلة والخزانة، حتى عندما تكون بيانات أحد التطبيقات فارغة في النسخة.`, copy.data);
+    showConfirmation('استوردوا كل البيانات', `نسخة بتاريخ ${date}. ستُستبدل بيانات EatMeFirst وOrtoFirst ومفكّرة العائلة والخزانة، حتى عندما تكون بيانات أحد التطبيقات فارغة في النسخة.`, { ...copy.data, [reorderKey]: copy.wardrobeReorder ?? null });
   } catch (error) {
     if (attempt === reading) status.textContent = 'تعذّر الاستيراد. ' + error.message;
   }
 });
 
 $('empty').addEventListener('click', () => {
-  showConfirmation('احذفوا الملابس والأغراض', 'ستُحذف كل قطع الملابس والأغراض. وتبقى الغرف والألوان والأثاث محفوظة.', { [itemKey]: null });
+  showConfirmation('حذف الملابس والأغراض', 'ستُحذف بطاقات الملابس والأغراض وقائمة إعادة الطلب. وستبقى الغرف والألوان وقطع الأثاث متاحة.', { [itemKey]: null, [reorderKey]: null });
 });
 $('reset').addEventListener('click', () => {
-  showConfirmation('أعيدوا ضبط خزانة العائلة', 'ستُحذف الملابس والأغراض والغرف والألوان والأثاث. يمكنكم تصدير نسخة قبل التأكيد.', Object.fromEntries(wardrobe.map(key => [key, null])));
+  showConfirmation('إعادة ضبط خزانة الملابس', 'ستُحذف الملابس والأغراض والغرف والألوان وقطع الأثاث وقائمة إعادة الطلب. يمكنكم تصدير نسخة احتياطية قبل التأكيد.', Object.fromEntries([...wardrobe, reorderKey].map(key => [key, null])));
 });

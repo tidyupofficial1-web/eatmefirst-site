@@ -29,6 +29,7 @@
     dialog::backdrop { background: #000a; }
     button[type=submit] { background: #93ddb0; color: #12181b; font-weight: 700; }
   </style>
+  <script defer src="merci.js"></script>
   <script defer src="scarico.js"></script>
   <link rel="stylesheet" href="../../css/language-picker.css">
   <script defer src="../../js/guardaroba-lingue.js"></script>
@@ -50,10 +51,11 @@
       </div>
     </details>
   </nav>
-    <nav><a href="carico.html">التسجيل</a> · <a href="inventario.html">الجرد</a> · <a href="utilita.html">الأدوات</a></nav>
+    <nav><a href="carico.html">تسجيل الأغراض</a> · <a href="inventario.html">الجرد</a> · <a href="riordino.html">قائمة إعادة الطلب</a> · <a href="utilita.html">الأدوات</a></nav>
     <h1>النقل وتبديل الملابس بين الفصول</h1>
     <div class="eva"><img src="../../sito-bozza/assets/guardaroba/layla-qaimat-al-mushtarayat.webp" alt="" width="56" height="56"><p><strong>ليلى</strong> · عندما تخرجون غرضًا ضعوا علامة <strong>قيد الاستخدام</strong>. وعندما تعيدونه إلى مكان التخزين اختاروا <strong>مخزّن</strong> ويمكنكم أيضًا تغيير مكانه، مثلًا من الخزانة إلى السرير. يبقى الموسم والملاحظات وعلامة «للمراجعة» في البطاقة نفسها.</p></div>
     <p id="demo" hidden>تستخدمون بيانات تجريبية. <a href="scarico.html">افتحوا خزانتكم</a></p>
+    <p>لتسجيل عملية بيع أو إخراج أغراض، اختاروا <strong>إخراج قطع</strong>. عندما لا تبقى أي قطعة من الغرض في أي مكان، يظهر في قائمة إعادة الطلب.</p>
     <form id="move">
       <label>ابحثوا عن قطعة ملابس أو غرض <input id="search" type="search" placeholder="مثلًا: لحاف"></label>
       <label>الغرض الذي عُثر عليه <select id="item" required></select></label>
@@ -61,6 +63,11 @@
       <section id="current" aria-label="البطاقة الحالية" hidden></section>
       <fieldset id="destination" disabled>
         <legend>التغييرات المطلوبة</legend>
+        <label>الإجراء <select id="operation"><option value="move">نقل القطع أو تغيير حالتها</option><option value="remove">إخراج قطع</option></select></label>
+        <label>كم قطعة؟ <input id="quantity" type="number" min="1" step="1" value="1" required></label>
+        <details><summary aria-label="مساعدة في تحديد عدد القطع المراد إخراجها أو نقلها">?</summary><p>حدّدوا عدد القطع التي تبيعونها أو تُخرجونها أو تنقلونها من هذا المكان. تبقى القطع المتبقية في البطاقة الأصلية.</p></details>
+        <fieldset id="move-fields">
+        <legend>Destination</legend>
         <label>الحالة الجديدة <select id="state" required><option value="">اختاروا</option><option value="in-use">قيد الاستخدام</option><option value="stored">مخزّن</option></select></label>
         <details><summary aria-label="مساعدة بشأن الحالة الجديدة">؟</summary><p>يمكنكم تغيير الحالة وترك الغرض في المكان نفسه.</p></details>
         <label><span class="place-caption">الغرفة <span class="place-dot" id="room-dot" aria-hidden="true" hidden></span></span><select id="room" required></select></label>
@@ -69,12 +76,13 @@
         <details><summary aria-label="مساعدة لاختيار الأثاث">؟</summary><p>تعرض القائمة الأثاث والصناديق في الغرفة المختارة فقط. لإضافة قطعة أثاث أو صندوق، افتحوا شاشة التسجيل.</p></details>
         <label>الموضع الدقيق (اختياري) <input id="position" maxlength="120"></label>
         <details><summary aria-label="مساعدة بشأن الموضع الدقيق">؟</summary><p>إذا غيّرتم قطعة الأثاث، وضّحوا أين تبحثون في المكان الجديد، مثل الدرج العلوي.</p></details>
-        <button type="submit">احفظوا النقل</button>
+        </fieldset>
+        <button type="submit">معاينة التغييرات</button>
       </fieldset>
     </form>
     <p id="status" role="status"></p>
     <dialog id="preview" aria-labelledby="preview-title">
-      <h2 id="preview-title">معاينة النقل</h2>
+      <h2 id="preview-title">معاينة الإخراج أو النقل</h2>
       <p id="preview-item"></p>
       <p><strong>قبل</strong><br><span id="before"></span></p>
       <p><strong>بعد</strong><br><span id="after"></span></p>

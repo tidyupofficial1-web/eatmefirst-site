@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/ingresso-ja-pt.js?v=termini-20261201" data-proteggi></script>
+  <title>قائمة إعادة الطلب لخزانة الملابس</title>
+  <link rel="stylesheet" href="navigazione.css">
+  <style>
+    #orders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .85rem; }
+    #orders h2 { overflow-wrap: anywhere; }
+    #orders label { display: block; margin-block: .7rem .35rem; }
+    #orders form > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+    #orders input, #orders button { font: inherit; padding: .5rem; border: 1px solid #53646d; border-radius: .4rem; }
+    #orders input { width: 7rem; }
+    #orders button[type=submit] { background: #a7eac0; color: #10251a; font-weight: 700; }
+  </style>
+  <script defer src="merci.js"></script>
+  <script defer src="riordino.js"></script>
+</head>
+<body>
+  <main>
+    <nav aria-label="خزانة الملابس"><a href="index.html">القائمة</a> · <a href="scarico.html">إخراج الأغراض أو نقلها</a> · <a href="inventario.html">الجرد</a></nav>
+    <h1>قائمة إعادة الطلب</h1>
+    <div class="guide"><img src="../../sito-bozza/assets/guardaroba/layla-qaimat-al-mushtarayat.webp" alt="ليلى" width="56" height="56"><p><strong>ليلى</strong> · عندما تُخرجون آخر قطعة من غرض ما، يظهر الغرض هنا. إذا أردتم طلبه مجددًا، فأنتم من يحدّد عدد القطع. وبعد تقديم الطلب يمكنكم إزالة الغرض من القائمة.</p></div>
+    <details><summary aria-label="مساعدة في تحديد الكمية المطلوبة">?</summary><p>تبقى الخانة فارغة حتى تقرّروا عدد القطع التي تريدون طلبها. يمكنكم تعديل العدد أو ترك الخانة فارغة أو إزالة الغرض من القائمة.</p></details>
+    <p id="reorder-status" role="status"></p>
+    <div class="cards" id="orders"></div>
+  </main>
+</body>
+</html>
