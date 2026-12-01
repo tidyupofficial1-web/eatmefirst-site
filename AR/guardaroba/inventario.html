@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/ingresso-ja-pt.js?v=guardaroba-ar" data-proteggi></script>
+  <title>جرد خزانة العائلة</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    h1 { line-height: 1.2; }
+    a, summary { color: #9ee8bb; }
+    .eva, .buttons { display: flex; align-items: center; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva { align-items: flex-start; }
+    .eva p { margin: 0 0 .6rem; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin-block: 1rem; }
+    label { display: grid; gap: .25rem; }
+    .filter-help { margin-top: .25rem; }
+    .filter-help summary { width: fit-content; min-width: 1.75rem; padding: .2rem .35rem; }
+    .filter-help p { margin: .15rem 0 .4rem; }
+    input, select, button { font: inherit; padding: .5rem; border-radius: .45rem; min-width: 0; }
+    button, summary { cursor: pointer; }
+    button[aria-pressed=true] { background: #93ddb0; color: #12181b; }
+    ul { list-style: none; padding: 0; }
+    li { padding: .8rem; border: 1px solid #53646d; border-radius: .6rem; margin-bottom: .6rem; }
+    li p { margin: .35rem 0; }
+    mark { border-radius: 50%; padding: .15rem .4rem; color: #111; }
+  </style>
+  <script defer src="tipi.js"></script>
+  <script defer src="inventario.js"></script>
+</head>
+<body>
+  <main>
+    <a href="carico.html">التسجيل في الخزانة</a>
+    <h1>جرد خزانة العائلة</h1>
+    <div class="eva">
+      <img src="../../sito-bozza/assets/guardaroba/layla-qaimat-al-mushtarayat.webp" alt="" width="56" height="56">
+      <div>
+        <p><strong>ليلى</strong> · هنا يمكنكم العثور على كل ما سجّلتموه، من الأحذية إلى الألحفة. أسفل الاسم تظهر الغرفة وقطعة الأثاث والموضع الدقيق إذا دوّنتموه. اضغطوا على الاسم لعرض المالك والحالة، سواء كان الغرض قيد الاستخدام أو مخزّنًا، وأي ملاحظات.</p>
+        <p>يمكنكم الجمع بين عوامل التصفية. اختاروا مثلًا <strong>الشتاء</strong> و <strong>غرفة نوم الوالدين</strong> لرؤية أغراض الشتاء في تلك الغرفة. إذا كنتم تتذكّرون تفصيلًا واحدًا، اكتبوا «أخضر» في البحث. ومن خلال <strong>للمراجعة</strong> تجدون ما لم تقرّروا بشأنه بعد. لتغيير المكان أو الحالة، افتحوا <a href="scarico.html">النقل وتبديل الملابس بين الفصول</a>.</p>
+      </div>
+    </div>
+    <p id="demo" hidden>بيانات تجريبية. <a href="inventario.html">افتحوا الجرد الخاص بكم</a></p>
+    <form id="filters">
+      <div class="filters">
+        <div>
+          <label>ابحثوا في الوصف <input name="search" type="search" placeholder="مثلًا: لحاف أخضر"></label>
+          <details class="filter-help"><summary aria-label="مساعدة للبحث في الوصف">؟</summary><p>اكتبوا كلمة أو أكثر من الوصف، مثل «لحاف أخضر» أو «أخضر» فقط.</p></details>
+        </div>
+        <div>
+          <label>الموسم <select name="season"><option value="">كل المواسم</option><option value="I">الشتاء</option><option value="E">الصيف</option><option value="A">طوال العام</option></select></label>
+          <details class="filter-help"><summary aria-label="مساعدة بشأن الموسم">؟</summary><p>يعرض «الشتاء» أغراض الشتاء و«الصيف» أغراض الصيف و«طوال العام» ما تستخدمونه على مدار السنة. ويعرض «كل المواسم» جميع الأغراض دون تصفية حسب الموسم.</p></details>
+        </div>
+        <div>
+          <label>الحالة <select name="state"><option value="">كل الحالات</option><option value="in-use">قيد الاستخدام</option><option value="stored">مخزّن</option><option value="unknown">غير محدّدة</option></select></label>
+          <details class="filter-help"><summary aria-label="مساعدة بشأن الحالة">؟</summary><p>اختاروا «قيد الاستخدام» للأغراض التي تستعملونها، أو «مخزّن» للأغراض التي وضعتموها في مكان حفظها، أو «غير محدّدة» للبطاقات التي لم تُسجَّل حالتها.</p></details>
+        </div>
+        <div>
+          <label>الغرفة <select name="room"></select></label>
+          <details class="filter-help"><summary aria-label="مساعدة بشأن الغرفة">؟</summary><p>اختاروا غرفة سجّلتموها، مثل غرفة نوم الوالدين أو المرآب. يظهر رقمها ودائرتها الملوّنة في النتائج.</p></details>
+        </div>
+        <div>
+          <label>قطعة الأثاث أو الصندوق <select name="place" disabled></select></label>
+          <details class="filter-help"><summary aria-label="مساعدة بشأن الأثاث أو الصندوق">؟</summary><p>اختاروا غرفة أولًا. ويمكنكم بعد ذلك حصر البحث في خزانة أو وحدة أدراج أو أي مكان مسجّل فيها.</p></details>
+        </div>
+        <div>
+          <label>نوع الملابس <select name="clothing"></select></label>
+          <details class="filter-help"><summary aria-label="مساعدة بشأن نوع الملابس">؟</summary><p>ابحثوا حسب النوع، مثل الأحذية أو القفازات. تظهر الأنواع المرتبطة بغرض واحد على الأقل في الأعلى. عند اختيار نوع ملابس يُلغى عامل تصفية الأغراض.</p></details>
+        </div>
+        <div>
+          <label>نوع الغرض <select name="object"></select></label>
+          <details class="filter-help"><summary aria-label="مساعدة بشأن نوع الغرض">؟</summary><p>ابحثوا حسب النوع، مثل لحاف أو زلاجات أو حقيبة سفر. تظهر الأنواع التي سبق استخدامها في الأعلى. عند اختيار نوع غرض يُلغى عامل تصفية الملابس.</p></details>
+        </div>
+        <div>
+          <label>لمن يعود؟ <select name="owner"></select></label>
+          <details class="filter-help"><summary aria-label="مساعدة للتصفية حسب المالك">؟</summary><p>اختاروا الاسم الموجود في البطاقة. إذا سجّلتم غرضًا مشتركًا باسم «للعائلة كلها»، يمكنكم العثور عليه هنا أيضًا.</p></details>
+        </div>
+      </div>
+      <div class="buttons"><button id="review" type="button" aria-pressed="false">للمراجعة</button><button type="reset">أزيلوا عوامل التصفية</button></div>
+      <details class="filter-help"><summary aria-label="مساعدة بشأن المراجعة وإزالة عوامل التصفية">؟</summary><p>يلغي «للمراجعة» البحث الحالي ويعرض كل الأغراض التي تحمل العلامة. اضغطوا مرة أخرى لإيقافه. وتعيد إزالة عوامل التصفية عرض الجرد الكامل.</p></details>
+    </form>
+    <p id="count" role="status"></p>
+    <ul id="results"></ul>
+  </main>
+</body>
+</html>

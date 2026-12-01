@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/ingresso-ja-pt.js?v=guardaroba-ar" data-proteggi></script>
+  <title>الأدوات · خزانة العائلة</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    a { color: #9ee8bb; }
+    section { border: 1px solid #53646d; border-radius: .75rem; padding: 1rem; }
+    .eva { display: flex; align-items: flex-start; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva p { margin-top: 0; }
+    section + section { margin-top: 1rem; }
+    button, input { font: inherit; }
+    button { padding: .5rem .75rem; cursor: pointer; }
+    dialog { max-width: 32rem; margin: auto; }
+    dialog::backdrop { background: #000a; }
+  </style>
+  <script defer src="../../js/storico-it.js"></script>
+  <script defer src="../../js/lancio-gratuito-it.js"></script>
+  <script defer src="utilita.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">قائمة خزانة العائلة</a> · <a href="carico.html">التسجيل</a> · <a href="inventario.html">الجرد</a> · <a href="scarico.html">النقل</a></nav>
+    <h1>أدوات خزانة العائلة</h1>
+    <section>
+      <h2>نسخة احتياطية لكل التطبيقات</h2>
+      <p>يجمع ملف واحد بيانات EatMeFirst وOrtoFirst ومفكّرة العائلة والخزانة المحفوظة في هذا المتصفّح. مفكّرة الحديقة مشمولة في OrtoFirst.</p>
+      <p>الحفظ التلقائي على الجهاز واستعادة البيانات مجانيان. ويمكن تصدير نسخ جديدة مجانًا خلال فترة الإطلاق. عند بدء الاشتراك، سيكون مطلوبًا فقط لتصدير نسخ جديدة. وسيظل بإمكانكم استعادة النسخ التي سبق تنزيلها.</p>
+      <p><button id="export" type="button">صدّروا كل البيانات</button></p>
+      <label>استوردوا كل البيانات <input id="import" type="file" accept=".json,application/json"></label>
+      <p>اختاروا أحدث نسخة احتفظتم بها. ستشاهدون تاريخ الملف قبل الاستعادة.</p>
+    </section>
+    <section>
+      <h2>تنظيف خزانة العائلة</h2>
+      <p><button id="empty" type="button">احذفوا الملابس والأغراض</button> تبقى الغرف والألوان والأثاث محفوظة.</p>
+      <p><button id="reset" type="button">أعيدوا ضبط خزانة العائلة</button> يحذف هذا الإجراء الغرف والألوان والأثاث أيضًا.</p>
+    </section>
+    <p id="status" role="status"></p>
+    <section>
+      <h2>عرض خطوة بخطوة</h2>
+      <div class="eva"><img src="../../sito-bozza/assets/guardaroba/layla-qaimat-al-mushtarayat.webp" alt="" width="56" height="56"><p><strong>ليلى</strong> · سأريكم كيف أجهّز قائمة الغرف والأثاث، وأسجّل الملابس والأغراض، وأجدها في الجرد، وأنقل لحافًا إلى مكان آخر. يمكنكم الاستماع إلى التعليق الصوتي أو قراءة الشرح على الشاشة. يستخدم العرض بيانات تجريبية.</p></div>
+      <p><a href="carico.html?demo=1#guided-demo">افتحوا عرض ليلى التوضيحي</a></p>
+      <ul>
+        <li><a href="carico.html?demo=1&amp;esempio=1">شاهدوا بطاقة اللحاف المملوءة مسبقًا</a></li>
+        <li><a href="inventario.html?demo=1">اطّلعوا على الجرد التجريبي</a></li>
+        <li><a href="scarico.html?demo=1">جرّبوا نقل اللحاف</a></li>
+      </ul>
+    </section>
+  </main>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <button id="cancel" type="button" autofocus>إلغاء</button>
+    <button id="apply" type="button">تأكيد</button>
+  </dialog>
+</body>
+</html>

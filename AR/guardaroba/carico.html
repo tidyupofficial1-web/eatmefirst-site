@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/ingresso-ja-pt.js?v=guardaroba-ar" data-proteggi></script>
+  <title>التسجيل · أماكن التخزين في الخزانة</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; background: #12181b; color: #e0e6ed; padding: 1rem; }
+    main { max-width: 44rem; margin: auto; }
+    h1, h2 { line-height: 1.2; }
+    fieldset { border: 1px solid #53646d; border-radius: .75rem; padding: 1rem; }
+    label { display: block; margin: .65rem 0 .25rem; font-weight: 650; }
+    input, select, textarea, button { font: inherit; padding: .45rem .65rem; border-radius: .45rem; }
+    select, textarea { width: 100%; box-sizing: border-box; }
+    input:not([type=color]) { width: 100%; box-sizing: border-box; }
+    button { cursor: pointer; }
+    .save { margin-top: .9rem; background: #93ddb0; color: #12181b; border: 0; font-weight: 700; }
+    details { margin: .25rem 0 .6rem; }
+    summary { cursor: pointer; width: fit-content; color: #9ee8bb; }
+    details p { margin: .25rem 0; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; gap: .5rem; margin-bottom: .45rem; }
+    li button:first-child { flex: 1; color: #14221a; text-align: left; border: 2px solid transparent; }
+    li button[aria-pressed=true] { border-color: white; outline: 2px solid #75df9b; }
+    .palette-row { display: flex; gap: .4rem; padding: .4rem; overflow-x: auto; }
+    .palette-row:empty { display: none; }
+    .swatch { position: relative; flex: 0 0 2rem; margin: 0; cursor: pointer; }
+    .swatch input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .swatch span { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; font-size: .8rem; font-weight: 750; }
+    .swatch input:checked + span { outline: 2px solid white; outline-offset: 2px; }
+    .swatch input:focus-visible + span { outline: 2px dashed white; outline-offset: 3px; }
+    #selected { min-height: 1.5em; }
+    #locale-list button { display: flex; align-items: center; gap: .65rem; }
+    .locale-code { display: inline-grid; place-items: center; min-width: 2rem; height: 2rem; border-radius: 50%; font-weight: 750; }
+    .place-choice { display: flex; align-items: center; gap: .6rem; background: #202a30; color: inherit; }
+    #setup-locale-list li { align-items: center; }
+    #guided-demo:not([hidden]) { position: sticky; top: 0; z-index: 2; padding: .5rem .7rem; background: #12181b; border-bottom: 1px solid #53646d; }
+    #demo-caption { margin: .35rem 0; }
+    .eva-guide { display: flex; gap: .85rem; align-items: flex-start; }
+    .eva-guide img { border-radius: 50%; }
+    .eva-guide p { margin-top: 0; }
+    #item-list li { align-items: baseline; justify-content: space-between; }
+    #item-list .inventory-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+    #item-list .inventory-actions button { flex: none; color: inherit; }
+    @media (max-width: 38rem) { #item-list li { flex-direction: column; align-items: flex-start; } }
+    :is(input, select, textarea, #inventory-title) { scroll-margin-top: 11rem; }
+  </style>
+  <script defer src="tipi.js"></script>
+  <script defer src="ubicazioni.js"></script>
+</head>
+<body>
+  <main>
+    <h1>التسجيل · أماكن التخزين</h1>
+    <p><a href="inventario.html">افتحوا الجرد</a> · <a href="scarico.html">النقل وتبديل الملابس بين الفصول</a> · <a href="utilita.html">الأدوات</a></p>
+    <div id="guided-demo" hidden>
+      <button id="play-demo" type="button">ابدؤوا العرض الإرشادي</button>
+      <label><input id="demo-voice" type="checkbox" checked style="width:auto"> التعليق الصوتي بصوت ليلى</label>
+      <p id="demo-caption" role="status"></p>
+    </div>
+    <section id="locale-setup" hidden>
+      <h2>قائمة الغرف</h2>
+      <div class="eva-guide">
+        <img src="../../sito-bozza/assets/guardaroba/layla-qaimat-al-mushtarayat.webp" width="64" height="64" alt="ليلى">
+        <div>
+          <p><strong>ليلى</strong> · <span id="locale-instruction"></span></p>
+          <p>ابدؤوا بالغرف التي تحفظون فيها أغراضكم. سمّوا كل غرفة بالاسم الذي تستخدمونه في البيت، مثل «غرفة نوم الوالدين» أو «غرفة سامي» أو «المخزن». احفظوا غرفة واحدة في كل مرة. يعطيها التطبيق رقمًا ويعرض لونها في دائرة في القائمة.</p>
+          <p>اضغطوا على <strong>تم</strong> للانتقال إلى الأثاث. إذا اخترتم «غرفة نوم الوالدين»، يمكنكم تسمية الأثاث «خزانة بستة أبواب» و«سرير بصندوق تخزين». يأخذ الأثاث لون الغرفة، ويبدأ ترقيمه من 1 في كل غرفة.</p>
+        </div>
+      </div>
+      <form id="locale-form">
+        <label for="locale-name"><span class="locale-code" id="next-locale-code"></span> اسم الغرفة</label>
+        <input id="locale-name" required maxlength="80" placeholder="مثلًا: غرفة نوم الوالدين">
+        <button class="save">احفظوا الغرفة</button>
+        <button id="locale-done" type="button">تم</button>
+      </form>
+      <p id="locale-status" role="status"></p>
+      <ul id="setup-locale-list"></ul>
+      <p><strong>ليلى</strong> · في صفحة <a href="utilita.html">الأدوات</a> ستجدون خزانة تجريبية توضّح كيفية إضافة الغرف وملء البطاقات.</p>
+    </section>
+    <section id="place-step" hidden>
+    <h2>الأثاث والصناديق</h2>
+    <p><strong>ليلى</strong> · <span id="place-instruction">اختاروا غرفة لسرد الأثاث والصناديق التي تستخدمونها فيها.</span> أعطوا كل قطعة اسمًا يسهل تمييزه، مثل «طاولة السرير اليسرى» أو «رف البطانيات».</p>
+    <form id="place-form">
+      <fieldset>
+        <legend id="place-legend">أضيفوا مكان تخزين</legend>
+        <label for="room">في أي غرفة يوجد؟</label>
+        <select id="room" name="room" required></select>
+        <details><summary aria-label="مساعدة لاختيار الغرفة">؟</summary><p>اختاروا غرفة مسجّلة لتجميع أماكن التخزين فيها تحت اللون نفسه.</p></details>
+        <label for="place-name"><span class="locale-code" id="next-place-code" hidden></span> اسم قطعة الأثاث أو الصندوق</label>
+        <input id="place-name" name="name" required maxlength="80" placeholder="مثلًا: خزانة بستة أبواب">
+        <details><summary aria-label="مساعدة لتسمية مكان التخزين">؟</summary><p>اكتبوا الاسم الذي تستخدمونه في البيت. يبدأ الترقيم من 1 في كل غرفة.</p></details>
+        <div id="color-picker">
+          <p id="palette-label"><strong>لون الغرفة</strong></p>
+          <div role="group" aria-labelledby="palette-label">
+            <div class="palette-row" id="palette"></div>
+            <div class="palette-row" id="extra-palette"></div>
+          </div>
+          <details><summary>أضيفوا لونًا</summary>
+            <label for="custom-color">لون مخصّص</label>
+            <input id="custom-color" type="color" value="#bdb7ee">
+            <button id="add-color" type="button">أضيفوا إلى لوحة الألوان</button>
+          </details>
+        </div>
+        <p id="room-color" hidden></p>
+        <details><summary aria-label="مساعدة بشأن لون الغرفة">؟</summary><p>يُخصَّص اللون للغرفة. تظهر الدوائر المرقّمة للأثاث والصناديق فيها باللون نفسه.</p></details>
+        <button class="save" id="save-place">احفظوا مكان التخزين</button>
+        <button id="cancel-edit" type="button" hidden>ألغوا التعديل</button>
+      </fieldset>
+    </form>
+    <h2>الأثاث والصناديق في الغرفة</h2>
+    <ul id="places"></ul>
+    <p id="selected"></p>
+    <button id="place-done" type="button">تم · انتقلوا إلى بطاقة الغرض</button>
+    </section>
+    <section id="load-step" hidden>
+    <h2>التسجيل في خزانة العائلة</h2>
+    <div class="eva-guide">
+      <img src="../../sito-bozza/assets/guardaroba/layla-qaimat-al-mushtarayat.webp" width="64" height="64" alt="ليلى">
+      <p><strong>ليلى</strong> · اختاروا أولًا نوعًا من قائمة الملابس أو الأغراض. وإذا لم تجدوه، اضغطوا على <strong>أضيفوا نوعًا</strong>. ثم صفوا ما بين أيديكم، مثل «زلاجات حمراء، 165 سم». اختاروا الموسم، وحدّدوا المالك والغرفة وقطعة الأثاث التي ستحفظونها فيها.</p>
+    </div>
+    <p><strong>ليلى</strong> · في صفحة <a href="utilita.html">الأدوات</a> ستجدون خزانة تجريبية لتعرفوا كيف تملؤون البطاقات.</p>
+    <form id="item-form">
+      <fieldset>
+        <legend>بطاقة قطعة الملابس أو الغرض</legend>
+        <div id="type-start">
+          <button id="choose-clothing" type="button">نوع الملابس</button>
+          <button id="choose-object" type="button">نوع الغرض</button>
+          <details><summary aria-label="مساعدة لاختيار النوع">؟</summary><p>اضغطوا على أحد الزرّين لفتح القائمة المناسبة. ويمكنكم إضافة النوع إذا لم تجدوه.</p></details>
+        </div>
+        <div id="type-panel" hidden>
+        <div id="type-clothing" hidden>
+        <label for="item-clothing">نوع الملابس أو الإكسسوارات</label>
+        <select id="item-clothing"></select>
+        <details><summary aria-label="مساعدة بشأن نوع الملابس">؟</summary><p>اختاروا بندًا للملابس أو الأحذية أو الإكسسوارات. مثلًا، اختاروا «قفازات» واكتبوا «قفازات صوفية زرقاء» في الوصف. يمكنكم استخدام النوع لتصفية الجرد.</p></details>
+        </div>
+        <div id="type-object" hidden>
+        <label for="item-object">نوع الغرض</label>
+        <select id="item-object"></select>
+        <details><summary aria-label="مساعدة بشأن نوع الغرض">؟</summary><p>استخدموا هذه القائمة لأغراض مثل الزلاجات وصنارات الصيد وأحذية التزلّج بعجلات والألحفة.</p></details>
+        </div>
+        <details id="custom-type-details">
+          <summary>أضيفوا نوعًا</summary>
+          <label for="custom-type-name">النوع الجديد</label>
+          <input id="custom-type-name" maxlength="60" placeholder="مثلًا: مضرب تنس">
+          <button id="add-item-type" type="button">استخدموا هذا النوع</button>
+          <p id="custom-type-status" role="status"></p>
+        </details>
+        <button id="type-back" type="button">رجوع</button>
+        </div>
+        <label for="item-name">الوصف</label>
+        <input id="item-name" required maxlength="120">
+        <details><summary aria-label="مساعدة بشأن الوصف">؟</summary><p>اذكروا النوع واللون والمقاس وأي تفاصيل تساعدكم على تمييز الغرض. ويمكنكم تسجيل الأحذية والبطانيات والمعدّات أيضًا.</p></details>
+        <label for="item-season">الموسم</label>
+        <select id="item-season" required><option value="">اختاروا</option><option value="I">الشتاء</option><option value="E">الصيف</option><option value="A">طوال العام</option></select>
+        <details><summary aria-label="مساعدة بشأن الموسم">؟</summary><p>الموسم يخص كل قطعة على حدة. يمكن أن تضم الخزانة نفسها أغراضًا لكل الفصول.</p></details>
+        <label for="item-state">الحالة الحالية</label>
+        <select id="item-state" required><option value="">اختاروا</option><option value="in-use">قيد الاستخدام</option><option value="stored">مخزّن</option></select>
+        <details><summary aria-label="مساعدة بشأن الحالة الحالية">؟</summary><p>حدّدوا ما إذا كان الغرض قيد الاستخدام أم مخزّنًا، ثم اختاروا مكانه الحالي. يمكن تغيير حالته مع بقاء الموسم كما هو.</p></details>
+        <label for="item-owner">لمن يعود؟</label>
+        <input id="item-owner" list="item-owners" maxlength="60">
+        <datalist id="item-owners"><option value="للعائلة كلها"></option></datalist>
+        <details><summary aria-label="مساعدة لتحديد المالك">؟</summary><p>اكتبوا اسمًا أو اختاروه، مثل «سامي» للزلاجات. اختاروا «للعائلة كلها» لغرض مشترك كالقارب القابل للنفخ. هذا الحقل اختياري.</p></details>
+        <details id="locale-picker">
+          <summary id="locale-summary">اختاروا الغرفة</summary>
+          <ul id="locale-list"></ul>
+          <button id="item-add-locale" type="button">أضيفوا غرفة</button>
+        </details>
+        <label for="item-place">مكان التخزين داخل الغرفة</label>
+        <select id="item-place" required></select>
+        <details><summary aria-label="مساعدة بشأن مكان التخزين">؟</summary><p>اختاروا غرفة من القائمة المرقّمة، ثم اختاروا المكان بالتحديد، مثل الخزانة أو وحدة الأدراج.</p></details>
+        <button id="item-add-place" type="button">أضيفوا قطعة أثاث أو صندوقًا</button>
+        <label for="item-position">الموضع الدقيق</label>
+        <input id="item-position" maxlength="120">
+        <p id="item-location-preview" role="status" hidden></p>
+        <details><summary aria-label="مساعدة بشأن الموضع الدقيق">؟</summary><p>اختياري. حدّدوا أين تبحثون داخل المكان المختار، مثل أعلى اليمين.</p></details>
+        <label for="item-note">ملاحظة عن الغرض</label>
+        <textarea id="item-note" maxlength="400" rows="2"></textarea>
+        <details><summary aria-label="مساعدة بشأن الملاحظة">؟</summary><p>اختياري. سجّلوا هنا إصلاحًا مطلوبًا أو قياسًا أو أي معلومة تودّون تذكّرها عن الغرض.</p></details>
+        <label><input id="item-review" type="checkbox"> للمراجعة</label>
+        <details><summary aria-label="مساعدة بشأن الأغراض للمراجعة">؟</summary><p>ضعوا علامة إذا أردتم أن تقرّروا لاحقًا ما ستفعلونه بالقطعة أو الغرض. يمكنكم تدوين السبب في الملاحظة. يبقى الغرض في المكان الذي اخترتموه.</p></details>
+        <button class="save">احفظوا البطاقة</button>
+        <p id="item-status" role="status"></p>
+      </fieldset>
+    </form>
+    <section id="guided-inventory" hidden>
+    <h2 id="inventory-title" tabindex="-1">جرد خزانة العائلة</h2>
+    <button id="inventory-review" type="button" aria-pressed="false">للمراجعة</button>
+    <details><summary aria-label="مساعدة بشأن قائمة المراجعة">؟</summary><p>اضغطوا لمشاهدة كل الأغراض للمراجعة مع أماكنها. اضغطوا مرة أخرى للعودة إلى الجرد.</p></details>
+    <label for="inventory-type">نوع الغرض</label>
+    <select id="inventory-type"></select>
+    <details><summary aria-label="مساعدة للتصفية حسب النوع">؟</summary><p>اختاروا نوعًا مثل «زلاجات» أو «قفازات». ويمكنكم دمجه مع عوامل التصفية الأخرى.</p></details>
+    <label for="inventory-owner">لمن يعود؟</label>
+    <select id="inventory-owner"></select>
+    <details><summary aria-label="مساعدة للتصفية حسب المالك">؟</summary><p>اختاروا اسمًا أو «للعائلة كلها» لعرض الأغراض المشتركة.</p></details>
+    <label for="inventory-season">الموسم</label>
+    <select id="inventory-season"><option value="">كل المواسم</option><option value="I">الشتاء</option><option value="E">الصيف</option><option value="A">طوال العام</option></select>
+    <details><summary aria-label="مساعدة للتصفية حسب الموسم">؟</summary><p>اختاروا «الشتاء»، مثلًا، لعرض أغراض الشتاء فقط.</p></details>
+    <label for="inventory-room">الغرفة</label>
+    <select id="inventory-room"></select>
+    <details><summary aria-label="مساعدة للتصفية حسب الغرفة">؟</summary><p>اختاروا غرفة أو ابحثوا في البيت كله.</p></details>
+    <label for="inventory-place">قطعة الأثاث أو الصندوق</label>
+    <select id="inventory-place"></select>
+    <details><summary aria-label="مساعدة للتصفية حسب الأثاث">؟</summary><p>اختاروا غرفة أولًا لعرض الأثاث والصناديق الموجودة فيها.</p></details>
+    <p id="inventory-count" role="status"></p>
+    <p id="inventory-action-status" role="status"></p>
+    <ul id="item-list"></ul>
+    </section>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/ingresso-ja-pt.js?v=guardaroba-ar" data-proteggi></script>
+  <title>النقل وتبديل الملابس بين الفصول · خزانة العائلة</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    .eva { display: flex; align-items: flex-start; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva p { margin-top: 0; }
+    a, summary { color: #9ee8bb; }
+    label { display: grid; gap: .25rem; margin-block: .6rem; }
+    .place-caption { display: flex; align-items: center; gap: .5rem; }
+    .place-dot { display: inline-grid; place-items: center; min-width: 1.55rem; height: 1.55rem; border-radius: 50%; color: #111; font-weight: 700; }
+    .place-dot[hidden] { display: none; }
+    input, select, button { font: inherit; padding: .5rem; border-radius: .45rem; min-width: 0; }
+    summary, button { cursor: pointer; }
+    fieldset { border: 1px solid #53646d; border-radius: .6rem; margin: 1rem 0; }
+    #destination { border: 2px solid #93ddb0; background: #192922; }
+    #destination legend { color: #b7f4ce; font-weight: 700; }
+    #current { padding: .8rem 1rem; border: 1px solid #53646d; border-radius: .6rem; }
+    #current p { margin: .25rem 0; }
+    dialog { max-width: 32rem; border: 1px solid #93ddb0; border-radius: .6rem; }
+    dialog::backdrop { background: #000a; }
+    button[type=submit] { background: #93ddb0; color: #12181b; font-weight: 700; }
+  </style>
+  <script defer src="scarico.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="carico.html">التسجيل</a> · <a href="inventario.html">الجرد</a> · <a href="utilita.html">الأدوات</a></nav>
+    <h1>النقل وتبديل الملابس بين الفصول</h1>
+    <div class="eva"><img src="../../sito-bozza/assets/guardaroba/layla-qaimat-al-mushtarayat.webp" alt="" width="56" height="56"><p><strong>ليلى</strong> · عندما تخرجون غرضًا ضعوا علامة <strong>قيد الاستخدام</strong>. وعندما تعيدونه إلى مكان التخزين اختاروا <strong>مخزّن</strong> ويمكنكم أيضًا تغيير مكانه، مثلًا من الخزانة إلى السرير. يبقى الموسم والملاحظات وعلامة «للمراجعة» في البطاقة نفسها.</p></div>
+    <p id="demo" hidden>تستخدمون بيانات تجريبية. <a href="scarico.html">افتحوا خزانتكم</a></p>
+    <form id="move">
+      <label>ابحثوا عن قطعة ملابس أو غرض <input id="search" type="search" placeholder="مثلًا: لحاف"></label>
+      <label>الغرض الذي عُثر عليه <select id="item" required></select></label>
+      <details><summary aria-label="مساعدة لاختيار الغرض">؟</summary><p>اختاروا الغرض المراد نقله وتحقّقوا من مكانه الحالي في الملخّص.</p></details>
+      <section id="current" aria-label="البطاقة الحالية" hidden></section>
+      <fieldset id="destination" disabled>
+        <legend>التغييرات المطلوبة</legend>
+        <label>الحالة الجديدة <select id="state" required><option value="">اختاروا</option><option value="in-use">قيد الاستخدام</option><option value="stored">مخزّن</option></select></label>
+        <details><summary aria-label="مساعدة بشأن الحالة الجديدة">؟</summary><p>يمكنكم تغيير الحالة وترك الغرض في المكان نفسه.</p></details>
+        <label><span class="place-caption">الغرفة <span class="place-dot" id="room-dot" aria-hidden="true" hidden></span></span><select id="room" required></select></label>
+        <details><summary aria-label="مساعدة بشأن الغرفة">؟</summary><p>اختاروا أولًا غرفة النوم أو المرآب أو أي غرفة أخرى سجّلتموها.</p></details>
+        <label><span class="place-caption">قطعة الأثاث أو الصندوق <span class="place-dot" id="place-dot" aria-hidden="true" hidden></span></span><select id="place" required></select></label>
+        <details><summary aria-label="مساعدة لاختيار الأثاث">؟</summary><p>تعرض القائمة الأثاث والصناديق في الغرفة المختارة فقط. لإضافة قطعة أثاث أو صندوق، افتحوا شاشة التسجيل.</p></details>
+        <label>الموضع الدقيق (اختياري) <input id="position" maxlength="120"></label>
+        <details><summary aria-label="مساعدة بشأن الموضع الدقيق">؟</summary><p>إذا غيّرتم قطعة الأثاث، وضّحوا أين تبحثون في المكان الجديد، مثل الدرج العلوي.</p></details>
+        <button type="submit">احفظوا النقل</button>
+      </fieldset>
+    </form>
+    <p id="status" role="status"></p>
+    <dialog id="preview" aria-labelledby="preview-title">
+      <h2 id="preview-title">معاينة النقل</h2>
+      <p id="preview-item"></p>
+      <p><strong>قبل</strong><br><span id="before"></span></p>
+      <p><strong>بعد</strong><br><span id="after"></span></p>
+      <button id="back" type="button" autofocus>عودوا إلى التعديلات</button>
+      <button id="confirm" type="button">أكّدوا واحفظوا</button>
+    </dialog>
+  </main>
+</body>
+</html>
