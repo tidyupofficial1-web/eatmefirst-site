@@ -32,7 +32,10 @@
     const termsVersion = locale === 'ar' ? 'ar-2026-11-launch-1' : 'IT-2026-11-15-lancio-2';
     const commonVersion = 'IT-2026-11-28-eat-orto-1';
     const ortoOpened = window.location.pathname.startsWith(orto.pathname);
-    const ortoRequested = ortoOpened || new URL(destinazione()).pathname.startsWith(orto.pathname);
+    const destinationPath = new URL(destinazione()).pathname;
+    const wardrobe = new URL('guardaroba/', root).pathname;
+    const commonTermsRequired = ortoOpened || destinationPath.startsWith(orto.pathname) ||
+        window.location.pathname.startsWith(wardrobe) || destinationPath.startsWith(wardrobe);
     const dateKey = 'eatmefirst_consent_date';
     const nameKey = 'eatmefirst_username';
 
@@ -40,7 +43,7 @@
         try {
             if (localStorage.getItem('eatmefirst_consent') === 'accepted' &&
                 localStorage.getItem('eatmefirst_terms_version') === commonVersion) return true;
-            if (ortoRequested) return false;
+            if (commonTermsRequired) return false;
             return localStorage.getItem(consentKey) === termsVersion;
         } catch (_) {
             return false;
@@ -87,7 +90,7 @@
                 localStorage.setItem(dateKey, new Date().toISOString());
             }
             localStorage.setItem(consentKey, termsVersion);
-            if (ortoRequested) {
+            if (commonTermsRequired) {
                 localStorage.setItem('eatmefirst_terms_version', commonVersion);
                 localStorage.setItem('eatmefirst_terms_accepted_at', new Date().toISOString());
                 localStorage.setItem('eatmefirst_consent', 'accepted');

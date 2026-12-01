@@ -1,0 +1,15 @@
+:root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+body { margin: 0; padding: 1.25rem; background: #12181b; color: #e0e6ed; }
+main { max-width: 52rem; margin: auto; }
+h1, h2 { line-height: 1.2; text-wrap: balance; }
+a { color: #a7eac0; }
+.guide { display: flex; align-items: flex-start; gap: .85rem; margin-block: 1rem 1.5rem; }
+.guide img { border-radius: 50%; }
+.guide p { margin: .25rem 0 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .85rem; }
+.cards article, .cards > a { border: 1px solid #53646d; border-radius: .75rem; background: #192125; padding: 1rem; }
+.cards > a { text-decoration: none; }
+.cards h2 { font-size: 1.25rem; margin: .6rem 0; }
+.app-photo { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .5rem; }
+.button { display: inline-block; padding: .55rem .8rem; border-radius: .45rem; background: #a7eac0; color: #10251a; font-weight: 700; text-decoration: none; }
+:is(a, .button):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/ingresso-ja-pt.js?v=guardaroba-pt" data-proteggi></script>
+  <title>Utilitários · Guarda-roupa</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    a { color: #9ee8bb; }
+    section { border: 1px solid #53646d; border-radius: .75rem; padding: 1rem; }
+    .eva { display: flex; align-items: flex-start; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva p { margin-top: 0; }
+    section + section { margin-top: 1rem; }
+    button, input { font: inherit; }
+    button { padding: .5rem .75rem; cursor: pointer; }
+    dialog { max-width: 32rem; margin: auto; }
+    dialog::backdrop { background: #000a; }
+  </style>
+  <script defer src="../../js/storico-it.js"></script>
+  <script defer src="../../js/lancio-gratuito-it.js"></script>
+  <script defer src="utilita.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Menu do guarda-roupa</a> · <a href="carico.html">Cadastro</a> · <a href="inventario.html">Inventário</a> · <a href="scarico.html">Movimentação</a></nav>
+    <h1>Utilitários do guarda-roupa</h1>
+    <section>
+      <h2>Cópia de todos os aplicativos</h2>
+      <p>Um único arquivo reúne os dados do EatMeFirst, do OrtoFirst, da Agenda e do Guarda-roupa salvos neste navegador. A agenda da horta está incluída no OrtoFirst.</p>
+      <p>O salvamento automático no dispositivo e a restauração são gratuitos. As novas exportações são gratuitas na fase de lançamento. Quando a assinatura entrar em vigor, ela só será necessária para exportar novas cópias. Você poderá continuar restaurando as que já baixou.</p>
+      <p><button id="export" type="button">Exportar tudo</button></p>
+      <label>Importar tudo <input id="import" type="file" accept=".json,application/json"></label>
+      <p>Escolha a cópia mais recente que você guardou. Antes de restaurar, você verá a data do arquivo.</p>
+    </section>
+    <section>
+      <h2>Limpar o guarda-roupa</h2>
+      <p><button id="empty" type="button">Apagar roupas e objetos</button> Mantém os cômodos, as cores e os móveis.</p>
+      <p><button id="reset" type="button">Zerar o guarda-roupa</button> Apaga também os cômodos, as cores e os móveis.</p>
+    </section>
+    <p id="status" role="status"></p>
+    <section>
+      <h2>Demonstração passo a passo</h2>
+      <div class="eva"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>Eva</strong> · Vou mostrar como preparo os cômodos e os móveis, cadastro roupas e objetos, encontro os itens no inventário e mudo um edredom de lugar. Você pode acompanhar pela narração ou ler as explicações na tela. A demonstração usa dados de exemplo.</p></div>
+      <p><a href="carico.html?demo=1#guided-demo">Abrir a demonstração da Eva</a></p>
+      <ul>
+        <li><a href="carico.html?demo=1&amp;esempio=1">Ver a ficha já preenchida do edredom</a></li>
+        <li><a href="inventario.html?demo=1">Consultar o inventário de exemplo</a></li>
+        <li><a href="scarico.html?demo=1">Testar a mudança de lugar do edredom</a></li>
+      </ul>
+    </section>
+  </main>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-text"></p>
+    <button id="cancel" type="button" autofocus>Cancelar</button>
+    <button id="apply" type="button">Confirmar</button>
+  </dialog>
+</body>
+</html>

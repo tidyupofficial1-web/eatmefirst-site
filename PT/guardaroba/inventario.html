@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/ingresso-ja-pt.js?v=guardaroba-pt" data-proteggi></script>
+  <title>Inventário do guarda-roupa</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    h1 { line-height: 1.2; }
+    a, summary { color: #9ee8bb; }
+    .eva, .buttons { display: flex; align-items: center; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva { align-items: flex-start; }
+    .eva p { margin: 0 0 .6rem; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin-block: 1rem; }
+    label { display: grid; gap: .25rem; }
+    .filter-help { margin-top: .25rem; }
+    .filter-help summary { width: fit-content; min-width: 1.75rem; padding: .2rem .35rem; }
+    .filter-help p { margin: .15rem 0 .4rem; }
+    input, select, button { font: inherit; padding: .5rem; border-radius: .45rem; min-width: 0; }
+    button, summary { cursor: pointer; }
+    button[aria-pressed=true] { background: #93ddb0; color: #12181b; }
+    ul { list-style: none; padding: 0; }
+    li { padding: .8rem; border: 1px solid #53646d; border-radius: .6rem; margin-bottom: .6rem; }
+    li p { margin: .35rem 0; }
+    mark { border-radius: 50%; padding: .15rem .4rem; color: #111; }
+  </style>
+  <script defer src="tipi.js"></script>
+  <script defer src="inventario.js"></script>
+</head>
+<body>
+  <main>
+    <a href="carico.html">Cadastro do guarda-roupa</a>
+    <h1>Inventário do guarda-roupa</h1>
+    <div class="eva">
+      <img src="../../IMG/avatar_eva.png" alt="" width="56" height="56">
+      <div>
+        <p><strong>Eva</strong> · Aqui você encontra tudo o que cadastrou, dos calçados aos edredons. Abaixo do nome estão o cômodo, o móvel e, se tiver anotado, a posição exata. Toque no nome para ver também de quem é o item, se está em uso ou guardado e as notas.</p>
+        <p>Você pode combinar os filtros. Por exemplo, escolha <strong>I · Inverno</strong> e <strong>Quarto do casal</strong> para ver o que está ali para o inverno. Se só lembrar de um detalhe, escreva “verde” na busca. Em <strong>Para avaliar</strong> você encontra tudo o que ainda precisa decidir. Para mudar o local ou a situação, abra <a href="scarico.html">Movimentação e troca de estação</a>.</p>
+      </div>
+    </div>
+    <p id="demo" hidden>Dados de exemplo. <a href="inventario.html">Abrir seu inventário</a></p>
+    <form id="filters">
+      <div class="filters">
+        <div>
+          <label>Buscar na descrição <input name="search" type="search" placeholder="Ex.: edredom verde"></label>
+          <details class="filter-help"><summary aria-label="Ajuda para buscar na descrição">?</summary><p>Escreva uma ou mais palavras da descrição, por exemplo “edredom verde” ou só “verde”.</p></details>
+        </div>
+        <div>
+          <label>Estação <select name="season"><option value="">T · Todas</option><option value="I">I · Inverno</option><option value="E">V · Verão</option><option value="A">A · Ano todo</option></select></label>
+          <details class="filter-help"><summary aria-label="Ajuda para a estação">?</summary><p>I mostra os itens de inverno, V os de verão e A os que você usa o ano todo. T mostra todas as estações.</p></details>
+        </div>
+        <div>
+          <label>Situação <select name="state"><option value="">Todas as situações</option><option value="in-use">Em uso</option><option value="stored">Guardado</option><option value="unknown">Não informada</option></select></label>
+          <details class="filter-help"><summary aria-label="Ajuda para a situação">?</summary><p>Escolha Em uso para os itens que está usando, Guardado para os que já guardou e Não informada para as fichas sem situação.</p></details>
+        </div>
+        <div>
+          <label>Cômodo <select name="room"></select></label>
+          <details class="filter-help"><summary aria-label="Ajuda para o cômodo">?</summary><p>Escolha um cômodo cadastrado, como Quarto do casal ou Garagem. O resultado mostra o número e a bolinha colorida do cômodo.</p></details>
+        </div>
+        <div>
+          <label>Móvel ou recipiente <select name="place" disabled></select></label>
+          <details class="filter-help"><summary aria-label="Ajuda para o móvel ou recipiente">?</summary><p>Escolha primeiro um cômodo. Depois você pode limitar a busca a um guarda-roupa, uma cômoda ou outro local cadastrado ali.</p></details>
+        </div>
+        <div>
+          <label>Tipo de roupa <select name="clothing"></select></label>
+          <details class="filter-help"><summary aria-label="Ajuda para o tipo de roupa">?</summary><p>Pesquise por tipo, como Sapatos ou Luvas. Os tipos associados a pelo menos um item aparecem primeiro. Ao escolher um tipo de roupa, o filtro de objetos é limpo.</p></details>
+        </div>
+        <div>
+          <label>Tipo de objeto <select name="object"></select></label>
+          <details class="filter-help"><summary aria-label="Ajuda para o tipo de objeto">?</summary><p>Pesquise por tipo, como Edredom, Esquis ou Mala. Os tipos já usados aparecem primeiro. Ao escolher um tipo de objeto, o filtro de roupas é limpo.</p></details>
+        </div>
+        <div>
+          <label>De quem é <select name="owner"></select></label>
+          <details class="filter-help"><summary aria-label="Ajuda para filtrar por pessoa">?</summary><p>Escolha o nome registrado na ficha. Se digitou “Toda a família” no cadastro dos objetos compartilhados, pode buscar por eles aqui também.</p></details>
+        </div>
+      </div>
+      <div class="buttons"><button id="review" type="button" aria-pressed="false">Para avaliar</button><button type="reset">Limpar filtros</button></div>
+      <details class="filter-help"><summary aria-label="Ajuda sobre Para avaliar e Limpar filtros">?</summary><p>Para avaliar limpa a busca atual e mostra todos os itens marcados. Toque novamente para desativar. Limpar filtros volta a mostrar o inventário completo.</p></details>
+    </form>
+    <p id="count" role="status"></p>
+    <ul id="results"></ul>
+  </main>
+</body>
+</html>

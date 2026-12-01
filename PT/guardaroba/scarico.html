@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <script src="../../js/ingresso-ja-pt.js?v=guardaroba-pt" data-proteggi></script>
+  <title>Movimentação e troca de estação · Guarda-roupa</title>
+  <style>
+    :root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; padding: 1rem; background: #12181b; color: #e0e6ed; }
+    main { max-width: 46rem; margin: auto; }
+    .eva { display: flex; align-items: flex-start; gap: .75rem; }
+    .eva img { border-radius: 50%; }
+    .eva p { margin-top: 0; }
+    a, summary { color: #9ee8bb; }
+    label { display: grid; gap: .25rem; margin-block: .6rem; }
+    .place-caption { display: flex; align-items: center; gap: .5rem; }
+    .place-dot { display: inline-grid; place-items: center; min-width: 1.55rem; height: 1.55rem; border-radius: 50%; color: #111; font-weight: 700; }
+    .place-dot[hidden] { display: none; }
+    input, select, button { font: inherit; padding: .5rem; border-radius: .45rem; min-width: 0; }
+    summary, button { cursor: pointer; }
+    fieldset { border: 1px solid #53646d; border-radius: .6rem; margin: 1rem 0; }
+    #destination { border: 2px solid #93ddb0; background: #192922; }
+    #destination legend { color: #b7f4ce; font-weight: 700; }
+    #current { padding: .8rem 1rem; border: 1px solid #53646d; border-radius: .6rem; }
+    #current p { margin: .25rem 0; }
+    dialog { max-width: 32rem; border: 1px solid #93ddb0; border-radius: .6rem; }
+    dialog::backdrop { background: #000a; }
+    button[type=submit] { background: #93ddb0; color: #12181b; font-weight: 700; }
+  </style>
+  <script defer src="scarico.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="carico.html">Cadastro</a> · <a href="inventario.html">Inventário</a> · <a href="utilita.html">Utilitários</a></nav>
+    <h1>Movimentação e troca de estação</h1>
+    <div class="eva"><img src="../../IMG/avatar_eva.png" alt="" width="56" height="56"><p><strong>Eva</strong> · Quando tirar alguma coisa do armário, marque como <strong>Em uso</strong>. Quando for guardar de novo, selecione <strong>Guardado</strong>. Você também pode mudar o local, por exemplo do armário para a cama. A estação, as notas e a marcação “Para avaliar” continuam na mesma ficha.</p></div>
+    <p id="demo" hidden>Você está usando dados de exemplo. <a href="scarico.html">Abrir seu guarda-roupa</a></p>
+    <form id="move">
+      <label>Buscar uma peça ou um objeto <input id="search" type="search" placeholder="Ex.: edredom"></label>
+      <label>Item encontrado <select id="item" required></select></label>
+      <details><summary aria-label="Ajuda para escolher o item">?</summary><p>Escolha o item que quer mudar de lugar e confira o local atual no resumo.</p></details>
+      <section id="current" aria-label="Ficha atual" hidden></section>
+      <fieldset id="destination" disabled>
+        <legend>Alterações a fazer</legend>
+        <label>Nova situação <select id="state" required><option value="">Escolher</option><option value="in-use">Em uso</option><option value="stored">Guardado</option></select></label>
+        <details><summary aria-label="Ajuda para a nova situação">?</summary><p>Você pode alterar a situação e deixar o item no mesmo lugar.</p></details>
+        <label><span class="place-caption">Cômodo <span class="place-dot" id="room-dot" aria-hidden="true" hidden></span></span><select id="room" required></select></label>
+        <details><summary aria-label="Ajuda para o cômodo">?</summary><p>Escolha primeiro o quarto, a garagem ou outro cômodo que já cadastrou.</p></details>
+        <label><span class="place-caption">Móvel ou recipiente <span class="place-dot" id="place-dot" aria-hidden="true" hidden></span></span><select id="place" required></select></label>
+        <details><summary aria-label="Ajuda para escolher o móvel">?</summary><p>A lista mostra só os móveis e recipientes do cômodo escolhido. Para adicionar um, vá ao Cadastro.</p></details>
+        <label>Posição exata (opcional) <input id="position" maxlength="120"></label>
+        <details><summary aria-label="Ajuda para a posição exata">?</summary><p>Se mudar de móvel, indique onde procurar no novo local. Por exemplo, na gaveta de cima.</p></details>
+        <button type="submit">Salvar movimentação</button>
+      </fieldset>
+    </form>
+    <p id="status" role="status"></p>
+    <dialog id="preview" aria-labelledby="preview-title">
+      <h2 id="preview-title">Prévia da movimentação</h2>
+      <p id="preview-item"></p>
+      <p><strong>Antes</strong><br><span id="before"></span></p>
+      <p><strong>Depois</strong><br><span id="after"></span></p>
+      <button id="back" type="button" autofocus>Voltar às alterações</button>
+      <button id="confirm" type="button">Confirmar e salvar</button>
+    </dialog>
+  </main>
+</body>
+</html>
