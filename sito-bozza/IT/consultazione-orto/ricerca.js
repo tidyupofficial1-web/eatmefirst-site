@@ -1,8 +1,8 @@
 'use strict';
 
 const form = document.querySelector('#ricerca');
-const fields = ['paese', 'citta', 'categoria', 'attivita', 'pianta'].map(id => document.getElementById(id));
-const [country, city, category, activity, search] = fields;
+const fields = ['paese', 'citta', 'categoria', 'pianta'].map(id => document.getElementById(id));
+const [country, city, category, search] = fields;
 const choices = document.querySelector('#risultati');
 const count = document.querySelector('#conteggio');
 const answer = document.querySelector('#risposta');
@@ -19,6 +19,11 @@ const pilotIds = {
   tomato: 'pomodoro', 'lettuce-leaf': 'lattuga', 'beans-bush': 'fagiolino',
   carrot: 'carota', radish: 'ravanello', spinach: 'spinacio',
 };
+const activities = [
+  ['diretta', 'Semina all’aperto'],
+  ['semenzaio', 'Semina al riparo'],
+  ['trapianto', 'Trapianto o messa a dimora'],
+];
 
 function normalize(value) {
   return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
@@ -76,29 +81,34 @@ function showPlant(plant) {
     answer.append(paragraph);
   };
   add(plant.specie);
-  const timing = timingText(plant, activity.value);
-  const window = localWindow(plant, activity.value, frostDates[normalize(country.value)]?.[normalize(city.value)]);
-  if (window) add(`Da quando: ${window.toLowerCase()}. Stima basata sullo storico delle gelate. Prima di iniziare, controlla il meteo e le condizioni del terreno.`);
-  add(timing);
-  if (activity.value !== 'trapianto') {
-    const germination = plant.datiPerFonte.gardentrack.datiTempiOriginali.days_to_germination;
-    const open = plant.datiPerFonte.openplantdb?.days_to_germination;
-    const range = value => value?.min != null && value?.max != null ? `${value.min}–${value.max} giorni` : '';
-    if (range(germination)) add(`Tempo indicativo di germinazione secondo GardenTrack: ${range(germination)}.`);
-    if (range(open)) add(`Tempo indicativo di germinazione secondo OpenPlantDB: ${range(open)}.`);
+  const frost = frostDates[normalize(country.value)]?.[normalize(city.value)];
+  for (const [work, label] of activities) {
+    const window = localWindow(plant, work, frost);
+    const timing = timingText(plant, work);
+    if (window) add(`${label}: ${window.toLowerCase()} (stima dallo storico delle gelate).`);
+    else if (timing) add(`${label}. ${timing}`);
   }
+  const germination = plant.datiPerFonte.gardentrack.datiTempiOriginali.days_to_germination;
+  const open = plant.datiPerFonte.openplantdb?.days_to_germination;
+  const range = value => value?.min != null && value?.max != null ? `${value.min}–${value.max} giorni` : '';
+  if (range(germination)) add(`Tempo indicativo di germinazione secondo GardenTrack: ${range(germination)}.`);
+  if (range(open)) add(`Tempo indicativo di germinazione secondo OpenPlantDB: ${range(open)}.`);
   const location = locations[normalize(country.value)];
   const pilot = pilotIds[plant.idFontePrincipale];
   if (pilot && location && normalize(city.value) === normalize(location[0])) {
-    const link = document.createElement('a');
-    link.className = 'pulsante';
-    link.href = `index.html?${new URLSearchParams({ luogo: location[1], coltura: pilot, lavoro: activity.value })}`;
-    link.textContent = 'Apri la consultazione con meteo e lunario';
-    answer.append(link);
-  } else if (timing && !window) {
-    add('Per trasformare questo riferimento in una data serve uno storico delle gelate adatto alla località.');
-  } else if (activity.value === 'trapianto') {
-    add('Consulta le altre attività per vedere le indicazioni disponibili per questa coltura.');
+    const heading = document.createElement('h3');
+    heading.textContent = 'Quando vuoi seminare o trapiantare?';
+    const links = document.createElement('div');
+    links.className = 'opzioni';
+    for (const [work, label] of activities) {
+      if (!timingText(plant, work) && !localWindow(plant, work, frost)) continue;
+      const link = document.createElement('a');
+      link.className = 'pulsante';
+      link.href = `index.html?${new URLSearchParams({ luogo: location[1], coltura: pilot, lavoro: work })}#giorno`;
+      link.textContent = label;
+      links.append(link);
+    }
+    if (links.children.length) answer.append(heading, links);
   }
 }
 
