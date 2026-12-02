@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Semina, trapianto e meteo locale · Prova OrtoFirst</title>
+<link rel="stylesheet" href="stile.css">
+<script defer src="fasi-lunari.js"></script>
+<script defer src="catalogo-orto-generato.js"></script>
+<script defer src="prova-reale.js"></script>
+<script defer src="aiuti.js"></script>
+</head>
+<body>
+<header><span class="marca">OrtoFirst</span><nav><a href="ricerca.html">Cerca una pianta</a><a href="presentazione.html">Come funziona</a><a href="fonti.html">Guarda le nostre fonti</a></nav></header>
+<main>
+<h1>Quando posso seminare o trapiantare?</h1>
+<p>Prova locale con sei ortaggi. Parti dal comune dove coltivi.</p>
+<form class="scheda" id="meteo-form">
+  <div class="campo"><label for="luogo">In quale città o comune coltivi?</label>
+    <button class="info" type="button" aria-label="Aiuto: In quale città o comune coltivi?" aria-controls="aiuto-luogo" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-luogo">Basta scegliere il comune. Usiamo la posizione per adattare le indicazioni al clima della zona.</p>
+    <select id="luogo" required>
+      <option value="">Scegli una località della prova</option>
+      <option value="bologna">Bologna, Italia</option>
+      <option value="toronto">Toronto, Canada</option>
+      <option value="tokyo">Tokyo, Giappone</option>
+      <option value="cape-town">Città del Capo, Sudafrica</option>
+    </select>
+  </div>
+  <div class="campo"><label for="lavoro">Che cosa vuoi fare?</label>
+    <button class="info" type="button" aria-label="Aiuto: Che cosa vuoi fare?" aria-controls="aiuto-lavoro" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-lavoro">Scegli il lavoro che hai in mente. Seminare al riparo, seminare all’aperto e trapiantare richiedono condizioni diverse.</p>
+    <select id="lavoro">
+      <option value="trapianto">Trapiantare all’aperto</option>
+      <option value="semenzaio">Seminare in semenzaio al riparo</option>
+      <option value="diretta">Seminare direttamente all’aperto</option>
+    </select>
+  </div>
+  <div class="campo"><label for="coltura">Quale ortaggio vuoi coltivare?</label>
+    <button class="info" type="button" aria-label="Aiuto: Quale ortaggio vuoi coltivare?" aria-controls="aiuto-coltura" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-coltura">Scegli la coltura. Il periodo e le condizioni possono cambiare da un ortaggio all’altro.</p>
+    <select id="coltura">
+      <option value="pomodoro">Pomodoro</option>
+      <option value="lattuga">Lattuga</option>
+      <option value="fagiolino">Fagiolino</option>
+      <option value="carota">Carota</option>
+      <option value="ravanello">Ravanello</option>
+      <option value="spinacio">Spinacio</option>
+    </select>
+  </div>
+  <div id="orientamento" aria-live="polite"></div>
+  <section id="clima" hidden aria-label="Storico delle temperature">
+    <button id="analizza-clima" type="button">Analizza le notti nello storico meteo</button>
+    <div id="esito-clima" aria-live="polite"></div>
+  </section>
+  <div id="substrato" hidden>
+    <div class="campo"><label for="temperatura">Conosci la temperatura del substrato?</label>
+    <button class="info" type="button" aria-label="Aiuto: Conosci la temperatura del substrato?" aria-controls="aiuto-temperatura" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-temperatura">Campo facoltativo. Se hai un termometro, misura il terriccio e inserisci i gradi Celsius. La previsione meteo misura la temperatura dell’aria.</p>
+      <input id="temperatura" type="number" step="0.1" inputmode="decimal" placeholder="Temperatura in °C, facoltativa">
+    </div>
+    <div id="esito-substrato" aria-live="polite"></div>
+  </div>
+  <div class="campo"><label for="giorno">Che giorno hai in mente?</label>
+    <button class="info" type="button" aria-label="Aiuto: Che giorno hai in mente?" aria-controls="aiuto-giorno" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-giorno">Per la previsione puoi scegliere oggi o uno dei sei giorni successivi. Inviamo a Open-Meteo le coordinate del punto selezionato e la data. Il sito non salva la scelta.</p>
+    <input id="giorno" type="date" required>
+  </div>
+  <button>Controlla il meteo</button>
+  <div id="previsione" aria-live="polite"></div>
+  <details>
+    <summary>Lunario dell’orto</summary>
+    <p>Indicazioni della tradizione. Il lunario usa il fuso orario della città scelta.</p>
+    <div id="lunario" aria-live="polite"></div>
+  </details>
+</form>
+<p class="nota finale">Le previsioni si riferiscono a un punto della griglia vicino al centro della città. Le fonti precisano quale storico viene usato.</p>
+</main>
+<style>
+label,.suggerimento{display:block}
+label{font-weight:650}
+.suggerimento{color:#405a4c;margin-top:.25rem}
+select{display:block;margin:.25rem 0;padding:.6rem;max-width:100%;font:inherit;border:1px solid #6c8677;border-radius:.6rem;background:white;color:inherit}
+</style>
+</body>
+</html>
