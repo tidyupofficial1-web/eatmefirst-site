@@ -13,15 +13,13 @@
 <header><span class="marca">OrtoFirst</span><nav><a href="fonti.html">Guarda le nostre fonti</a></nav></header>
 <main>
 <h1>Cerca nell’orto e in giardino</h1>
-<p>Parti dal Paese in cui coltivi. La città serve per adattare le indicazioni al clima, quando abbiamo dati locali.</p>
+<p>Scrivi il Paese e la città in cui coltivi. Puoi usare il catalogo ovunque. In questa prova il meteo locale è disponibile per Bologna, Toronto, Tokyo e Città del Capo.</p>
 <form class="scheda" id="ricerca">
   <div class="campo"><label for="paese">In che Paese coltivi?</label>
-    <input id="paese" list="paesi" autocomplete="off" placeholder="Per esempio Italia" required>
-    <datalist id="paesi"><option value="Italia"><option value="Canada"><option value="Giappone"><option value="Sudafrica"></datalist>
+    <input id="paese" autocomplete="off" placeholder="Scrivi il nome del Paese" required>
   </div>
   <div class="campo" hidden><label for="citta">In quale città o comune?</label>
-    <input id="citta" list="citta-note" autocomplete="off" placeholder="Basta il nome della città" required>
-    <datalist id="citta-note"></datalist>
+    <input id="citta" autocomplete="off" placeholder="Scrivi qualunque città o comune" required>
   </div>
   <div class="campo" hidden><label for="categoria">Che cosa cerchi?</label>
     <select id="categoria" required>

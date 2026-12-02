@@ -80,14 +80,6 @@ function showPlant(plant) {
 function update(event) {
   const changed = fields.indexOf(event.target);
   if (changed >= 0) fields.slice(changed + 1).forEach(field => { field.value = ''; });
-  const location = locations[normalize(country.value)];
-  const options = document.querySelector('#citta-note');
-  options.replaceChildren();
-  if (location) {
-    const option = document.createElement('option');
-    option.value = location[0];
-    options.append(option);
-  }
   let visible = true;
   for (const field of fields) {
     field.closest('.campo').hidden = !visible;
