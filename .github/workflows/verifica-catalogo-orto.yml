@@ -1,0 +1,37 @@
+name: Verifica catalogo OrtoFirst
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/verifica-catalogo-orto.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  verifica:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Leggi il catalogo privato
+        env:
+          GH_TOKEN: ${{ secrets.ORTO_CATALOGO_READ_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ]; then
+            echo 'Configura ORTO_CATALOGO_READ_TOKEN con accesso in lettura al catalogo.'
+            exit 1
+          fi
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            repos/eatmemfirst/tidyup-data/contents/orto/colture.it.json \
+            > "$RUNNER_TEMP/colture.it.json"
+      - name: Verifica il catalogo ricevuto
+        run: |
+          set -euo pipefail
+          jq -e '
+            . as $catalogo
+            | .versioneSchema == 1
+              and (["pomodoro", "lattuga", "fagiolino"] - [.colture[].id] | length == 0)
+              and all(.colture[].fonti[]; $catalogo.fonti[.] != null)
+          ' "$RUNNER_TEMP/colture.it.json" >/dev/null
+          echo 'Catalogo privato letto e verificato.'
