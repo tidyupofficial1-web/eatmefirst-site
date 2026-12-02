@@ -10,6 +10,11 @@ const locations = {
   italia: ['Bologna', 'bologna'], canada: ['Toronto', 'toronto'],
   giappone: ['Tokyo', 'tokyo'], sudafrica: ['Città del Capo', 'cape-town'],
 };
+const frostDates = {
+  italia: { bologna: '03-14', milano: '03-22' },
+  canada: { toronto: '04-20' },
+  giappone: { tokyo: '03-15' },
+};
 const pilotIds = {
   tomato: 'pomodoro', 'lettuce-leaf': 'lattuga', 'beans-bush': 'fagiolino',
   carrot: 'carota', radish: 'ravanello', spinach: 'spinacio',
@@ -41,6 +46,24 @@ function timingText(plant, work) {
   return `Riferimento GardenTrack: da ${Math.abs(rule.min)} giorni prima a ${rule.max} giorni dopo l’ultima gelata primaverile.`;
 }
 
+function localWindow(plant, work, frostDate, today = new Date()) {
+  if (!frostDate) return '';
+  const timing = plant.datiPerFonte.gardentrack.datiTempiOriginali;
+  const rule = work === 'diretta' ? timing.direct_sow_days_relative_last_frost
+    : work === 'semenzaio' ? timing.start_indoors_weeks_before_last_frost
+    : timing.transplant_days_after_last_frost;
+  const offsets = Number.isFinite(rule) ? [rule, rule] : [rule?.min, rule?.max];
+  if (!offsets.every(Number.isFinite)) return '';
+  if (work === 'semenzaio') offsets.reverse().forEach((value, index) => { offsets[index] = -7 * value; });
+  const dateRange = year => offsets.map(offset => Date.parse(`${year}-${frostDate}`) + offset * 86400000);
+  const year = today.getUTCFullYear();
+  const startOfDay = Date.parse(today.toISOString().slice(0, 10));
+  const current = dateRange(year);
+  const [start, end] = current[1] < startOfDay ? dateRange(year + 1) : current;
+  const format = new Intl.DateTimeFormat('it', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return start === end ? `Intorno al ${format.format(start)}` : `Dal ${format.format(start)} al ${format.format(end)}`;
+}
+
 function showPlant(plant) {
   answer.replaceChildren();
   const title = document.createElement('h2');
@@ -54,6 +77,8 @@ function showPlant(plant) {
   };
   add(plant.specie);
   const timing = timingText(plant, activity.value);
+  const window = localWindow(plant, activity.value, frostDates[normalize(country.value)]?.[normalize(city.value)]);
+  if (window) add(`Da quando: ${window.toLowerCase()}. Stima basata sullo storico delle gelate. Prima di iniziare, controlla il meteo e le condizioni del terreno.`);
   add(timing);
   if (activity.value !== 'trapianto') {
     const germination = plant.datiPerFonte.gardentrack.datiTempiOriginali.days_to_germination;
@@ -70,7 +95,7 @@ function showPlant(plant) {
     link.href = `index.html?${new URLSearchParams({ luogo: location[1], coltura: pilot, lavoro: activity.value })}`;
     link.textContent = 'Apri la consultazione con meteo e lunario';
     answer.append(link);
-  } else if (timing) {
+  } else if (timing && !window) {
     add('Per trasformare questo riferimento in una data serve uno storico delle gelate adatto alla località.');
   } else if (activity.value === 'trapianto') {
     add('Consulta le altre attività per vedere le indicazioni disponibili per questa coltura.');
