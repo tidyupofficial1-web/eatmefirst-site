@@ -91,6 +91,10 @@ function update(event) {
   count.textContent = '';
   if (search.disabled) return;
   const plants = assortment.filter(plant => plant.categoria === category.value && matches(plant, search.value));
+  if (normalize(search.value) && plants.length === 1) {
+    showPlant(plants[0]);
+    return;
+  }
   count.textContent = plants.length ? `${plants.length} ${plants.length === 1 ? 'coltura' : 'colture'}` : 'Nessuna corrispondenza in questa categoria.';
   for (const plant of plants) {
     const button = document.createElement('button');
