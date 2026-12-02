@@ -6,18 +6,10 @@ const [country, city, category, search] = fields;
 const choices = document.querySelector('#risultati');
 const count = document.querySelector('#conteggio');
 const answer = document.querySelector('#risposta');
-const locations = {
-  italia: ['Bologna', 'bologna'], canada: ['Toronto', 'toronto'],
-  giappone: ['Tokyo', 'tokyo'], sudafrica: ['Città del Capo', 'cape-town'],
-};
 const frostDates = {
   italia: { bologna: '03-14', milano: '03-22' },
   canada: { toronto: '04-20' },
   giappone: { tokyo: '03-15' },
-};
-const pilotIds = {
-  tomato: 'pomodoro', 'lettuce-leaf': 'lattuga', 'beans-bush': 'fagiolino',
-  carrot: 'carota', radish: 'ravanello', spinach: 'spinacio',
 };
 const activities = [
   ['diretta', 'Semina all’aperto'],
@@ -69,6 +61,139 @@ function localWindow(plant, work, frostDate, today = new Date()) {
   return start === end ? `Intorno al ${format.format(start)}` : `Dal ${format.format(start)} al ${format.format(end)}`;
 }
 
+function dateInZone(timeZone, date = new Date()) {
+  const pieces = new Intl.DateTimeFormat('fr-CA', {timeZone, year:'numeric', month:'2-digit', day:'2-digit'}).formatToParts(date);
+  return ['year', 'month', 'day'].map(type => pieces.find(part => part.type === type).value).join('-');
+}
+
+function countryCode(value) {
+  const wanted = normalize(value);
+  const names = ['it', 'en'].map(language => new Intl.DisplayNames(language, {type:'region', fallback:'none'}));
+  for (const first of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+    for (const second of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+      const code = first + second;
+      const labels = names.map(format => format.of(code)).filter(Boolean);
+      if (labels.length && [code, ...labels].some(label => normalize(label) === wanted)) return code;
+    }
+  }
+}
+
+async function readMeteo(endpoint, query, signal) {
+  const response = await fetch(`${endpoint}?${new URLSearchParams(query)}`, {signal});
+  if (!response.ok) throw new Error('Dati meteo non disponibili');
+  return response.json();
+}
+
+function addDateCheck(plant) {
+  const section = document.createElement('section');
+  section.className = 'risposta';
+  const heading = document.createElement('h3');
+  heading.textContent = 'Quando vuoi seminare o trapiantare?';
+  const work = document.createElement('select');
+  work.setAttribute('aria-label', 'Attività da controllare');
+  for (const [value, label] of activities) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = label;
+    work.append(option);
+  }
+  const day = document.createElement('input');
+  day.type = 'date';
+  day.setAttribute('aria-label', 'Data da controllare');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = 'Controlla meteo e lunario';
+  const output = document.createElement('p');
+  output.setAttribute('role', 'status');
+  const notice = document.createElement('p');
+  notice.textContent = 'Per il controllo inviamo a Open-Meteo Paese e città, poi le coordinate e la data. Basta il nome del comune.';
+  const placeChoice = document.createElement('select');
+  placeChoice.hidden = true;
+  placeChoice.setAttribute('aria-label', 'Comune da usare per il meteo');
+  let matches = [];
+  button.onclick = async () => {
+    const date = day.value;
+    const method = work.value;
+    if (!date) {
+      output.textContent = 'Scegli una data da controllare.';
+      return;
+    }
+    const signal = AbortSignal.timeout(15000);
+    output.textContent = 'Controllo la località e la data…';
+    button.disabled = true;
+    try {
+      if (!matches.length) {
+        const code = countryCode(country.value);
+        if (!code) {
+          output.textContent = 'Paese non riconosciuto. Prova il nome in italiano o il codice a due lettere, per esempio IT.';
+          return;
+        }
+        const geo = await readMeteo('https://geocoding-api.open-meteo.com/v1/search',
+          {name:city.value.trim(), countryCode:code, language:'it', count:'30'}, signal);
+        matches = (geo.results || []).filter(result => result.timezone && normalize(result.name) === normalize(city.value));
+        if (!matches.length) {
+          output.textContent = 'Comune non trovato. Controlla il nome della città e il Paese.';
+          return;
+        }
+        if (matches.length > 1) {
+          placeChoice.hidden = false;
+          const blank = document.createElement('option');
+          blank.value = '';
+          blank.textContent = 'Scegli il comune tra quelli trovati';
+          placeChoice.append(blank);
+          matches.forEach((result, index) => {
+            const option = document.createElement('option');
+            option.value = String(index);
+            option.textContent = [result.name, result.admin2, result.admin1, result.country].filter(Boolean).join(', ');
+            placeChoice.append(option);
+          });
+        }
+      }
+      const place = matches.length === 1 ? matches[0] : placeChoice.value && matches[Number(placeChoice.value)];
+      if (!place) {
+        output.textContent = 'Ci sono più comuni con questo nome. Scegli quello giusto e ripeti il controllo.';
+        return;
+      }
+      const today = dateInZone(place.timezone);
+      const daysAhead = (Date.parse(date) - Date.parse(today)) / 86400000;
+      const messages = [];
+      if (daysAhead >= 0 && daysAhead <= 6) {
+        try {
+          const weather = await readMeteo('https://api.open-meteo.com/v1/forecast',
+            {latitude:place.latitude, longitude:place.longitude, timezone:place.timezone, daily:'temperature_2m_min,temperature_2m_max', start_date:date, end_date:date}, signal);
+          const min = weather.daily?.temperature_2m_min?.[0];
+          const max = weather.daily?.temperature_2m_max?.[0];
+          if (weather.daily?.time?.[0] !== date || !Number.isFinite(min) || !Number.isFinite(max)) throw new Error();
+          messages.push(`${place.name}: minima ${min.toLocaleString('it')} °C, massima ${max.toLocaleString('it')} °C.`);
+          if (method === 'semenzaio') messages.push('Per la semina al riparo, controlla la temperatura del terriccio.');
+          else if (min <= 0) messages.push('Rischio di gelo all’aperto.');
+          else if (method === 'trapianto' && plant.idFontePrincipale === 'tomato' && min < 10) messages.push('Notte fredda per trapiantare il pomodoro.');
+        } catch {
+          messages.push('Previsione: N/D.');
+        }
+      } else {
+        messages.push('Il meteo è consultabile per oggi e i prossimi sei giorni, nel fuso della città scelta.');
+      }
+      if (date >= '2026-01-04' && date <= '2027-12-31') {
+        const phase = moonTransitions.map(([instant, label]) => [dateInZone(place.timezone, new Date(instant)), label])
+          .findLast(([transition]) => transition <= date);
+        if (phase) {
+          const [transition, label] = phase;
+          const name = transition === date ? (label === 'crescente' ? 'nuova' : 'piena') : label;
+          messages.push(`Lunario: luna ${name}.`);
+        }
+      }
+      output.textContent = messages.join(' ');
+    } catch {
+      output.textContent = 'Ricerca del comune: N/D. Riprova tra poco.';
+    } finally {
+      button.disabled = false;
+    }
+  };
+  section.append(heading, work, day, button, placeChoice, notice, output);
+  answer.append(section);
+}
+
 function showPlant(plant) {
   answer.replaceChildren();
   const title = document.createElement('h2');
@@ -93,23 +218,7 @@ function showPlant(plant) {
   const range = value => value?.min != null && value?.max != null ? `${value.min}–${value.max} giorni` : '';
   if (range(germination)) add(`Tempo indicativo di germinazione secondo GardenTrack: ${range(germination)}.`);
   if (range(open)) add(`Tempo indicativo di germinazione secondo OpenPlantDB: ${range(open)}.`);
-  const location = locations[normalize(country.value)];
-  const pilot = pilotIds[plant.idFontePrincipale];
-  if (pilot && location && normalize(city.value) === normalize(location[0])) {
-    const heading = document.createElement('h3');
-    heading.textContent = 'Quando vuoi seminare o trapiantare?';
-    const links = document.createElement('div');
-    links.className = 'opzioni';
-    for (const [work, label] of activities) {
-      if (!timingText(plant, work) && !localWindow(plant, work, frost)) continue;
-      const link = document.createElement('a');
-      link.className = 'pulsante';
-      link.href = `index.html?${new URLSearchParams({ luogo: location[1], coltura: pilot, lavoro: work })}#giorno`;
-      link.textContent = label;
-      links.append(link);
-    }
-    if (links.children.length) answer.append(heading, links);
-  }
+  addDateCheck(plant);
 }
 
 function update(event) {
