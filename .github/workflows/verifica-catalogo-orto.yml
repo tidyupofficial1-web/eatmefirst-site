@@ -13,6 +13,9 @@ jobs:
   verifica:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
       - name: Leggi il catalogo privato
         env:
           GH_TOKEN: ${{ secrets.ORTO_CATALOGO_READ_TOKEN }}
@@ -31,7 +34,15 @@ jobs:
           jq -e '
             . as $catalogo
             | .versioneSchema == 1
-              and (["pomodoro", "lattuga", "fagiolino"] - [.colture[].id] | length == 0)
+              and (["pomodoro", "lattuga", "fagiolino", "carota", "ravanello", "spinacio"] - [.colture[].id] | length == 0)
               and all(.colture[].fonti[]; $catalogo.fonti[.] != null)
           ' "$RUNNER_TEMP/colture.it.json" >/dev/null
           echo 'Catalogo privato letto e verificato.'
+      - name: Confronta il file generato per il sito
+        run: |
+          set -euo pipefail
+          node scripts/genera-catalogo-orto.cjs "$RUNNER_TEMP/colture.it.json" "$RUNNER_TEMP/catalogo-orto-generato.js"
+          node --check "$RUNNER_TEMP/catalogo-orto-generato.js"
+          # Impronta della prova locale a sei ortaggi, prima della pubblicazione.
+          printf '%s  %s\n' 0fbe6b83aa0721a55ebc95d5dff7dab9a90aa64a8664441f56eca10d16bf54e1 \
+            "$RUNNER_TEMP/catalogo-orto-generato.js" | sha256sum --check
