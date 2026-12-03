@@ -1,9 +1,10 @@
 'use strict';
 
 for (const field of document.querySelectorAll('.campo')) {
-  const control = field.querySelector('input, select');
   const button = field.querySelector('.info');
-  control.setAttribute('aria-describedby', button.getAttribute('aria-controls'));
+  for (const control of field.querySelectorAll('input, select')) {
+    control.setAttribute('aria-describedby', button.getAttribute('aria-controls'));
+  }
   button.addEventListener('click', () => {
     const expanded = button.getAttribute('aria-expanded') === 'true';
     button.setAttribute('aria-expanded', String(!expanded));

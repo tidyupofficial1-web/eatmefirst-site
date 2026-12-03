@@ -4,6 +4,7 @@ const form = document.querySelector('#ricerca');
 const fields = ['paese', 'citta', 'categoria', 'pianta'].map(id => document.getElementById(id));
 const [country, city, category, search] = fields;
 const question = document.querySelector('#domanda');
+const locationLevel = document.querySelector('#livello-localita');
 let selectedPlant = null;
 let selectionVersion = 0;
 const catalogLoads = new Map();
@@ -27,6 +28,13 @@ const activities = [
   ['semenzaio', 'Semina al riparo'],
   ['trapianto', 'Trapianto o messa a dimora'],
 ];
+const regionalReferences = {
+  IT: {
+    provincia: {pavia: 'Pavia', milano: 'Milano', bologna: 'Bologna'},
+    regione: {lombardia: 'Milano', 'emilia romagna': 'Bologna'},
+  },
+};
+const frostHistory = new Map();
 
 function normalize(value) {
   return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
@@ -46,7 +54,12 @@ function timingText(plant, work) {
   const rule = work === 'diretta' ? timing.direct_sow_days_relative_last_frost
     : work === 'semenzaio' ? timing.start_indoors_weeks_before_last_frost
     : timing.transplant_days_after_last_frost;
-  if (typeof rule === 'number' && rule === 0) return 'Riferimento GardenTrack: intorno all’ultima gelata primaverile.';
+  if (Number.isFinite(rule)) {
+    if (rule === 0) return 'Riferimento GardenTrack: intorno all’ultima gelata primaverile.';
+    const unit = work === 'semenzaio' ? 'settimane' : 'giorni';
+    const before = work === 'semenzaio' ? rule > 0 : rule < 0;
+    return `Riferimento GardenTrack: ${Math.abs(rule)} ${unit} ${before ? 'prima' : 'dopo'} dell’ultima gelata primaverile.`;
+  }
   if (!Number.isFinite(rule?.min) || !Number.isFinite(rule?.max)) return '';
   if (work === 'semenzaio') return `Riferimento GardenTrack: ${rule.min}–${rule.max} settimane prima dell’ultima gelata primaverile.`;
   if (rule.max < 0) return `Riferimento GardenTrack: ${Math.abs(rule.max)}–${Math.abs(rule.min)} giorni prima dell’ultima gelata primaverile.`;
@@ -120,14 +133,57 @@ async function readMeteo(endpoint, query, signal) {
   return response.json();
 }
 
-async function resolvePlaces(countryName, cityName) {
+async function resolvePlaces(countryName, cityName, level = 'comune') {
   const code = countryCode(countryName);
   if (!code || cityName.trim().length < 2) return [];
+  const name = level === 'comune' ? cityName.trim() : regionalReferences[code]?.[level]?.[normalize(cityName)];
+  if (!name) return [];
   const geo = await readMeteo('https://geocoding-api.open-meteo.com/v1/search',
-    {name:cityName.trim(), countryCode:code, language:'it', count:'30'}, AbortSignal.timeout(10000));
-  return (geo.results || []).filter(result => result.country_code === code && result.timezone
+    {name, countryCode:code, language:'it', count:'30'}, AbortSignal.timeout(10000));
+  const found = (geo.results || []).filter(result => result.country_code === code && result.timezone
     && Number.isFinite(result.latitude) && Number.isFinite(result.longitude)
-    && normalize(result.name) === normalize(cityName));
+    && normalize(result.name) === normalize(name));
+  if (level === 'regione') return found.filter(result => normalize(result.admin1 || '') === normalize(cityName));
+  if (level === 'provincia') {
+    const province = normalize(cityName);
+    return found.filter(result => normalize(result.admin2 || '').replace(/^(provincia|citta metropolitana) di /, '') === province);
+  }
+  return found;
+}
+
+function frostAnchor(daily, latitude) {
+  const south = latitude < 0;
+  const years = new Map();
+  for (const [index, day] of (daily?.time || []).entries()) {
+    const min = daily.temperature_2m_min?.[index];
+    if (!Number.isFinite(min) || (Number(day.slice(5, 7)) >= 7) !== south) continue;
+    const year = day.slice(0, 4);
+    const record = years.get(year) || {count:0};
+    record.count++;
+    if (min <= 0) record.last = day.slice(5);
+    years.set(year, record);
+  }
+  const complete = [...years.values()].filter(year => year.count >= 175);
+  const frosts = complete.map(year => year.last).filter(Boolean).sort();
+  if (complete.length < 20 || frosts.length / complete.length < 0.7) return '';
+  return frosts[Math.floor(frosts.length / 2)];
+}
+
+async function frostForPlace(place) {
+  const code = place.country_code.toLowerCase();
+  const known = frostDates[normalize(country.value)]?.[normalize(place.name)];
+  if (known && Math.hypot(place.latitude - known.latitude, place.longitude - known.longitude) < 0.1) return known.date;
+  const key = `${code}:${place.latitude}:${place.longitude}`;
+  if (frostHistory.has(key)) return frostHistory.get(key);
+  const request = readMeteo('https://archive-api.open-meteo.com/v1/archive', {
+    latitude:place.latitude, longitude:place.longitude, timezone:place.timezone,
+    start_date:'1991-01-01', end_date:'2020-12-31', daily:'temperature_2m_min', models:'era5_land',
+  }, AbortSignal.timeout(15000)).then(data => frostAnchor(data.daily, place.latitude)).catch(error => {
+    frostHistory.delete(key);
+    throw error;
+  });
+  frostHistory.set(key, request);
+  return request;
 }
 
 function addDateCheck(plant, matches, mode) {
@@ -172,13 +228,10 @@ function addDateCheck(plant, matches, mode) {
     });
   }
   const chosenPlace = () => matches.length === 1 ? matches[0] : placeChoice.value && matches[Number(placeChoice.value)];
-  const windowFor = (place, today, method) => {
-    const frost = frostDates[normalize(country.value)]?.[normalize(place.name)];
-    const nearby = frost && Math.hypot(place.latitude - frost.latitude, place.longitude - frost.longitude) < 0.1;
-    return localDates(plant, method, nearby ? frost.date : undefined, new Date(today));
-  };
-  const suggestFirstDay = () => {
-    ++weatherVersion;
+  let localFrost;
+  const windowFor = (today, method) => localDates(plant, method, localFrost, new Date(today));
+  const suggestFirstDay = async () => {
+    const request = ++weatherVersion;
     button.disabled = false;
     const place = chosenPlace();
     day.value = '';
@@ -188,7 +241,20 @@ function addDateCheck(plant, matches, mode) {
     output.textContent = '';
     if (!place) return;
     const today = dateInZone(place.timezone);
-    const [start, end] = windowFor(place, today, work.value);
+    if (!timingText(plant, work.value)) {
+      initialAdvice.textContent = 'Per questa attività manca una regola di coltivazione da applicare alla località.';
+      return;
+    }
+    initialAdvice.textContent = 'Cerco un riferimento nello storico delle temperature…';
+    try {
+      const frost = await frostForPlace(place);
+      if (request !== weatherVersion || !section.isConnected) return;
+      localFrost = frost;
+    } catch {
+      if (request === weatherVersion) initialAdvice.textContent = 'Storico delle temperature: N/D. Puoi provare di nuovo più tardi.';
+      return;
+    }
+    const [start, end] = windowFor(today, work.value);
     day.min = today;
     if (start === undefined) {
       initialAdvice.textContent = 'Per questa attività manca una finestra di coltivazione verificata per il comune scelto.';
@@ -262,7 +328,7 @@ function addDateCheck(plant, matches, mode) {
         : `Lunario: luna ${phase}. La tradizione per questa semina indica luna ${desiredMoon}.`);
       else if (phase) messages.push(`Lunario: luna ${phase}. Manca una regola verificata per questa coltura e attività.`);
       if (problem || (phase && desiredMoon && phase !== desiredMoon)) {
-        const [, finish] = windowFor(place, today, method);
+        const [, finish] = windowFor(today, method);
         const limit = Math.min(finish, Date.parse(date) + 35 * 86400000);
         let next;
         for (let ms = Date.parse(date) + 86400000; ms <= limit; ms += 86400000) {
@@ -331,13 +397,17 @@ function showPlant(plant) {
   pending.textContent = 'Verifico se il meteo è disponibile per questo comune…';
   pending.setAttribute('role', 'status');
   answer.append(pending);
-  resolvePlaces(country.value, city.value).then(places => {
+  const level = locationLevel.value;
+  resolvePlaces(country.value, city.value, level).then(places => {
     if (version !== selectionVersion) return;
     if (!places.length) {
-      pending.textContent = 'Comune non riconosciuto per il controllo meteo. Verifica città e Paese.';
+      pending.textContent = level === 'comune'
+        ? 'Comune non trovato. Prova con la provincia o la regione.'
+        : 'Per questa zona manca un punto di riferimento. Indica un comune vicino al luogo in cui coltivi.';
       return;
     }
-    pending.remove();
+    if (level === 'comune') pending.remove();
+    else pending.textContent = `Prima indicazione per ${city.value.trim()}, basata sui dati di ${places[0].name}. Pianura e montagna possono avere condizioni diverse. Indica il tuo comune per una stima più precisa.`;
     addDateCheck(plant, places, mode);
   }).catch(() => {
     if (version === selectionVersion) pending.textContent = 'Ricerca del comune: N/D. Riprova tra poco.';
@@ -416,13 +486,16 @@ async function update() {
   }
 }
 
-for (const field of [...fields, question]) field.addEventListener('input', event => {
+for (const field of [...fields, question, locationLevel]) field.addEventListener('input', event => {
   if (event.target === category || event.target === search) {
     selectedPlant = null;
     roseFilters.hidden = true;
     roseFields.forEach(filter => { filter.value = ''; });
   }
   clearResult();
+});
+locationLevel.addEventListener('change', () => {
+  city.placeholder = `Scrivi il nome ${locationLevel.value === 'comune' ? 'del comune' : locationLevel.value === 'provincia' ? 'della provincia' : 'della regione'}`;
 });
 for (const filter of roseFields) filter.addEventListener('change', () => {
   selectedPlant = null;
