@@ -444,14 +444,18 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
       initialAdvice.textContent = `Sconsigliato: il periodo primaverile stimato per quest’anno è terminato il ${dateLabel(new Date(end).toISOString().slice(0, 10))}.`;
       return;
     }
+    allowDateChoice(today);
     day.value = new Date(Math.max(start, Date.parse(today))).toISOString().slice(0, 10);
-    day.hidden = false;
-    button.hidden = false;
-    initialAdvice.textContent = `Prima data orientativa: ${dateLabel(day.value)}.`;
+    initialAdvice.textContent = `Prima data orientativa: ${dateLabel(day.value)}. Puoi cambiare la data da controllare.`;
     button.onclick();
   };
   work.onchange = suggestFirstDay;
   placeChoice.onchange = suggestFirstDay;
+  day.oninput = () => {
+    ++weatherVersion;
+    output.textContent = '';
+    button.disabled = false;
+  };
   button.onclick = async () => {
     const date = day.value;
     const request = ++weatherVersion;
@@ -471,7 +475,17 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
       }
       const today = dateInZone(place.timezone);
       const daysAhead = (Date.parse(date) - Date.parse(today)) / 86400000;
+      if (daysAhead < 0) {
+        output.textContent = 'Scegli una data da oggi in poi, nel fuso della città scelta.';
+        return;
+      }
       const messages = [`Data controllata: ${dateLabel(date)}.`];
+      const [start, finish] = windowFor(today, method);
+      if (start !== undefined && Date.parse(date) < start) {
+        messages.push(`La data precede l’inizio della finestra orientativa, il ${dateLabel(new Date(start).toISOString().slice(0, 10))}.`);
+      } else if (finish !== undefined && Date.parse(date) > finish) {
+        messages.push(`Sconsigliato: la data è oltre la fine della finestra orientativa, il ${dateLabel(new Date(finish).toISOString().slice(0, 10))}.`);
+      }
       const desiredMoon = mode === 'gelate' || method === 'trapianto' ? undefined : lunarSowing[plant.idFontePrincipale];
       const phase = mode === 'gelate' ? '' : moonPhase(date, place.timezone);
       let suitableWeather;
@@ -509,11 +523,10 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
         : `Lunario: luna ${phase}. La tradizione per questa semina indica luna ${desiredMoon}.`);
       else if (phase) messages.push(`Lunario: luna ${phase}. Manca una regola verificata per questa coltura e attività.`);
       if (problem || (phase && desiredMoon && phase !== desiredMoon)) {
-        const [, finish] = windowFor(today, method);
         const searchLimit = suitableWeather ? Date.parse(today) + 6 * 86400000 : Date.parse(date) + 35 * 86400000;
         const limit = Math.min(finish ?? searchLimit, searchLimit);
         let next;
-        for (let ms = Date.parse(date) + 86400000; ms <= limit; ms += 86400000) {
+        for (let ms = Math.max(start ?? -Infinity, Date.parse(date) + 86400000); ms <= limit; ms += 86400000) {
           const candidate = new Date(ms).toISOString().slice(0, 10);
           const candidatePhase = moonPhase(candidate, place.timezone);
           if (desiredMoon && candidatePhase !== desiredMoon) continue;
