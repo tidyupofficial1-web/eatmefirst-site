@@ -30,6 +30,7 @@ const activities = [
   ['semenzaio', 'Semina al riparo'],
   ['trapianto', 'Trapianto o messa a dimora'],
 ];
+const cabbageTransplants = new Set(['cabbage', 'cavolo-verza']);
 const regionalReferences = {
   IT: {
     provincia: {pavia: 'Pavia', milano: 'Milano', bologna: 'Bologna'},
@@ -137,6 +138,7 @@ function searchScore(plant, query) {
     searchNames.set(plant, [plant.nome, plant.specie, ...plant.alias,
       ...(italianAliases[plant.idFontePrincipale] || []),
       ...(localizedCropNames[plant.idFontePrincipale] || []),
+      ...(/\bvar\. sabauda\b/i.test(plant.specie) ? ['verza', 'cavolo verza'] : []),
       ...(plant.rosa ? ['バラ', 'ばら', '薔薇'] : [])].map(normalize).filter(Boolean));
   }
   const [name, ...aliases] = searchNames.get(plant);
@@ -165,6 +167,9 @@ function roseQuery(value) {
 }
 
 function frostRule(plant, work) {
+  if (plant.idFontePrincipale === 'cavolo-verza' && work === 'trapianto') {
+    return {source:'Utah State University Extension', offsets:[-21, -14]};
+  }
   const timing = plant.datiPerFonte.gardentrack?.datiTempiOriginali || {};
   const rule = work === 'diretta' ? timing.direct_sow_days_relative_last_frost
     : work === 'semenzaio' ? timing.start_indoors_weeks_before_last_frost
@@ -197,7 +202,7 @@ function plantingSeason(plant, work) {
   return {fall:'autunno', spring:'primavera', summer:'estate', winter:'inverno'}[source.planting?.anchor] || '';
 }
 
-function localDates(plant, work, frostDate, today = new Date()) {
+function localDates(plant, work, frostDate, today = new Date(), nextSeason = false) {
   if (!frostDate) return [];
   const rule = frostRule(plant, work);
   if (!rule) return [];
@@ -212,7 +217,7 @@ function localDates(plant, work, frostDate, today = new Date()) {
   if (previous[0] <= day && day <= previous[1]) return previous;
   const current = dateRange(year);
   const next = dateRange(year + 1);
-  return day > current[1] && next[0] < Date.UTC(year + 1, 0, 1) ? next : current;
+  return day > current[1] && (nextSeason || next[0] < Date.UTC(year + 1, 0, 1)) ? next : current;
 }
 
 function localWindow(plant, work, frostDate) {
@@ -393,7 +398,7 @@ async function frostForPlace(place, useTomatoSeason = false) {
   return request;
 }
 
-function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
+function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, firstWork = '') {
   const section = document.createElement('section');
   section.className = 'risposta';
   const heading = document.createElement('h3');
@@ -408,6 +413,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
     option.textContent = label;
     work.append(option);
   }
+  if (firstWork) work.value = firstWork;
   const day = document.createElement('input');
   day.type = 'date';
   day.readOnly = true;
@@ -438,7 +444,8 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
   const chosenPlace = () => confirmPlace ? placeChoice.value && matches[Number(placeChoice.value)] : matches[0];
   let localFrost;
   let localTomatoWindow;
-  const windowFor = (today, method) => localTomatoWindow ?? localDates(plant, method, localFrost, new Date(today));
+  const cabbageWindow = method => cabbageTransplants.has(plant.idFontePrincipale) && method === 'trapianto';
+  const windowFor = (today, method) => localTomatoWindow ?? localDates(plant, method, localFrost, new Date(today), cabbageWindow(method));
   const allowDateChoice = today => {
     day.min = today;
     day.value = today;
@@ -521,7 +528,9 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
     }
     allowDateChoice(today);
     day.value = new Date(Math.max(start, Date.parse(today))).toISOString().slice(0, 10);
-    initialAdvice.textContent = `Prima data orientativa: ${dateLabel(day.value)}. ${localTomatoWindow ? 'La stima si basa sulle minime notturne storiche. ' : ''}Puoi cambiare la data da controllare.`;
+    initialAdvice.textContent = cabbageWindow(work.value)
+      ? `Prima data orientativa per trapiantare: ${dateLabel(day.value)}. Finestra primaverile stimata fino al ${dateLabel(new Date(end).toISOString().slice(0, 10))}. Puoi cambiare la data da controllare.`
+      : `Prima data orientativa: ${dateLabel(day.value)}. ${localTomatoWindow ? 'La stima si basa sulle minime notturne storiche. ' : ''}Puoi cambiare la data da controllare.`;
     button.onclick();
   };
   work.onchange = suggestFirstDay;
@@ -643,7 +652,8 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
     }
   };
   section.append(heading, placeChoice, work, initialAdvice, day, button, output);
-  answer.append(section);
+  if (firstWork) answer.children[0].after(section);
+  else answer.append(section);
   suggestFirstDay();
 }
 
@@ -669,7 +679,9 @@ function showPlant(plant) {
   const sunlight = lightOptions(plant).map(light => lightNames[light]);
   if (sunlight.length) add(`Esposizione indicata dalle fonti: ${sunlight.join(' o ')}.`);
   const frost = locationLevel.value === 'comune' ? frostDates[normalize(country.value)]?.[normalize(city.value)]?.date : undefined;
+  const cabbage = cabbageTransplants.has(plant.idFontePrincipale);
   for (const [work, label] of plantActivities(plant)) {
+    if (cabbage && work === 'trapianto') continue;
     if (plant.idFontePrincipale === 'tomato' && work === 'trapianto') {
       add(`${label}: per la prima data orientativa scegli «Previsioni per seminare o trapiantare».`);
       continue;
@@ -700,7 +712,7 @@ function showPlant(plant) {
   }
   selectedPlant = plant;
   const version = ++selectionVersion;
-  const mode = question.value;
+  const mode = cabbage && question.value === 'scheda' ? 'meteo' : question.value;
   if (mode === 'scheda') return;
   const pending = document.createElement('p');
   if (!countryCode(country.value)) {
@@ -727,7 +739,7 @@ function showPlant(plant) {
     else pending.textContent = places.length === 1
       ? `Prima indicazione per ${city.value.trim()}, basata sui dati di ${places[0].name}. Per una stima più precisa, indica il tuo comune.`
       : 'Scegli quale comune usare come riferimento. Pianura e montagna possono avere condizioni diverse.';
-    addDateCheck(plant, places, mode, similarPlaces || places.length > 1);
+    addDateCheck(plant, places, mode, similarPlaces || places.length > 1, cabbage && mode === 'meteo' ? 'trapianto' : '');
   }).catch(() => {
     if (version === selectionVersion) pending.textContent = 'Ricerca del comune: N/D. Riprova tra poco.';
   });
@@ -802,7 +814,7 @@ async function update() {
   }
   const normalized = normalize(query);
   const requestedRose = key === 'fiori' ? roseQuery(normalized) : null;
-  const nameQuery = requestedRose ? 'rosa' : normalized;
+  const nameQuery = requestedRose ? 'rosa' : key === 'ortaggi' && normalized === 'verza' ? 'cavolo verza' : normalized;
   const ranked = candidates.map(plant => ({plant, score:searchScore(plant, nameQuery)}))
     .filter(result => result.score)
     .sort((a, b) => b.score - a.score);
@@ -820,7 +832,7 @@ async function update() {
     showPlant(plants[0]);
     return;
   }
-  const exact = normalized && !requestedRose ? plants.filter(plant => normalize(plant.nome) === normalized) : [];
+  const exact = normalized && !requestedRose ? plants.filter(plant => normalize(plant.nome) === nameQuery) : [];
   if (exact.length === 1) showPlant(exact[0]);
   const options = exact.length === 1 ? plants.filter(plant => plant !== exact[0]) : plants;
   count.textContent = options.length ? `${options.length} ${options.length === 1 ? 'coltura' : 'colture'}` : 'Nessuna corrispondenza. Prova il nome botanico o un’altra categoria.';

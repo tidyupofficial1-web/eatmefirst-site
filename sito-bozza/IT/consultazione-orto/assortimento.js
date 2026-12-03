@@ -778,6 +778,14 @@ const assortment = [
     ]
   },
   {
+    "idFontePrincipale": "cavolo-verza",
+    "nome": "Cavolo verza",
+    "categoria": "ortaggi",
+    "specie": "Brassica oleracea var. sabauda",
+    "datiPerFonte": {},
+    "alias": ["verza", "cavolo di Savoia", "Savoy cabbage"]
+  },
+  {
     "idFontePrincipale": "arugula",
     "nome": "Rucola",
     "categoria": "ortaggi",
