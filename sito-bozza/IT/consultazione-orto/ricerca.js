@@ -455,6 +455,8 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
   button.textContent = mode === 'gelate' ? 'Controlla il rischio di gelo' : 'Controlla meteo e lunario';
   const output = document.createElement('p');
   output.setAttribute('role', 'status');
+  const lunarPreview = document.createElement('p');
+  lunarPreview.hidden = true;
   let weatherVersion = 0;
   const initialAdvice = document.createElement('p');
   const placeChoice = document.createElement('select');
@@ -474,6 +476,16 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     });
   }
   const chosenPlace = () => confirmPlace ? placeChoice.value && matches[Number(placeChoice.value)] : matches[0];
+  const showMoonPreview = (place, selectedDate = '') => {
+    const phase = mode === 'gelate' || !place ? '' : moonPhase(selectedDate || dateInZone(place.timezone), place.timezone);
+    lunarPreview.hidden = !phase;
+    if (!phase) return;
+    const rule = lunarRule(plant, work.value);
+    const date = selectedDate ? dateLabel(selectedDate) : 'oggi';
+    lunarPreview.textContent = `Lunario (${date}): luna ${phase}. ${rule
+      ? `La tradizione per questo lavoro indica luna ${rule.phase}.`
+      : 'Per questa coltura e attività manca un’indicazione tradizionale verificata.'}`;
+  };
   let localFrost;
   let localTomatoWindow;
   const placementWindow = method => method === 'trapianto' ? placementCalendars.get(plant.idFontePrincipale) : undefined;
@@ -496,6 +508,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     initialAdvice.textContent = '';
     output.textContent = '';
     localTomatoWindow = undefined;
+    showMoonPreview(place);
     if (!place) return;
     const today = dateInZone(place.timezone);
     if (mode === 'gelate') {
@@ -586,6 +599,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     ++weatherVersion;
     output.textContent = '';
     button.disabled = false;
+    showMoonPreview(chosenPlace(), day.value);
   };
   button.onclick = async () => {
     const date = day.value;
@@ -620,6 +634,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
       const rule = mode === 'gelate' ? undefined : lunarRule(plant, method);
       const desiredMoon = rule?.phase;
       const phase = mode === 'gelate' ? '' : moonPhase(date, place.timezone);
+      if (phase) lunarPreview.hidden = true;
       let suitableWeather;
       let problem = '';
       if (daysAhead >= 0 && daysAhead <= 6) {
@@ -698,7 +713,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
       if (request === weatherVersion) button.disabled = false;
     }
   };
-  section.append(heading, placeChoice, work, initialAdvice, day, button, output);
+  section.append(heading, placeChoice, work, initialAdvice, day, button, output, lunarPreview);
   if (firstWork) answer.children[0].after(section);
   else answer.append(section);
   suggestFirstDay();
