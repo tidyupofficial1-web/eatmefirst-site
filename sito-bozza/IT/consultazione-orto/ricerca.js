@@ -153,6 +153,25 @@ function normalize(value) {
     .normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
 }
 
+const singularCropWords = new Map([
+  ['fichi', 'fico'], ['peschi', 'pesco'], ['ceci', 'cece'], ['rose', 'rosa'],
+  ['asparagi', 'asparago'], ['albicocchi', 'albicocco'], ['finocchi', 'finocchio'],
+]);
+
+for (const {nome} of assortment) {
+  const [mainName] = normalize(nome).split(/ (?:da|di) /);
+  for (const word of mainName.split(' ')) {
+    if (!/^[a-z]{3,}[aeo]$/.test(word)) continue;
+    const plural = word.endsWith('io') ? word.slice(0, -1)
+      : word.slice(0, -1) + (word.endsWith('a') ? 'e' : 'i');
+    if (!singularCropWords.has(plural)) singularCropWords.set(plural, word);
+  }
+}
+
+function singularCropQuery(value) {
+  return value.split(' ').map(word => singularCropWords.get(word) ?? word).join(' ');
+}
+
 function searchScore(plant, query) {
   if (!query) return 1;
   if (!searchNames.has(plant)) {
@@ -892,8 +911,13 @@ async function update() {
   }
   const normalized = normalize(query);
   const requestedRose = key === 'fiori' ? roseQuery(normalized) : null;
-  const nameQuery = requestedRose ? 'rosa' : key === 'ortaggi' && normalized === 'verza' ? 'cavolo verza' : normalized;
-  const ranked = candidates.map(plant => ({plant, score:searchScore(plant, nameQuery)}))
+  const singular = singularCropQuery(normalized);
+  const nameQuery = requestedRose ? 'rosa' : key === 'ortaggi' && singular === 'verza' ? 'cavolo verza' : singular;
+  const ranked = candidates.map(plant => ({
+    plant,
+    score: requestedRose || nameQuery === normalized ? searchScore(plant, nameQuery)
+      : Math.max(searchScore(plant, nameQuery), searchScore(plant, normalized)),
+  }))
     .filter(result => result.score)
     .sort((a, b) => b.score - a.score);
   const candidatesByName = ranked.map(result => result.plant).filter(plant => matchesFilters(plant, method, light));
