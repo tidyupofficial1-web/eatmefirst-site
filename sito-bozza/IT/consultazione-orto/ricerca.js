@@ -226,16 +226,30 @@ function dateLabel(date) {
   return new Intl.DateTimeFormat('it', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}).format(Date.parse(date));
 }
 
-const lunarSowing = {tomato:'crescente', 'lettuce-leaf':'calante', 'beans-bush':'crescente'};
 const tomatoTransplantMin = 10;
+const moonDaysByZone = new Map();
 
 function moonPhase(date, zone) {
-  if (date < '2026-01-04' || date > '2027-12-31') return '';
-  const phase = moonTransitions.map(([instant, label]) => [dateInZone(zone, new Date(instant)), label])
-    .findLast(([transition]) => transition <= date);
+  if (date < '2026-01-04' || date > '2036-12-31') return '';
+  if (!moonDaysByZone.has(zone)) {
+    moonDaysByZone.set(zone, moonTransitions.map(([instant, label]) => [dateInZone(zone, new Date(instant)), label]));
+  }
+  const phase = moonDaysByZone.get(zone).findLast(([transition]) => transition <= date);
   if (!phase) return '';
   const [transition, label] = phase;
   return transition === date ? (label === 'crescente' ? 'nuova' : 'piena') : label;
+}
+
+function lunarRule(plant, work) {
+  const rules = lunarTraditions[plant.idFontePrincipale];
+  return rules?.[work === 'diretta' || work === 'semenzaio' ? 'semina' : work];
+}
+
+function traditionLink(rule) {
+  const link = document.createElement('a');
+  link.href = rule.source;
+  link.textContent = 'Fonte della tradizione';
+  return link;
 }
 
 function weatherProblem(min, plant, method) {
@@ -347,18 +361,49 @@ function nextTomatoWindow(today, mild) {
   return [];
 }
 
+const climateStorageKey = 'ortofirst.clima.era5-land.1991-2020.v1';
+
+function savedClimate() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(climateStorageKey));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+function climateResult({status, date, mild}) {
+  return {status, date, mildTomatoDays:mild === null ? null : new Set(mild)};
+}
+
 async function frostForPlace(place, useTomatoSeason = false) {
-  const code = place.country_code.toLowerCase();
+  const {country_code:code, latitude, longitude, timezone} = place;
+  const shared = archivedClimates.find(entry => entry.code === code && entry.timezone === timezone
+    && Math.hypot(latitude - entry.latitude, longitude - entry.longitude) < 0.015);
+  if (shared) return climateResult({...shared, mild:shared.mild.split(' ').filter(Boolean)});
+  const key = `${code}:${latitude}:${longitude}:${timezone}`;
+  if (frostHistory.has(key)) return frostHistory.get(key);
+  const saved = savedClimate().find(([id]) => id === key);
+  if (saved) return climateResult(saved[1]);
   const known = frostDates[normalize(country.value)]?.[normalize(place.name)];
   if (!useTomatoSeason && known && Math.hypot(place.latitude - known.latitude, place.longitude - known.longitude) < 0.1) return {status:'tipica', date:known.date};
-  const key = `${code}:${place.latitude}:${place.longitude}`;
-  if (frostHistory.has(key)) return frostHistory.get(key);
   const request = readMeteo('https://archive-api.open-meteo.com/v1/archive', {
     latitude:place.latitude, longitude:place.longitude, timezone:place.timezone,
     start_date:'1991-01-01', end_date:'2020-12-31', daily:'temperature_2m_min', models:'era5_land',
-  }, AbortSignal.timeout(15000)).then(data => ({
-    ...frostAnchor(data.daily, place.latitude), mildTomatoDays:tomatoSeason(data.daily),
-  })).catch(error => {
+  }, AbortSignal.timeout(15000)).then(data => {
+    const frost = frostAnchor(data.daily, latitude);
+    const mild = tomatoSeason(data.daily);
+    const summary = {...frost, mild:mild === null ? null : [...mild]};
+    if (frost.status !== 'insufficiente' || mild !== null) {
+      try {
+        const entries = savedClimate().filter(([id]) => id !== key);
+        localStorage.setItem(climateStorageKey, JSON.stringify([[key, summary], ...entries].slice(0, 40)));
+      } catch {
+        // Il riepilogo resta disponibile per la sessione.
+      }
+    }
+    return climateResult(summary);
+  }).catch(error => {
     frostHistory.delete(key);
     throw error;
   });
@@ -534,7 +579,8 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
       } else if (finish !== undefined && Date.parse(date) > finish) {
         messages.push(`Sconsigliato: la data è oltre la fine della finestra orientativa, il ${dateLabel(new Date(finish).toISOString().slice(0, 10))}.`);
       }
-      const desiredMoon = mode === 'gelate' || method === 'trapianto' ? undefined : lunarSowing[plant.idFontePrincipale];
+      const rule = mode === 'gelate' ? undefined : lunarRule(plant, method);
+      const desiredMoon = rule?.phase;
       const phase = mode === 'gelate' ? '' : moonPhase(date, place.timezone);
       let suitableWeather;
       let problem = '';
@@ -569,7 +615,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
       }
       if (phase && desiredMoon) messages.push(phase === desiredMoon
         ? `Lunario: data compatibile con la luna ${desiredMoon}, secondo la tradizione.`
-        : `Lunario: luna ${phase}. La tradizione per questa semina indica luna ${desiredMoon}.`);
+        : `Lunario: luna ${phase}. La tradizione per questo lavoro indica luna ${desiredMoon}.`);
       else if (phase) messages.push(`Lunario: luna ${phase}. Manca una regola verificata per questa coltura e attività.`);
       if (problem || (phase && desiredMoon && phase !== desiredMoon)) {
         const forecastLimit = Date.parse(today) + 6 * 86400000;
@@ -602,7 +648,12 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
           if (nextLunar) messages.push(`Prossima data secondo il lunario: ${dateLabel(nextLunar)}. Il meteo per quel giorno è ancora da verificare.`);
         }
       }
-      if (request === weatherVersion) output.textContent = messages.join(' ');
+      if (request === weatherVersion) {
+        output.textContent = messages.join(' ');
+        if (phase && rule) {
+          output.append(document.createTextNode(' '), traditionLink(rule));
+        }
+      }
     } catch {
       if (request === weatherVersion) output.textContent = 'Controllo della data: N/D. Riprova tra poco.';
     } finally {
@@ -626,6 +677,13 @@ function showPlant(plant) {
     answer.append(paragraph);
   };
   add(plant.specie);
+  const pruning = lunarRule(plant, 'potatura');
+  if (pruning) {
+    const note = document.createElement('p');
+    note.textContent = `Se segui il lunario, per la potatura la tradizione indica la luna ${pruning.phase}. `;
+    note.append(traditionLink(pruning));
+    answer.append(note);
+  }
   const sunlight = lightOptions(plant).map(light => lightNames[light]);
   if (sunlight.length) add(`Esposizione indicata dalle fonti: ${sunlight.join(' o ')}.`);
   const frost = locationLevel.value === 'comune' ? frostDates[normalize(country.value)]?.[normalize(city.value)]?.date : undefined;
