@@ -149,8 +149,6 @@ function addDateCheck(plant, matches, mode) {
   const output = document.createElement('p');
   output.setAttribute('role', 'status');
   const initialAdvice = document.createElement('p');
-  const notice = document.createElement('p');
-  notice.textContent = 'Per il controllo inviamo a Open-Meteo Paese e città, poi le coordinate e la data. Basta il nome del comune.';
   const placeChoice = document.createElement('select');
   placeChoice.hidden = true;
   placeChoice.setAttribute('aria-label', 'Comune da usare per il meteo');
@@ -183,7 +181,7 @@ function addDateCheck(plant, matches, mode) {
     day.min = today;
     day.value = start === undefined ? today : new Date(Math.max(start, Date.parse(today))).toISOString().slice(0, 10);
     initialAdvice.textContent = start === undefined
-      ? 'Prima data da verificare: oggi. Per questa attività manca una finestra di coltivazione locale.'
+      ? 'Il campo parte da oggi per controllare il meteo. Per questa attività manca un periodo di coltivazione verificato nella tua zona.'
       : `Prima data orientativa da verificare: ${dateLabel(day.value)}.`;
   };
   work.onchange = suggestFirstDay;
@@ -207,7 +205,7 @@ function addDateCheck(plant, matches, mode) {
       }
       const today = dateInZone(place.timezone);
       const daysAhead = (Date.parse(date) - Date.parse(today)) / 86400000;
-      const messages = [];
+      const messages = [`Data controllata: ${dateLabel(date)}.`];
       if (daysAhead >= 0 && daysAhead <= 6) {
         try {
           const end = new Date(Date.parse(today) + 6 * 86400000).toISOString().slice(0, 10);
@@ -221,6 +219,7 @@ function addDateCheck(plant, matches, mode) {
           const problem = weatherProblem(min, plant, method);
           if (problem) {
             messages.push(problem);
+            messages.push(method === 'trapianto' ? 'Rimanda il trapianto all’aperto.' : 'Rimanda la semina all’aperto.');
             const [start, finish] = windowFor(place, today, method);
             const alternative = weather.daily.time.find((candidate, i) => {
               const time = Date.parse(candidate);
@@ -231,7 +230,7 @@ function addDateCheck(plant, matches, mode) {
             if (alternative) {
               messages.push(`Prima alternativa secondo le minime previste: ${dateLabel(alternative)}. ${moonLabel(alternative, place.timezone)}`);
             } else {
-              messages.push('Nella previsione disponibile non c’è un giorno alternativo con minime adatte. Ricontrolla quando si aggiorna.');
+              messages.push('Nessuna data alternativa nei giorni coperti da questa previsione. Ricontrolla quando si aggiorna.');
             }
           }
         } catch {
@@ -241,7 +240,7 @@ function addDateCheck(plant, matches, mode) {
         messages.push('Il meteo è consultabile per oggi e i prossimi sei giorni, nel fuso della città scelta.');
       }
       const moon = moonLabel(date, place.timezone);
-      if (moon) messages.splice(1, 0, `Data scelta. ${moon}`);
+      if (moon) messages.push(moon);
       output.textContent = messages.join(' ');
     } catch {
       output.textContent = 'Ricerca del comune: N/D. Riprova tra poco.';
@@ -249,7 +248,7 @@ function addDateCheck(plant, matches, mode) {
       button.disabled = false;
     }
   };
-  section.append(heading, placeChoice, work, initialAdvice, day, button, notice, output);
+  section.append(heading, placeChoice, work, initialAdvice, day, button, output);
   answer.append(section);
 }
 
