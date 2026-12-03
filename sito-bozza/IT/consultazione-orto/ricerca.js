@@ -512,6 +512,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
             messages.push(problem);
             messages.push(method === 'trapianto' ? 'Rimanda il trapianto all’aperto.' : 'Rimanda la semina all’aperto.');
           } else if (mode === 'gelate') messages.push('La minima prevista resta sopra 0 °C.');
+          else if (method !== 'semenzaio') messages.push('Le minime previste non segnalano problemi per la data scelta.');
         } catch {
           messages.push('Previsione: N/D.');
         }
@@ -523,14 +524,21 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
         : `Lunario: luna ${phase}. La tradizione per questa semina indica luna ${desiredMoon}.`);
       else if (phase) messages.push(`Lunario: luna ${phase}. Manca una regola verificata per questa coltura e attività.`);
       if (problem || (phase && desiredMoon && phase !== desiredMoon)) {
-        const searchLimit = suitableWeather ? Date.parse(today) + 6 * 86400000 : Date.parse(date) + 35 * 86400000;
+        const forecastLimit = Date.parse(today) + 6 * 86400000;
+        const searchLimit = desiredMoon && phase ? Date.parse(date) + 35 * 86400000 : forecastLimit;
         const limit = Math.min(finish ?? searchLimit, searchLimit);
         let next;
+        let nextLunar;
         for (let ms = Math.max(start ?? -Infinity, Date.parse(date) + 86400000); ms <= limit; ms += 86400000) {
           const candidate = new Date(ms).toISOString().slice(0, 10);
-          const candidatePhase = moonPhase(candidate, place.timezone);
-          if (desiredMoon && candidatePhase !== desiredMoon) continue;
-          if (suitableWeather && !suitableWeather.has(candidate)) continue;
+          if (desiredMoon && phase && moonPhase(candidate, place.timezone) !== desiredMoon) continue;
+          if (suitableWeather && !suitableWeather.has(candidate)) {
+            if (desiredMoon && phase && ms > forecastLimit) {
+              nextLunar = candidate;
+              break;
+            }
+            continue;
+          }
           next = candidate;
           break;
         }
@@ -539,9 +547,12 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
             : suitableWeather ? 'compatibile con le minime previste' : 'secondo il lunario, da verificare col meteo';
           messages.push(`${finish === undefined ? 'Giorno da valutare' : 'Prima alternativa'} ${basis}: ${dateLabel(next)}.`);
         }
-        else messages.push(suitableWeather ? 'Nessuna alternativa compatibile entro la previsione disponibile.'
-          : finish === undefined ? 'Nessuna alternativa trovata nei prossimi 35 giorni.'
-          : 'Nessuna alternativa trovata nella finestra di coltivazione.');
+        else {
+          messages.push(suitableWeather ? 'Nessuna alternativa compatibile entro la previsione disponibile.'
+            : finish === undefined ? 'Nessuna alternativa trovata nei prossimi 35 giorni.'
+            : 'Nessuna alternativa trovata nella finestra di coltivazione.');
+          if (nextLunar) messages.push(`Prossima data secondo il lunario: ${dateLabel(nextLunar)}. Il meteo per quel giorno è ancora da verificare.`);
+        }
       }
       if (request === weatherVersion) output.textContent = messages.join(' ');
     } catch {
