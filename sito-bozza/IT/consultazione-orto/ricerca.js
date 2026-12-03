@@ -1,5 +1,10 @@
 'use strict';
 
+const consultationAssets = new URL('./', document.currentScript.src);
+const consultationLocale = document.documentElement.lang;
+const messagesForLocale = window.ortoMessaggi ?? Object.create(null);
+const tr = (message, ...values) => (messagesForLocale[message] ?? message)
+  .replace(/\{(\d+)\}/g, (_, index) => values[index] ?? '');
 const form = document.querySelector('#ricerca');
 const fields = ['paese', 'citta', 'categoria', 'pianta'].map(id => document.getElementById(id));
 const [country, city, category, search] = fields;
@@ -27,19 +32,19 @@ const frostDates = {
   giappone: { tokyo: { date: '03-15', latitude: 35.68, longitude: 139.65 } },
 };
 const activities = [
-  ['diretta', 'Semina all’aperto'],
-  ['semenzaio', 'Semina al riparo'],
-  ['trapianto', 'Trapianto o messa a dimora'],
+  ['diretta', tr("Semina all’aperto")],
+  ['semenzaio', tr("Semina al riparo")],
+  ['trapianto', tr("Trapianto o messa a dimora")],
 ];
 const placementCalendars = new Map([
-  ['cabbage', 'trapiantare'], ['cavolo-verza', 'trapiantare'], ['potato', 'piantare i tuberi'],
+  ['cabbage', tr("trapiantare")], ['cavolo-verza', tr("trapiantare")], ['potato', tr("piantare i tuberi")],
 ]);
 const potatoSoilGuide = 'https://www.canr.msu.edu/uploads/files/potato2011.pdf';
 const mediterraneanPotatoCalendar = 'https://ecolotheque.montpellier3m.fr/sites/default/files/documents/Calendrier%20des%20cultures%20potag%C3%A8res.pdf';
 const rosemaryGuide = 'https://www.rhs.org.uk/herbs/rosemary/grow-your-own';
 const rosemaryAdvice = {
-  trapianto:'Messa a dimora: preferisci la primavera, quando il terreno comincia a scaldarsi. Scegli un posto soleggiato con terreno ben drenato.',
-  semenzaio:'Semina al riparo: la primavera è il periodo indicato.',
+  trapianto:tr("Messa a dimora: preferisci la primavera, quando il terreno comincia a scaldarsi. Scegli un posto soleggiato con terreno ben drenato."),
+  semenzaio:tr("Semina al riparo: la primavera è il periodo indicato."),
 };
 const regionalReferences = {
   IT: {
@@ -56,31 +61,31 @@ const regionalReferences = {
   AU: {regione: {tasmania: 'Hobart'}},
 };
 const sourceActivities = {
-  direct: ['diretta', 'Semina all’aperto'],
-  'indoor-start': ['semenzaio', 'Semina al riparo'],
-  transplant: ['trapianto', 'Trapianto o messa a dimora'],
-  bulb: ['trapianto', 'Messa a dimora dei bulbi'],
-  tuber: ['trapianto', 'Messa a dimora dei tuberi'],
-  cutting: ['trapianto', 'Messa a dimora della talea'],
-  division: ['trapianto', 'Messa a dimora dopo la divisione'],
+  direct: ['diretta', tr("Semina all’aperto")],
+  'indoor-start': ['semenzaio', tr("Semina al riparo")],
+  transplant: ['trapianto', tr("Trapianto o messa a dimora")],
+  bulb: ['trapianto', tr("Messa a dimora dei bulbi")],
+  tuber: ['trapianto', tr("Messa a dimora dei tuberi")],
+  cutting: ['trapianto', tr("Messa a dimora della talea")],
+  division: ['trapianto', tr("Messa a dimora dopo la divisione")],
 };
 
 function plantActivities(plant, mode) {
   const available = new Map(activities.filter(([work]) => timingText(plant, work)));
   if (plant.idFontePrincipale === 'rosemary') {
-    available.set('trapianto', 'Messa a dimora');
-    available.set('semenzaio', 'Semina al riparo');
+    available.set('trapianto', tr("Messa a dimora"));
+    available.set('semenzaio', tr("Semina al riparo"));
   }
   if (plant.idFontePrincipale === 'potato') available.delete('diretta');
   const source = sourceActivities[plant.datiPerFonte.openplantdb?.sow_method];
   if (source) available.set(...source);
-  if (plant.categoria === 'piante_da_frutto' && !available.size) available.set('trapianto', 'Messa a dimora');
+  if (plant.categoria === 'piante_da_frutto' && !available.size) available.set('trapianto', tr("Messa a dimora"));
   if (mode === 'gelate') available.delete('semenzaio');
   return [...available];
 }
 
 const methodWorks = {direct:'diretta', 'indoor-start':'semenzaio', transplant:'trapianto'};
-const lightNames = {full:'pieno sole', partial:'mezz’ombra', shade:'ombra'};
+const lightNames = {full:tr("pieno sole"), partial:tr("mezz’ombra"), shade:tr("ombra")};
 const gardenLights = {full_sun:'full', partial_shade:'partial'};
 
 function lightOptions(plant) {
@@ -97,23 +102,20 @@ function matchesFilters(plant, method, light) {
 }
 const localTomatoGuides = {
   'ZA:citta del capo': {
-    text: 'Il Comune di Città del Capo pubblica un calendario orientativo di coltivazione. Consulta il calendario per i mesi indicati per il pomodoro.',
+    text: tr("Il Comune di Città del Capo pubblica un calendario orientativo di coltivazione. Consulta il calendario per i mesi indicati per il pomodoro."),
     url: 'https://www.capetown.gov.za/family-and-home/personal-health/nutritional-health/what-to-grow-in-your-food-garden/',
-    label: 'Calendario del Comune di Città del Capo',
+    label: tr("Calendario del Comune di Città del Capo"),
   },
   'AU:hobart': {
-    text: 'Per mettere a dimora il pomodoro, il Comune di Hobart indica un terreno tra 16 e 20 °C e consiglia di aspettare la fine del periodo delle ultime gelate e dei venti di ottobre.',
+    text: tr("Per mettere a dimora il pomodoro, il Comune di Hobart indica un terreno tra 16 e 20 °C e consiglia di aspettare la fine del periodo delle ultime gelate e dei venti di ottobre."),
     url: 'https://www.hobartcity.com.au/Council/News-and-publications/Hobart-News/Tomatoes-and-Show-Day-fact-or-fiction',
-    label: 'Indicazioni del Comune di Hobart',
+    label: tr("Indicazioni del Comune di Hobart"),
   },
 };
 const frostHistory = new Map();
 const searchNames = new WeakMap();
 const supportedLanguages = new Set(['it', 'en', 'fr', 'de', 'es', 'pt', 'ja', 'ar']);
-const localizedCropNames = {
-  tomato: ['tomate', 'tomates', 'Tomaten', 'トマト', 'طماطم', 'بندورة'],
-  tulip: ['tulipe', 'Tulpe', 'tulipán', 'tulipa', 'チューリップ', 'توليب'],
-};
+const localizedCropNames = window.ortoNomiLocali ?? {};
 
 function visitorLocale(preferences) {
   let firstLocale;
@@ -158,6 +160,7 @@ const jasmineNames = new Map([
 function normalize(value) {
   return value.normalize('NFKC').normalize('NFD')
     .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
+    .replace(/[\u0640\u064B-\u0652\u0670]/g, '')
     .normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
 }
 
@@ -181,16 +184,25 @@ function singularCropQuery(value) {
   return value.split(' ').map(word => singularCropWords.get(word) ?? word).join(' ');
 }
 
+function cropDisplayName(plant) {
+  return localizedCropNames[plant.idFontePrincipale]?.[consultationLocale]?.[0] ?? plant.nome;
+}
+
+function exactCropName(plant, query) {
+  const knownNames = Object.values(localizedCropNames[plant.idFontePrincipale] ?? {}).flat();
+  return [plant.nome, ...knownNames].some(name => normalize(name) === query);
+}
+
 function searchScore(plant, query) {
   if (!query) return 1;
   if (!searchNames.has(plant)) {
     searchNames.set(plant, [plant.nome, plant.specie, ...plant.alias,
       ...(italianAliases[plant.idFontePrincipale] || []),
-      ...(localizedCropNames[plant.idFontePrincipale] || []),
+      ...Object.values(localizedCropNames[plant.idFontePrincipale] || {}).flat(),
       ...(/^Jasminum\b/i.test(plant.specie) ? ['gelsomino'] : []),
       ...(/^Trachelospermum\b/i.test(plant.specie) ? ['gelsomino', 'falso gelsomino', 'rincospermo'] : []),
       ...(/\bvar\. sabauda\b/i.test(plant.specie) ? ['verza', 'cavolo verza'] : []),
-      ...(plant.rosa ? ['バラ', 'ばら', '薔薇'] : [])].map(normalize).filter(Boolean));
+      ...(plant.rosa ? Object.values(localizedCropNames.rose ?? {}).flat() : [])].map(normalize).filter(Boolean));
   }
   const [name, ...aliases] = searchNames.get(plant);
   if (name === query) return 4;
@@ -241,17 +253,17 @@ function timingText(plant, work) {
   const rule = frostRule(plant, work);
   if (!rule) return '';
   const [start, end] = rule.offsets;
-  const at = day => day === 0 ? 'il giorno di riferimento'
-    : `${Math.abs(day)} ${Math.abs(day) === 1 ? 'giorno' : 'giorni'} ${day < 0 ? 'prima' : 'dopo'}`;
+  const at = day => day === 0 ? tr("il giorno di riferimento")
+    : `${Math.abs(day)} ${Math.abs(day) === 1 ? tr("giorno") : tr("giorni")} ${day < 0 ? tr("prima") : tr("dopo")}`;
   const range = start === end ? at(start)
-    : `${start === 0 ? 'dal giorno di riferimento' : `da ${at(start)}`} ${end === 0 ? 'al giorno di riferimento' : `a ${at(end)}`}`;
-  return `Riferimento ${rule.source} rispetto all’ultima gelata primaverile: ${range}.`;
+    : `${start === 0 ? tr("dal giorno di riferimento") : tr("da {0}", at(start))} ${end === 0 ? tr("al giorno di riferimento") : tr("a {0}", at(end))}`;
+  return tr("Riferimento {0} rispetto all’ultima gelata primaverile: {1}.", rule.source, range);
 }
 
 function plantingSeason(plant, work) {
   const source = plant.datiPerFonte.openplantdb;
   if (!source || sourceActivities[source.sow_method]?.[0] !== work) return '';
-  return {fall:'autunno', spring:'primavera', summer:'estate', winter:'inverno'}[source.planting?.anchor] || '';
+  return {fall:tr("autunno"), spring:tr("primavera"), summer:tr("estate"), winter:tr("inverno")}[source.planting?.anchor] || '';
 }
 
 function localDates(plant, work, frostDate, today = new Date(), nextSeason = false) {
@@ -275,12 +287,12 @@ function localDates(plant, work, frostDate, today = new Date(), nextSeason = fal
 function localWindow(plant, work, frostDate) {
   const [start, end] = localDates(plant, work, frostDate);
   if (start === undefined) return '';
-  const format = new Intl.DateTimeFormat('it', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  return start === end ? `Intorno al ${format.format(start)}` : `Dal ${format.format(start)} al ${format.format(end)}`;
+  const format = new Intl.DateTimeFormat(consultationLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return start === end ? tr("Intorno al {0}", format.format(start)) : tr("Dal {0} al {1}", format.format(start), format.format(end));
 }
 
 function dateLabel(date) {
-  return new Intl.DateTimeFormat('it', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}).format(Date.parse(date));
+  return new Intl.DateTimeFormat(consultationLocale, {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}).format(Date.parse(date));
 }
 
 const tomatoTransplantMin = 10;
@@ -310,8 +322,11 @@ function moonPhase(date, zone) {
 }
 
 function moonPeriodLabel({phase, from, to}) {
-  if (from === to) return `luna ${phase} il ${dateLabel(from)}`;
+  if (from === to) return tr("luna {0} il {1}", tr(phase), dateLabel(from));
   const end = to ? dateLabel(to) : '';
+  if (consultationLocale !== 'it') return end
+    ? tr('luna {0} dal {1} al {2}', tr(phase), dateLabel(from), end)
+    : tr('luna {0} dal {1}', tr(phase), dateLabel(from));
   return `luna ${phase} dal ${dateLabel(from)}${end ? ` ${/^(8|11) /.test(end) ? 'all’' : 'al '}${end}` : ''}`;
 }
 
@@ -323,14 +338,14 @@ function lunarRule(plant, work) {
 function traditionLink(rule) {
   const link = document.createElement('a');
   link.href = rule.source;
-  link.textContent = 'Fonte della tradizione';
+  link.textContent = tr("Fonte della tradizione");
   return link;
 }
 
 function weatherProblem(min, plant, method) {
   if (method === 'semenzaio') return '';
-  if (min <= 0) return 'Rischio di gelo all’aperto.';
-  if (method === 'trapianto' && plant.idFontePrincipale === 'tomato' && min < tomatoTransplantMin) return 'Notte fredda per trapiantare il pomodoro.';
+  if (min <= 0) return tr("Rischio di gelo all’aperto.");
+  if (method === 'trapianto' && plant.idFontePrincipale === 'tomato' && min < tomatoTransplantMin) return tr("Notte fredda per trapiantare il pomodoro.");
   return '';
 }
 
@@ -414,7 +429,7 @@ const localityCatalogs = new Map();
 
 async function suggestedPlaces(code, name, level, point) {
   if (!localityCatalogs.has(code)) {
-    localityCatalogs.set(code, fetch(`localita/${code}.json`, {signal: AbortSignal.timeout(6000)})
+    localityCatalogs.set(code, fetch(new URL(`localita/${code}.json`, consultationAssets), {signal: AbortSignal.timeout(6000)})
       .then(response => response.ok ? response.json() : null)
       .catch(() => {
         localityCatalogs.delete(code);
@@ -467,7 +482,7 @@ const climateCatalogLoads = new Map();
 function climateCatalog(code) {
   if (!/^[A-Z]{2}$/.test(code)) return Promise.resolve([]);
   if (!climateCatalogLoads.has(code)) {
-    const request = fetch(`clima/${code}.json`, {signal:AbortSignal.timeout(5000)})
+    const request = fetch(new URL(`clima/${code}.json`, consultationAssets), {signal:AbortSignal.timeout(5000)})
       .then(response => response.ok ? response.json() : [])
       .catch(() => []);
     climateCatalogLoads.set(code, request);
@@ -539,9 +554,9 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
   const section = document.createElement('section');
   section.className = 'risposta';
   const heading = document.createElement('h3');
-  heading.textContent = mode === 'gelate' ? 'Rischio di gelate per la data scelta' : 'Quando conviene iniziare?';
+  heading.textContent = mode === 'gelate' ? tr("Rischio di gelate per la data scelta") : tr("Quando conviene iniziare?");
   const work = document.createElement('select');
-  work.setAttribute('aria-label', 'Attività da controllare');
+  work.setAttribute('aria-label', tr("Attività da controllare"));
   const applicable = plantActivities(plant, mode);
   for (const [value, label] of applicable) {
     const option = document.createElement('option');
@@ -554,10 +569,10 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
   const day = document.createElement('input');
   day.type = 'date';
   day.readOnly = true;
-  day.setAttribute('aria-label', mode === 'gelate' ? 'Data da controllare' : 'Data di coltivazione da controllare');
+  day.setAttribute('aria-label', mode === 'gelate' ? tr("Data da controllare") : tr("Data di coltivazione da controllare"));
   const button = document.createElement('button');
   button.type = 'button';
-  button.textContent = mode === 'gelate' ? 'Controlla il rischio di gelo' : 'Controlla meteo e lunario';
+  button.textContent = mode === 'gelate' ? tr("Controlla il rischio di gelo") : tr("Controlla meteo e lunario");
   const output = document.createElement('p');
   output.setAttribute('role', 'status');
   const lunarPreview = document.createElement('p');
@@ -569,12 +584,12 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
   referenceNote.setAttribute('role', 'status');
   const placeChoice = document.createElement('select');
   placeChoice.hidden = true;
-  placeChoice.setAttribute('aria-label', 'Comune da usare per il meteo');
+  placeChoice.setAttribute('aria-label', tr("Comune da usare per il meteo"));
   if (confirmPlace) {
     placeChoice.hidden = false;
     const blank = document.createElement('option');
     blank.value = '';
-    blank.textContent = 'Scegli il comune tra i risultati';
+    blank.textContent = tr("Scegli il comune tra i risultati");
     placeChoice.append(blank);
     matches.forEach((result, index) => {
       const option = document.createElement('option');
@@ -590,10 +605,10 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     lunarPreview.hidden = !period;
     if (!period) return;
     const rule = lunarRule(plant, work.value);
-    const date = selectedDate ? dateLabel(selectedDate) : 'oggi';
-    lunarPreview.textContent = `Lunario (${date}): ${moonPeriodLabel(period)}. ${rule
-      ? `La tradizione per questo lavoro indica luna ${rule.phase}.`
-      : 'Per questa coltura e attività manca un’indicazione tradizionale verificata.'}`;
+    const date = selectedDate ? dateLabel(selectedDate) : tr("oggi");
+    lunarPreview.textContent = tr("Lunario ({0}): {1}. {2}", date, moonPeriodLabel(period), rule
+      ? tr("La tradizione per questo lavoro indica luna {0}.", tr(rule.phase))
+      : tr("Per questa coltura e attività manca un’indicazione tradizionale verificata."));
   };
   let localFrost;
   let localTomatoWindow;
@@ -611,7 +626,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     button.disabled = false;
     const place = chosenPlace();
     referenceNote.hidden = !place?.fallbackReference;
-    referenceNote.textContent = place?.fallbackReference ? `Per questa stima usiamo i dati di ${place.name}.` : '';
+    referenceNote.textContent = place?.fallbackReference ? tr("Per questa stima usiamo i dati di {0}.", place.name) : '';
     day.value = '';
     day.hidden = true;
     day.readOnly = true;
@@ -624,7 +639,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     const today = dateInZone(place.timezone);
     if (mode === 'gelate') {
       localFrost = undefined;
-      initialAdvice.textContent = 'Scegli una data per controllare il rischio di gelo all’aperto.';
+      initialAdvice.textContent = tr("Scegli una data per controllare il rischio di gelo all’aperto.");
       allowDateChoice(today);
       return;
     }
@@ -632,14 +647,14 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
       localFrost = undefined;
       const season = plantingSeason(plant, work.value);
       const advice = plant.idFontePrincipale === 'rosemary' ? rosemaryAdvice[work.value] : '';
-      initialAdvice.textContent = advice ? `${advice} Puoi controllare il meteo di un giorno scelto da te.` : season
-        ? `Stagione indicata dalla fonte: ${season}. Puoi controllare il meteo di una data scelta da te.`
-        : 'Il catalogo non indica un periodo per questo lavoro. Verifica le indicazioni della tua varietà sulla confezione o presso il vivaio. Puoi controllare il meteo di un giorno scelto da te.';
+      initialAdvice.textContent = advice ? tr("{0} Puoi controllare il meteo di un giorno scelto da te.", advice) : season
+        ? tr("Stagione indicata dalla fonte: {0}. Puoi controllare il meteo di una data scelta da te.", season)
+        : tr("Il catalogo non indica un periodo per questo lavoro. Verifica le indicazioni della tua varietà sulla confezione o presso il vivaio. Puoi controllare il meteo di un giorno scelto da te.");
       allowDateChoice(today);
       day.value = '';
       return;
     }
-    initialAdvice.textContent = 'Cerco un riferimento nello storico delle temperature…';
+    initialAdvice.textContent = tr("Cerco un riferimento nello storico delle temperature…");
     let history;
     const tomato = plant.idFontePrincipale === 'tomato' && work.value === 'trapianto';
     try {
@@ -650,7 +665,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     } catch {
       if (request === weatherVersion) {
         localFrost = undefined;
-        initialAdvice.textContent = 'Lo storico delle temperature non è disponibile. Puoi controllare il meteo di una data scelta da te.';
+        initialAdvice.textContent = tr("Lo storico delle temperature non è disponibile. Puoi controllare il meteo di una data scelta da te.");
         allowDateChoice(today);
         day.value = '';
       }
@@ -663,24 +678,24 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
         const mediterranean = place.country_code === 'FR' && normalize(place.name) === 'marsiglia';
         const year = Number(today.slice(0, 4)) + (Number(today.slice(5, 7)) > 2 ? 1 : 0);
         initialAdvice.textContent = mediterranean
-          ? `Per Marsiglia puoi usare febbraio ${year} come riferimento orientativo per piantare i tuberi, secondo il calendario mediterraneo di Montpellier. `
-          : 'Lo storico locale non basta per suggerire una data. ';
-        initialAdvice.append(document.createTextNode('Verifica che il terreno sia lavorabile e abbia raggiunto circa 7 °C alla profondità di impianto. Scegli un giorno per controllare se è previsto gelo. '));
+          ? tr("Per Marsiglia puoi usare febbraio {0} come riferimento orientativo per piantare i tuberi, secondo il calendario mediterraneo di Montpellier. ", year)
+          : tr("Lo storico locale non basta per suggerire una data. ");
+        initialAdvice.append(document.createTextNode(tr("Verifica che il terreno sia lavorabile e abbia raggiunto circa 7 °C alla profondità di impianto. Scegli un giorno per controllare se è previsto gelo. ")));
         const link = document.createElement('a');
         link.href = mediterranean ? mediterraneanPotatoCalendar : potatoSoilGuide;
-        link.textContent = mediterranean ? 'Calendario mediterraneo di Montpellier' : 'Guida alla coltivazione della patata';
+        link.textContent = mediterranean ? tr("Calendario mediterraneo di Montpellier") : tr("Guida alla coltivazione della patata");
         initialAdvice.append(link);
         allowDateChoice(today);
         day.value = '';
         return;
       }
       initialAdvice.textContent = localTomatoWindow
-        ? 'Lo storico delle minime non individua un periodo abbastanza mite per consigliare il trapianto all’aperto. Puoi controllare una data scelta da te.'
+        ? tr("Lo storico delle minime non individua un periodo abbastanza mite per consigliare il trapianto all’aperto. Puoi controllare una data scelta da te.")
         : history.status === 'assente'
-        ? 'Nello storico del punto campione, nel semestre esaminato, non risultano gelate. Puoi scegliere una data e controllare il meteo.'
+        ? tr("Nello storico del punto campione, nel semestre esaminato, non risultano gelate. Puoi scegliere una data e controllare il meteo.")
         : history.status === 'saltuaria'
-          ? 'Nello storico ci sono gelate saltuarie. Puoi scegliere una data e controllare il meteo.'
-          : 'Lo storico non basta per stimare l’ultima gelata. Puoi scegliere una data e controllare il meteo.';
+          ? tr("Nello storico ci sono gelate saltuarie. Puoi scegliere una data e controllare il meteo.")
+          : tr("Lo storico non basta per stimare l’ultima gelata. Puoi scegliere una data e controllare il meteo.");
       const guide = plant.idFontePrincipale === 'tomato' && work.value === 'trapianto'
         ? localTomatoGuides[`${place.country_code}:${normalize(place.name)}`] : undefined;
       if (guide) {
@@ -694,17 +709,17 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
       return;
     }
     if (Date.parse(today) > end) {
-      initialAdvice.textContent = `Sconsigliato: il periodo primaverile stimato per quest’anno è terminato il ${dateLabel(new Date(end).toISOString().slice(0, 10))}.`;
+      initialAdvice.textContent = tr("Sconsigliato: il periodo primaverile stimato per quest’anno è terminato il {0}.", dateLabel(new Date(end).toISOString().slice(0, 10)));
       return;
     }
     allowDateChoice(today);
     day.value = new Date(Math.max(start, Date.parse(today))).toISOString().slice(0, 10);
     const placement = placementWindow(work.value);
-    const dateSpan = end === undefined || start === end ? '' : ` Finestra stimata dal ${dateLabel(new Date(start).toISOString().slice(0, 10))} al ${dateLabel(new Date(end).toISOString().slice(0, 10))}.`;
+    const dateSpan = end === undefined || start === end ? '' : tr(" Finestra stimata dal {0} al {1}.", dateLabel(new Date(start).toISOString().slice(0, 10)), dateLabel(new Date(end).toISOString().slice(0, 10)));
     const climateNote = localTomatoWindow && end === undefined
-      ? 'Lo storico delle minime non indica una chiusura per il freddo. Verifica anche le condizioni della stagione e il caldo. '
-      : localTomatoWindow ? 'La stima si basa sulle minime notturne storiche. ' : '';
-    initialAdvice.textContent = `Prima data orientativa${placement ? ` per ${placement}` : ''}: ${dateLabel(day.value)}.${dateSpan} ${climateNote}Puoi cambiare la data da controllare.`;
+      ? tr("Lo storico delle minime non indica una chiusura per il freddo. Verifica anche le condizioni della stagione e il caldo. ")
+      : localTomatoWindow ? tr("La stima si basa sulle minime notturne storiche. ") : '';
+    initialAdvice.textContent = tr("Prima data orientativa{0}: {1}.{2} {3}Puoi cambiare la data da controllare.", placement ? tr(" per {0}", placement) : '', dateLabel(day.value), dateSpan, climateNote);
     button.onclick();
   };
   work.onchange = suggestFirstDay;
@@ -720,32 +735,32 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     const request = ++weatherVersion;
     const method = work.value;
     if (!date) {
-      output.textContent = 'Scegli una data da controllare.';
+      output.textContent = tr("Scegli una data da controllare.");
       return;
     }
     const signal = AbortSignal.timeout(15000);
-    output.textContent = 'Controllo la data…';
+    output.textContent = tr("Controllo la data…");
     button.disabled = true;
     try {
       const place = chosenPlace();
       if (!place) {
-        output.textContent = 'Ci sono più comuni con questo nome. Scegli quello giusto e ripeti il controllo.';
+        output.textContent = tr("Ci sono più comuni con questo nome. Scegli quello giusto e ripeti il controllo.");
         return;
       }
       const today = dateInZone(place.timezone);
       const daysAhead = (Date.parse(date) - Date.parse(today)) / 86400000;
       if (daysAhead < 0) {
-        output.textContent = 'Scegli una data da oggi in poi, nel fuso della città scelta.';
+        output.textContent = tr("Scegli una data da oggi in poi, nel fuso della città scelta.");
         return;
       }
       const forecastEnd = shiftDate(today, forecastDaysAhead);
-      const forecastReminder = day => `Per il meteo, ricontrolla dal ${dateLabel(shiftDate(day, -forecastDaysAhead))}.`;
-      const messages = [`Data scelta: ${dateLabel(date)}.`];
+      const forecastReminder = day => tr("Per il meteo, ricontrolla dal {0}.", dateLabel(shiftDate(day, -forecastDaysAhead)));
+      const messages = [tr("Data scelta: {0}.", dateLabel(date))];
       const [start, finish] = windowFor(today, method);
       if (start !== undefined && Date.parse(date) < start) {
-        messages.push(`La data precede l’inizio della finestra orientativa, il ${dateLabel(new Date(start).toISOString().slice(0, 10))}.`);
+        messages.push(tr("La data precede l’inizio della finestra orientativa, il {0}.", dateLabel(new Date(start).toISOString().slice(0, 10))));
       } else if (finish !== undefined && Date.parse(date) > finish) {
-        messages.push(`Sconsigliato: la data è oltre la fine della finestra orientativa, il ${dateLabel(new Date(finish).toISOString().slice(0, 10))}.`);
+        messages.push(tr("Sconsigliato: la data è oltre la fine della finestra orientativa, il {0}.", dateLabel(new Date(finish).toISOString().slice(0, 10))));
       }
       const rule = mode === 'gelate' ? undefined : lunarRule(plant, method);
       const desiredMoon = rule?.phase;
@@ -761,8 +776,8 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
           const min = weather.daily?.temperature_2m_min?.[0];
           const max = weather.daily?.temperature_2m_max?.[0];
           if (weather.daily?.time?.[0] !== date || !Number.isFinite(min) || !Number.isFinite(max)) throw new Error();
-          messages.push(`${place.name}: minima ${min.toLocaleString('it')} °C, massima ${max.toLocaleString('it')} °C.`);
-          if (method === 'semenzaio') messages.push('Per la semina al riparo, controlla la temperatura del terriccio.');
+          messages.push(tr("{0}: minima {1} °C, massima {2} °C.", place.name, min.toLocaleString(consultationLocale), max.toLocaleString(consultationLocale)));
+          if (method === 'semenzaio') messages.push(tr("Per la semina al riparo, controlla la temperatura del terriccio."));
           const issue = temperature => weatherProblem(temperature, plant, mode === 'gelate' ? 'diretta' : method);
           problem = issue(min);
           if (method !== 'semenzaio') {
@@ -773,22 +788,22 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
           }
           if (problem) {
             messages.push(problem);
-            messages.push(method === 'trapianto' ? 'Rimanda il trapianto all’aperto.' : 'Rimanda la semina all’aperto.');
-          } else if (mode === 'gelate') messages.push('La minima prevista resta sopra 0 °C.');
-          else if (method !== 'semenzaio') messages.push('Le minime previste non segnalano problemi per la data scelta.');
+            messages.push(method === 'trapianto' ? tr("Rimanda il trapianto all’aperto.") : tr("Rimanda la semina all’aperto."));
+          } else if (mode === 'gelate') messages.push(tr("La minima prevista resta sopra 0 °C."));
+          else if (method !== 'semenzaio') messages.push(tr("Le minime previste non segnalano problemi per la data scelta."));
         } catch {
-          messages.push('Previsione: N/D.');
+          messages.push(tr("Previsione: N/D."));
         }
       } else {
-        messages.push(`La previsione per la data scelta non è ancora disponibile. ${forecastReminder(date)}`);
+        messages.push(tr("La previsione per la data scelta non è ancora disponibile. {0}", forecastReminder(date)));
       }
       if (period) {
-        messages.push(`Lunario: ${moonPeriodLabel(period)}.`);
+        messages.push(tr("Lunario: {0}.", moonPeriodLabel(period)));
         messages.push(desiredMoon
           ? phase === desiredMoon
-            ? `Data compatibile con la luna ${desiredMoon}, secondo la tradizione.`
-            : `La tradizione per questo lavoro indica luna ${desiredMoon}.`
-          : 'Manca una regola verificata per questa coltura e attività.');
+            ? tr("Data compatibile con la luna {0}, secondo la tradizione.", tr(desiredMoon))
+            : tr("La tradizione per questo lavoro indica luna {0}.", tr(desiredMoon))
+          : tr("Manca una regola verificata per questa coltura e attività."));
       }
       if (problem || (phase && desiredMoon && phase !== desiredMoon)) {
         const forecastLimit = Date.parse(forecastEnd);
@@ -811,18 +826,18 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
         }
         if (next) {
           if (method === 'semenzaio') {
-            messages.push(`Alternativa secondo il lunario: ${dateLabel(next)}. Verifica la temperatura del terriccio.`);
+            messages.push(tr("Alternativa secondo il lunario: {0}. Verifica la temperatura del terriccio.", dateLabel(next)));
           } else if (suitableWeather) {
-            messages.push(`Prima alternativa compatibile con le minime previste: ${dateLabel(next)}.`);
+            messages.push(tr("Prima alternativa compatibile con le minime previste: {0}.", dateLabel(next)));
           } else {
-            messages.push(`Alternativa secondo il lunario: ${dateLabel(next)}. ${next > forecastEnd ? forecastReminder(next) : 'La previsione è ancora da verificare.'}`);
+            messages.push(tr("Alternativa secondo il lunario: {0}. {1}", dateLabel(next), next > forecastEnd ? forecastReminder(next) : tr("La previsione è ancora da verificare.")));
           }
         }
         else {
-          messages.push(suitableWeather ? 'Nessuna alternativa compatibile entro la previsione disponibile.'
-            : finish === undefined ? 'Nessuna alternativa trovata nei prossimi 35 giorni.'
-            : 'Nessuna alternativa trovata nella finestra di coltivazione.');
-          if (nextLunar) messages.push(`Prossima data secondo il lunario: ${dateLabel(nextLunar)}. ${forecastReminder(nextLunar)}`);
+          messages.push(suitableWeather ? tr("Nessuna alternativa compatibile entro la previsione disponibile.")
+            : finish === undefined ? tr("Nessuna alternativa trovata nei prossimi 35 giorni.")
+            : tr("Nessuna alternativa trovata nella finestra di coltivazione."));
+          if (nextLunar) messages.push(tr("Prossima data secondo il lunario: {0}. {1}", dateLabel(nextLunar), forecastReminder(nextLunar)));
         }
       }
       if (request === weatherVersion) {
@@ -832,7 +847,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
         }
       }
     } catch {
-      if (request === weatherVersion) output.textContent = 'Controllo della data: N/D. Riprova tra poco.';
+      if (request === weatherVersion) output.textContent = tr("Controllo della data: N/D. Riprova tra poco.");
     } finally {
       if (request === weatherVersion) button.disabled = false;
     }
@@ -846,12 +861,12 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
 function showPlant(plant) {
   answer.replaceChildren();
   const title = document.createElement('h2');
-  title.textContent = plant.nome;
+  title.textContent = cropDisplayName(plant);
   answer.append(title);
   const changePlace = document.createElement('button');
   changePlace.type = 'button';
   changePlace.className = 'secondario';
-  changePlace.textContent = 'Cambia località';
+  changePlace.textContent = tr("Cambia località");
   changePlace.onclick = () => {
     city.focus();
     city.select();
@@ -867,12 +882,12 @@ function showPlant(plant) {
   const pruning = lunarRule(plant, 'potatura');
   if (pruning) {
     const note = document.createElement('p');
-    note.textContent = `Se segui il lunario, per la potatura la tradizione indica la luna ${pruning.phase}. `;
+    note.textContent = tr("Se segui il lunario, per la potatura la tradizione indica la luna {0}. ", tr(pruning.phase));
     note.append(traditionLink(pruning));
     answer.append(note);
   }
   const sunlight = lightOptions(plant).map(light => lightNames[light]);
-  if (sunlight.length) add(`Esposizione indicata dalle fonti: ${sunlight.join(' o ')}.`);
+  if (sunlight.length) add(tr("Esposizione indicata dalle fonti: {0}.", sunlight.join(tr(" o "))));
   const frost = locationLevel.value === 'comune' ? frostDates[normalize(country.value)]?.[normalize(city.value)]?.date : undefined;
   const available = plantActivities(plant);
   const filteredWork = sourceActivities[methodFilter.value]?.[0];
@@ -885,7 +900,7 @@ function showPlant(plant) {
     Object.values(rosemaryAdvice).forEach(add);
     const source = document.createElement('a');
     source.href = rosemaryGuide;
-    source.textContent = 'Guida al rosmarino della Royal Horticultural Society';
+    source.textContent = tr("Guida al rosmarino della Royal Horticultural Society");
     answer.append(source);
   }
   for (const [work, label] of available) {
@@ -894,42 +909,42 @@ function showPlant(plant) {
     const window = localWindow(plant, work, frost);
     const timing = timingText(plant, work);
     const [, end] = localDates(plant, work, frost);
-    if (end !== undefined && end < Date.parse(dateInZone('UTC'))) add(`${label}: sconsigliato per la finestra primaverile. Termine di quest’anno superato.`);
-    else if (window) add(`${label}: ${window.toLowerCase()} (stima dallo storico delle gelate).`);
+    if (end !== undefined && end < Date.parse(dateInZone('UTC'))) add(tr("{0}: sconsigliato per la finestra primaverile. Termine di quest’anno superato.", label));
+    else if (window) add(tr("{0}: {1} (stima dallo storico delle gelate).", label, window.toLowerCase()));
     else if (timing) add(`${label}. ${timing}`);
     else {
       const season = plantingSeason(plant, work);
-      add(`Metodo di coltivazione: ${label.toLowerCase()}.`);
-      if (season) add(`Stagione di riferimento secondo OpenPlantDB: ${season}.`);
+      add(tr("Metodo di coltivazione: {0}.", label.toLowerCase()));
+      if (season) add(tr("Stagione di riferimento secondo OpenPlantDB: {0}.", season));
     }
   }
   const germination = plant.datiPerFonte.gardentrack?.datiTempiOriginali?.days_to_germination;
   const openPlant = plant.datiPerFonte.openplantdb;
   const seedMethod = ['direct', 'indoor-start'].includes(openPlant?.sow_method);
   const open = seedMethod ? openPlant.days_to_germination : null;
-  const range = value => value?.min != null && value?.max != null ? `${value.min}–${value.max} giorni` : '';
-  if (range(germination)) add(`Tempo indicativo di germinazione secondo GardenTrack: ${range(germination)}.`);
-  if (range(open)) add(`Tempo indicativo di germinazione secondo OpenPlantDB: ${range(open)}.`);
+  const range = value => value?.min != null && value?.max != null ? tr("{0}–{1} giorni", value.min, value.max) : '';
+  if (range(germination)) add(tr("Tempo indicativo di germinazione secondo GardenTrack: {0}.", range(germination)));
+  if (range(open)) add(tr("Tempo indicativo di germinazione secondo OpenPlantDB: {0}.", range(open)));
   const soil = seedMethod ? openPlant.germination_soil_temp_f : null;
   if (Number.isFinite(soil?.min) && Number.isFinite(soil?.max)) {
     const celsius = f => Math.round((f - 32) * 5 / 9);
-    add(`Temperatura indicativa del substrato secondo OpenPlantDB: ${celsius(soil.min)}–${celsius(soil.max)} °C.`);
+    add(tr("Temperatura indicativa del substrato secondo OpenPlantDB: {0}–{1} °C.", celsius(soil.min), celsius(soil.max)));
   }
   selectedPlant = plant;
   const version = ++selectionVersion;
   if (mode === 'scheda') return;
   if (!plantActivities(plant, mode).length) {
-    add('Il catalogo non indica un lavoro per cui calcolare la data. Per scegliere il periodo, verifica la varietà sulla confezione o presso il vivaio.');
+    add(tr("Il catalogo non indica un lavoro per cui calcolare la data. Per scegliere il periodo, verifica la varietà sulla confezione o presso il vivaio."));
     return;
   }
   const pending = document.createElement('p');
   if (!countryCode(country.value)) {
-    pending.textContent = 'Paese non riconosciuto. Controlla il nome nel primo campo.';
+    pending.textContent = tr("Paese non riconosciuto. Controlla il nome nel primo campo.");
     pending.setAttribute('role', 'status');
     answer.append(pending);
     return;
   }
-  pending.textContent = 'Verifico se il meteo è disponibile per questo comune…';
+  pending.textContent = tr("Verifico se il meteo è disponibile per questo comune…");
   pending.setAttribute('role', 'status');
   answer.append(pending);
   const level = locationLevel.value;
@@ -955,24 +970,24 @@ function showPlant(plant) {
     if (version !== selectionVersion) return;
     if (!places.length) {
       pending.textContent = level === 'comune'
-        ? 'Località non trovata. Aggiungi la provincia o la regione dopo una virgola per vedere i comuni di riferimento.'
-        : 'Non abbiamo comuni da suggerire per questa zona. Controlla il nome della zona o indica un comune vicino.';
+        ? tr("Località non trovata. Aggiungi la provincia o la regione dopo una virgola per vedere i comuni di riferimento.")
+        : tr("Non abbiamo comuni da suggerire per questa zona. Controlla il nome della zona o indica un comune vicino.");
       return;
     }
     const similarPlaces = level === 'comune' && normalize(places[0].name) !== normalize(localPlaceName(code, placeName));
     if (approximate) pending.textContent = area || level !== 'comune'
-      ? 'Scegli un comune di riferimento della zona indicata. Se coltivi in montagna, cerca un comune a una quota simile.'
-      : 'Scegli tra i comuni vicini alla località indicata. Puoi anche cambiare il nome nel campo di ricerca.';
-    else if (similarPlaces) pending.textContent = 'Il servizio ha trovato nomi simili. Scegli il comune corretto o aggiungi la provincia o la regione dopo una virgola per vedere altre opzioni.';
+      ? tr("Scegli un comune di riferimento della zona indicata. Se coltivi in montagna, cerca un comune a una quota simile.")
+      : tr("Scegli tra i comuni vicini alla località indicata. Puoi anche cambiare il nome nel campo di ricerca.");
+    else if (similarPlaces) pending.textContent = tr("Il servizio ha trovato nomi simili. Scegli il comune corretto o aggiungi la provincia o la regione dopo una virgola per vedere altre opzioni.");
     else if (level === 'comune') pending.remove();
     else if (places.length === 1 && places[0].communeReference) {
-      pending.textContent = `${places[0].name} è stato trovato come comune. Uso i dati di questo comune per la stima.`;
+      pending.textContent = tr("{0} è stato trovato come comune. Uso i dati di questo comune per la stima.", places[0].name);
     } else pending.textContent = places.length === 1
-      ? `Prima indicazione per ${city.value.trim()}, basata sui dati di ${places[0].name}. Per una stima più precisa, indica il tuo comune.`
-      : 'Scegli quale comune usare come riferimento. Pianura e montagna possono avere condizioni diverse.';
+      ? tr("Prima indicazione per {0}, basata sui dati di {1}. Per una stima più precisa, indica il tuo comune.", city.value.trim(), places[0].name)
+      : tr("Scegli quale comune usare come riferimento. Pianura e montagna possono avere condizioni diverse.");
     addDateCheck(plant, places, mode, approximate || similarPlaces || places.length > 1, mode === 'meteo' ? preferredWork : '');
   }).catch(() => {
-    if (version === selectionVersion) pending.textContent = 'Ricerca del comune: N/D. Riprova tra poco.';
+    if (version === selectionVersion) pending.textContent = tr("Ricerca del comune: N/D. Riprova tra poco.");
   });
 }
 
@@ -988,7 +1003,7 @@ function loadCatalog(key) {
   if (catalogLoads.has(key)) return catalogLoads.get(key);
   const script = document.createElement('script');
   const promise = new Promise((resolve, reject) => {
-    script.src = `cataloghi/${key}.js`;
+    script.src = new URL(`cataloghi/${key}.js`, consultationAssets);
     script.onload = () => resolve(window.ortoCataloghi[key]);
     script.onerror = () => reject(new Error('Catalogo non disponibile'));
     document.head.append(script);
@@ -1010,7 +1025,7 @@ async function update() {
   }
   const query = search.value;
   if (query.trim() && normalize(query).length < 2) {
-    count.textContent = 'Scrivi almeno due caratteri per cercare una coltura.';
+    count.textContent = tr("Scrivi almeno due caratteri per cercare una coltura.");
     return;
   }
   const method = methodFilter.value;
@@ -1020,7 +1035,7 @@ async function update() {
   const curated = assortment.filter(plant => plant.categoria === key);
   let candidates = curated;
   if (normalize(query).length >= 2 || method || light) {
-    count.textContent = 'Cerco nei cataloghi…';
+    count.textContent = tr("Cerco nei cataloghi…");
     try {
       const full = await loadCatalog(key);
       if (version !== selectionVersion) return;
@@ -1042,14 +1057,15 @@ async function update() {
         return name ? {...plant, nome:name, alias:[plant.nome, ...plant.alias]} : plant;
       });
     } catch {
-      if (version === selectionVersion) count.textContent = 'Cataloghi completi non disponibili. Riprova tra poco.';
+      if (version === selectionVersion) count.textContent = tr("Cataloghi completi non disponibili. Riprova tra poco.");
       return;
     }
   }
   const normalized = normalize(query);
-  const requestedRose = key === 'fiori' ? roseQuery(normalized) : null;
+  const roseName = Object.values(localizedCropNames.rose ?? {}).flat().some(name => normalize(name) === normalized);
+  const requestedRose = key === 'fiori' ? roseQuery(roseName ? 'rosa' : normalized) : null;
   const singular = singularCropQuery(normalized);
-  const nameQuery = requestedRose ? 'rosa' : key === 'ortaggi' && singular === 'verza' ? 'cavolo verza' : singular;
+  const nameQuery = requestedRose || roseName ? 'rosa' : key === 'ortaggi' && singular === 'verza' ? 'cavolo verza' : singular;
   const ranked = candidates.map(plant => ({
     plant,
     score: requestedRose || nameQuery === normalized ? searchScore(plant, nameQuery)
@@ -1068,11 +1084,11 @@ async function update() {
     : candidatesByName.filter(({rosa}) => rosa && (!type || rosa.type === type)
       && (!color || rosa.color.includes(color)) && (!flowering || rosa.flowering === flowering));
   if (!plants.length && ranked.length && (method || light || (!roseFilters.hidden && (type || color || flowering)))) {
-    count.textContent = 'La ricerca trova la coltura, ma nessuna voce corrisponde ai filtri scelti.';
+    count.textContent = tr("La ricerca trova la coltura, ma nessuna voce corrisponde ai filtri scelti.");
     const reset = document.createElement('button');
     reset.type = 'button';
     reset.className = 'secondario';
-    reset.textContent = 'Rimuovi i filtri e riprova';
+    reset.textContent = tr("Rimuovi i filtri e riprova");
     reset.onclick = () => {
       methodFilter.value = '';
       lightFilter.value = '';
@@ -1088,13 +1104,13 @@ async function update() {
       && Math.max(searchScore(plant, singular), searchScore(plant, normalized)) >= 3
       && matchesFilters(plant, method, light)).map(plant => plant.categoria))];
     if (otherCategories.length) {
-      count.textContent = 'La coltura compare in un’altra categoria.';
+      count.textContent = tr("La coltura compare in un’altra categoria.");
       for (const other of otherCategories) {
         const label = [...category.options].find(option => option.value === other)?.textContent;
         const switchCategory = document.createElement('button');
         switchCategory.type = 'button';
         switchCategory.className = 'secondario';
-        switchCategory.textContent = `Cerca in ${label}`;
+        switchCategory.textContent = tr("Cerca in {0}", label);
         switchCategory.onclick = () => {
           category.value = other;
           category.dispatchEvent(new Event('input', {bubbles:true}));
@@ -1110,10 +1126,11 @@ async function update() {
     showPlant(plants[0]);
     return;
   }
-  const exact = normalized && !requestedRose ? plants.filter(plant => normalize(plant.nome) === nameQuery) : [];
+  const exact = normalized && !requestedRose && !roseName
+    ? plants.filter(plant => exactCropName(plant, nameQuery) || exactCropName(plant, normalized)) : [];
   if (exact.length === 1) showPlant(exact[0]);
   const options = exact.length === 1 ? plants.filter(plant => plant !== exact[0]) : plants;
-  count.textContent = options.length ? `${options.length} ${options.length === 1 ? 'coltura' : 'colture'}` : 'Nessuna corrispondenza. Prova il nome botanico o un’altra categoria.';
+  count.textContent = options.length ? `${options.length} ${options.length === 1 ? tr("coltura") : tr("colture")}` : tr("Nessuna corrispondenza. Prova il nome botanico o un’altra categoria.");
   let visible = 0;
   const showMore = document.createElement('button');
   showMore.type = 'button';
@@ -1122,7 +1139,7 @@ async function update() {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'secondario';
-      button.textContent = plant.nome;
+      button.textContent = cropDisplayName(plant);
       if (plant.specie) {
         const botanical = document.createElement('small');
         botanical.textContent = plant.specie;
@@ -1130,7 +1147,7 @@ async function update() {
       }
       button.addEventListener('click', () => {
         queryBeforeSelection = search.value;
-        search.value = plant.nome;
+        search.value = cropDisplayName(plant);
         choices.replaceChildren();
         count.textContent = '';
         showPlant(plant);
@@ -1142,7 +1159,7 @@ async function update() {
     }
     visible += Math.min(40, options.length - visible);
     if (visible < options.length) {
-      showMore.textContent = `Mostra altri risultati (${visible} di ${options.length})`;
+      showMore.textContent = tr("Mostra altri risultati ({0} di {1})", visible, options.length);
       choices.append(showMore);
     } else if (showMore.isConnected) showMore.remove();
   };
@@ -1168,7 +1185,7 @@ for (const field of [...fields, question, locationLevel, methodFilter, lightFilt
   clearResult();
 });
 locationLevel.addEventListener('change', () => {
-  city.placeholder = `Scrivi il nome ${locationLevel.value === 'comune' ? 'del comune' : locationLevel.value === 'provincia' ? 'della provincia' : 'della regione'}`;
+  city.placeholder = tr("Scrivi il nome {0}", locationLevel.value === 'comune' ? tr("del comune") : locationLevel.value === 'provincia' ? tr("della provincia") : tr("della regione"));
 });
 for (const filter of roseFields) filter.addEventListener('change', () => {
   reopenSelection();

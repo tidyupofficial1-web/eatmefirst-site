@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Find a plant · OrtoFirst</title>
+<link rel="stylesheet" href="../../IT/consultazione-orto/stile.css">
+<script defer src="../../IT/consultazione-orto/assortimento.js"></script>
+<script defer src="../../IT/consultazione-orto/fasi-lunari.js"></script>
+<script defer src="../../IT/consultazione-orto/archivio-consultazione.js"></script>
+<script defer src="../../IT/consultazione-orto/nomi-locali.js"></script>
+<script defer src="../../IT/consultazione-orto/ricerca-en.js"></script>
+<script defer src="../../IT/consultazione-orto/ricerca.js"></script>
+<script defer src="../../IT/consultazione-orto/aiuti.js"></script>
+</head>
+<body class="ricerca-app">
+<header><span class="marca">OrtoFirst</span><nav><a href="fonti.html">View our sources</a></nav></header>
+<main>
+<h1>Find growing advice for your garden</h1>
+<p>Fill in the fields in any order. Tap the question mark for help.</p>
+<form class="scheda" id="ricerca">
+  <div class="campo"><label for="paese">Which country do you grow in?</label>
+    <button class="info" type="button" aria-label="Help choosing a country" aria-controls="aiuto-paese" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-paese">If your browser settings include a country, we suggest it here. You can change it at any time. Choose the country where you grow so we can find the right town.</p>
+    <input id="paese" autocomplete="off" placeholder="Enter a country" required>
+  </div>
+  <div class="campo"><label for="citta">Where do you grow?</label>
+    <button class="info" type="button" aria-label="Help entering a location" aria-controls="aiuto-citta" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-citta">Enter a town or village. If we cannot find the village, add a province or region after a comma, such as “village name, Lecco”. You can also choose Province or Region from the menu.</p>
+    <select id="livello-localita" aria-label="Location type">
+      <option value="comune">Town or village</option><option value="provincia">Province</option><option value="regione">Region</option>
+    </select>
+    <input id="citta" autocomplete="off" placeholder="Enter a town or village" required>
+  </div>
+  <div class="campo"><label for="categoria">What are you growing?</label>
+    <button class="info" type="button" aria-label="Help choosing a category" aria-controls="aiuto-categoria" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-categoria">Choose vegetables and legumes, herbs, flowers or fruit plants. For plants outside these groups, try “Other crops”.</p>
+    <select id="categoria" required>
+      <option value="">Choose a category</option><option value="ortaggi">Vegetables and legumes</option>
+      <option value="aromatiche">Herbs</option><option value="fiori">Flowers</option>
+      <option value="piante_da_frutto">Fruit plants</option>
+      <option value="altre">Other crops</option>
+    </select>
+  </div>
+  <div class="campo"><label for="pianta">Which plant?</label>
+    <button class="info" type="button" aria-label="Help finding a plant" aria-controls="aiuto-pianta" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-pianta">Enter at least two characters to search the full catalogs. You can use a common or botanical name. Leave this blank to see featured plants.</p>
+    <input id="pianta" autocomplete="off" placeholder="Common or botanical name">
+  </div>
+  <div class="campo"><label for="domanda">What would you like to know?</label>
+    <button class="info" type="button" aria-label="Help choosing a question" aria-controls="aiuto-domanda" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-domanda">The plant profile shows the next growing window when the catalog and local data support an estimate. We use your chosen town to check the weather or frost risk for a date.</p>
+    <select id="domanda">
+      <option value="scheda">Growing advice</option>
+      <option value="meteo">Forecast for sowing or transplanting</option>
+      <option value="gelate">Frost risk for a date</option>
+    </select>
+  </div>
+  <details class="filtri-avanzati">
+    <summary>Refine your search</summary>
+    <p>Filters use traits listed in the catalogs. You can check local conditions in the plant profile.</p>
+    <div class="filtri-coltura">
+      <label>How will you grow it?
+        <select id="filtro-metodo">
+          <option value="">Any method</option>
+          <option value="direct">Sow outdoors</option><option value="indoor-start">Sow under cover</option>
+          <option value="transplant">Transplanting or planting out</option><option value="bulb">Bulbs</option>
+          <option value="tuber">Tubers</option><option value="cutting">Cuttings</option><option value="division">Division</option>
+        </select>
+      </label>
+      <label>How much light do you have?
+        <select id="filtro-luce"><option value="">Any light level</option><option value="full">Full sun</option><option value="partial">Partial shade</option><option value="shade">Shade</option></select>
+      </label>
+    </div>
+  </details>
+  <fieldset id="filtri-rose" class="filtri-rose" hidden>
+    <legend>Filter roses</legend>
+    <label>Growth habit <select id="rosa-tipo"><option value="">Any</option><option value="rampicante">Climbing</option><option value="arbustiva">Shrub</option><option value="miniatura">Miniature</option></select></label>
+    <label>Color <select id="rosa-colore"><option value="">Any</option><option value="bianco">White</option><option value="rosa">Pink</option><option value="rosso">Red</option><option value="giallo">Yellow</option><option value="arancio">Orange or apricot</option><option value="viola">Purple</option></select></label>
+    <label>Flowering <select id="rosa-fioritura"><option value="">Any</option><option value="rifiorente">Repeat flowering</option><option value="unica">Flowers once</option></select></label>
+  </fieldset>
+  <button type="submit">Show the answer</button>
+  <p id="conteggio" class="finale" aria-live="polite"></p>
+  <div class="opzioni" id="risultati"></div>
+  <div id="risposta" aria-live="polite"></div>
+</form>
+</main>
+</body>
+</html>
