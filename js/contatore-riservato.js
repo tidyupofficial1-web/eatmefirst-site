@@ -14,7 +14,9 @@
     const channels = new Set(['facebook', 'youtube', 'email-circoli']);
     const params = new URLSearchParams(location.search);
     const requestedSource = params.get('utm_source');
-    const source = area === 'sito-pubblico' && channels.has(requestedSource) ? requestedSource : '';
+    const source = (area === 'sito-pubblico' && channels.has(requestedSource)) ||
+        (isConsultation && (requestedSource === 'tiktok' || requestedSource === 'youtube' || requestedSource === 'facebook'))
+        ? requestedSource : '';
     const isChannelTest = source !== '' && params.get('utm_campaign') === 'verifica-canali';
     const referrer = isChannelTest ? 'test-' + source : source;
 
