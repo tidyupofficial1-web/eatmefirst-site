@@ -133,34 +133,38 @@ function roseQuery(value) {
   return filters;
 }
 
-function timingText(plant, work) {
+function frostRule(plant, work) {
   const timing = plant.datiPerFonte.gardentrack?.datiTempiOriginali || {};
   const rule = work === 'diretta' ? timing.direct_sow_days_relative_last_frost
     : work === 'semenzaio' ? timing.start_indoors_weeks_before_last_frost
     : timing.transplant_days_after_last_frost;
-  if (Number.isFinite(rule)) {
-    if (rule === 0) return 'Riferimento GardenTrack: intorno all’ultima gelata primaverile.';
-    const unit = work === 'semenzaio' ? 'settimane' : 'giorni';
-    const before = work === 'semenzaio' ? rule > 0 : rule < 0;
-    return `Riferimento GardenTrack: ${Math.abs(rule)} ${unit} ${before ? 'prima' : 'dopo'} dell’ultima gelata primaverile.`;
+  const garden = Number.isFinite(rule) ? [rule, rule] : [rule?.min, rule?.max];
+  if (garden.every(Number.isFinite)) {
+    const offsets = work === 'semenzaio' ? garden.map(weeks => -7 * weeks) : garden;
+    return {source:'GardenTrack', offsets:offsets.sort((a, b) => a - b)};
   }
-  if (!Number.isFinite(rule?.min) || !Number.isFinite(rule?.max)) return '';
-  if (work === 'semenzaio') return `Riferimento GardenTrack: ${rule.min}–${rule.max} settimane prima dell’ultima gelata primaverile.`;
-  if (rule.max < 0) return `Riferimento GardenTrack: ${Math.abs(rule.max)}–${Math.abs(rule.min)} giorni prima dell’ultima gelata primaverile.`;
-  if (rule.min >= 0) return `Riferimento GardenTrack: ${rule.min}–${rule.max} giorni dopo l’ultima gelata primaverile.`;
-  return `Riferimento GardenTrack: da ${Math.abs(rule.min)} giorni prima a ${rule.max} giorni dopo l’ultima gelata primaverile.`;
+  const source = plant.datiPerFonte.openplantdb;
+  const planting = source?.planting;
+  if (planting?.anchor !== 'last_frost' || sourceActivities[source.sow_method]?.[0] !== work) return;
+  const weeks = [planting.weeks?.min, planting.weeks?.max];
+  if (weeks.every(Number.isFinite)) return {source:'OpenPlantDB', offsets:weeks.map(w => w * 7).sort((a, b) => a - b)};
+}
+
+function timingText(plant, work) {
+  const rule = frostRule(plant, work);
+  if (!rule) return '';
+  const [start, end] = rule.offsets;
+  const at = day => day === 0 ? 'il giorno di riferimento'
+    : `${Math.abs(day)} ${Math.abs(day) === 1 ? 'giorno' : 'giorni'} ${day < 0 ? 'prima' : 'dopo'}`;
+  const range = start === end ? at(start) : `da ${at(start)} a ${at(end)}`;
+  return `Riferimento ${rule.source} rispetto all’ultima gelata primaverile: ${range}.`;
 }
 
 function localDates(plant, work, frostDate, today = new Date()) {
   if (!frostDate) return [];
-  const timing = plant.datiPerFonte.gardentrack?.datiTempiOriginali || {};
-  const rule = work === 'diretta' ? timing.direct_sow_days_relative_last_frost
-    : work === 'semenzaio' ? timing.start_indoors_weeks_before_last_frost
-    : timing.transplant_days_after_last_frost;
-  const offsets = Number.isFinite(rule) ? [rule, rule] : [rule?.min, rule?.max];
-  if (!offsets.every(Number.isFinite)) return [];
-  if (work === 'semenzaio') offsets.reverse().forEach((value, index) => { offsets[index] = -7 * value; });
-  const dateRange = year => offsets.map(offset => Date.parse(`${year}-${frostDate}`) + offset * 86400000);
+  const rule = frostRule(plant, work);
+  if (!rule) return [];
+  const dateRange = year => rule.offsets.map(offset => Date.parse(`${year}-${frostDate}`) + offset * 86400000);
   const year = today.getUTCFullYear();
   return dateRange(year);
 }
@@ -448,7 +452,8 @@ function addDateCheck(plant, matches, mode) {
       else if (phase) messages.push(`Lunario: luna ${phase}. Manca una regola verificata per questa coltura e attività.`);
       if (problem || (phase && desiredMoon && phase !== desiredMoon)) {
         const [, finish] = windowFor(today, method);
-        const limit = Math.min(finish ?? Date.parse(today) + 6 * 86400000, Date.parse(date) + 35 * 86400000);
+        const searchLimit = suitableWeather ? Date.parse(today) + 6 * 86400000 : Date.parse(date) + 35 * 86400000;
+        const limit = Math.min(finish ?? searchLimit, searchLimit);
         let next;
         for (let ms = Date.parse(date) + 86400000; ms <= limit; ms += 86400000) {
           const candidate = new Date(ms).toISOString().slice(0, 10);
@@ -463,7 +468,9 @@ function addDateCheck(plant, matches, mode) {
             : suitableWeather ? 'compatibile con le minime previste' : 'secondo il lunario, da verificare col meteo';
           messages.push(`${finish === undefined ? 'Giorno da valutare' : 'Prima alternativa'} ${basis}: ${dateLabel(next)}.`);
         }
-        else messages.push(suitableWeather ? 'Nessuna alternativa compatibile entro la previsione disponibile.' : 'Nessuna alternativa trovata nella finestra di coltivazione.');
+        else messages.push(suitableWeather ? 'Nessuna alternativa compatibile entro la previsione disponibile.'
+          : finish === undefined ? 'Nessuna alternativa trovata nei prossimi 35 giorni.'
+          : 'Nessuna alternativa trovata nella finestra di coltivazione.');
       }
       if (request === weatherVersion) output.textContent = messages.join(' ');
     } catch {
@@ -499,14 +506,23 @@ function showPlant(plant) {
     if (end !== undefined && end < Date.parse(dateInZone('UTC'))) add(`${label}: sconsigliato per la finestra primaverile. Termine di quest’anno superato.`);
     else if (window) add(`${label}: ${window.toLowerCase()} (stima dallo storico delle gelate).`);
     else if (timing) add(`${label}. ${timing}`);
-    else add(`Metodo di coltivazione: ${label.toLowerCase()}.`);
+    else {
+      const source = plant.datiPerFonte.openplantdb;
+      const season = {fall:'autunno', spring:'primavera', summer:'estate', winter:'inverno'}[source?.planting?.anchor];
+      add(`Metodo di coltivazione: ${label.toLowerCase()}.`);
+      if (season && sourceActivities[source.sow_method]?.[0] === work) {
+        add(`Stagione di riferimento secondo OpenPlantDB: ${season}.`);
+      }
+    }
   }
-  const germination = plant.datiPerFonte.gardentrack?.datiTempiOriginali.days_to_germination;
-  const open = plant.datiPerFonte.openplantdb?.days_to_germination;
+  const germination = plant.datiPerFonte.gardentrack?.datiTempiOriginali?.days_to_germination;
+  const openPlant = plant.datiPerFonte.openplantdb;
+  const seedMethod = ['direct', 'indoor-start'].includes(openPlant?.sow_method);
+  const open = seedMethod ? openPlant.days_to_germination : null;
   const range = value => value?.min != null && value?.max != null ? `${value.min}–${value.max} giorni` : '';
   if (range(germination)) add(`Tempo indicativo di germinazione secondo GardenTrack: ${range(germination)}.`);
   if (range(open)) add(`Tempo indicativo di germinazione secondo OpenPlantDB: ${range(open)}.`);
-  const soil = plant.datiPerFonte.openplantdb?.germination_soil_temp_f;
+  const soil = seedMethod ? openPlant.germination_soil_temp_f : null;
   if (Number.isFinite(soil?.min) && Number.isFinite(soil?.max)) {
     const celsius = f => Math.round((f - 32) * 5 / 9);
     add(`Temperatura indicativa del substrato secondo OpenPlantDB: ${celsius(soil.min)}–${celsius(soil.max)} °C.`);

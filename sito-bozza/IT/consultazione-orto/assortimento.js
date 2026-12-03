@@ -25,6 +25,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "tomato",
+        "sow_method": "indoor-start",
+        "sun": "full",
         "days_to_germination": {
           "min": 5,
           "max": 10
@@ -33,7 +35,13 @@ const assortment = [
           "min": 70,
           "max": 85
         },
-        "sow_method": "indoor-start"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -8,
+            "max": -6
+          }
+        }
       }
     },
     "alias": [
@@ -128,6 +136,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "carrot",
+        "sow_method": "direct",
+        "sun": "full",
         "days_to_germination": {
           "min": 10,
           "max": 21
@@ -136,7 +146,13 @@ const assortment = [
           "min": 45,
           "max": 85
         },
-        "sow_method": "direct"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -3,
+            "max": 2
+          }
+        }
       }
     },
     "alias": [
@@ -198,6 +214,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "spinach",
+        "sow_method": "direct",
+        "sun": "partial",
         "days_to_germination": {
           "min": 7,
           "max": 14
@@ -206,7 +224,13 @@ const assortment = [
           "min": 45,
           "max": 65
         },
-        "sow_method": "direct"
+        "planting": {
+          "anchor": "soil_workable",
+          "weeks": {
+            "min": -4,
+            "max": 0
+          }
+        }
       }
     },
     "alias": [
@@ -294,6 +318,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "eggplant",
+        "sow_method": "indoor-start",
+        "sun": "full",
         "days_to_germination": {
           "min": 7,
           "max": 14
@@ -302,7 +328,13 @@ const assortment = [
           "min": 75,
           "max": 90
         },
-        "sow_method": "indoor-start"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -10,
+            "max": -8
+          }
+        }
       }
     },
     "alias": [
@@ -333,6 +365,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "pepper",
+        "sow_method": "indoor-start",
+        "sun": "full",
         "days_to_germination": {
           "min": 10,
           "max": 14
@@ -341,7 +375,13 @@ const assortment = [
           "min": 75,
           "max": 85
         },
-        "sow_method": "indoor-start"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -10,
+            "max": -8
+          }
+        }
       }
     },
     "alias": [
@@ -453,6 +493,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "onion",
+        "sow_method": "indoor-start",
+        "sun": "full",
         "days_to_germination": {
           "min": 10,
           "max": 14
@@ -461,7 +503,13 @@ const assortment = [
           "min": 60,
           "max": 75
         },
-        "sow_method": "indoor-start"
+        "planting": {
+          "anchor": "soil_workable",
+          "weeks": {
+            "min": -10,
+            "max": -8
+          }
+        }
       }
     },
     "alias": [
@@ -481,6 +529,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "garlic",
+        "sow_method": "bulb",
+        "sun": "full",
         "days_to_germination": {
           "min": null,
           "max": null
@@ -489,7 +539,13 @@ const assortment = [
           "min": 50,
           "max": 70
         },
-        "sow_method": "bulb"
+        "planting": {
+          "anchor": "first_frost",
+          "weeks": {
+            "min": -6,
+            "max": -4
+          }
+        }
       }
     },
     "alias": [
@@ -547,6 +603,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "potato",
+        "sow_method": "tuber",
+        "sun": "full",
         "days_to_germination": {
           "min": null,
           "max": null
@@ -555,7 +613,13 @@ const assortment = [
           "min": 45,
           "max": 70
         },
-        "sow_method": "tuber"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -4,
+            "max": -2
+          }
+        }
       }
     },
     "alias": [
@@ -854,6 +918,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "basil",
+        "sow_method": "indoor-start",
+        "sun": "full",
         "days_to_germination": {
           "min": 5,
           "max": 10
@@ -862,7 +928,13 @@ const assortment = [
           "min": 65,
           "max": 85
         },
-        "sow_method": "indoor-start"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -6,
+            "max": -4
+          }
+        }
       }
     },
     "alias": [
@@ -899,6 +971,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "parsley",
+        "sow_method": "direct",
+        "sun": "full",
         "days_to_germination": {
           "min": 14,
           "max": 28
@@ -907,7 +981,13 @@ const assortment = [
           "min": 50,
           "max": 70
         },
-        "sow_method": "direct"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -4,
+            "max": -2
+          }
+        }
       }
     },
     "alias": [
@@ -965,6 +1045,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "sage",
+        "sow_method": "indoor-start",
+        "sun": "full",
         "days_to_germination": {
           "min": 10,
           "max": 21
@@ -973,7 +1055,13 @@ const assortment = [
           "min": 60,
           "max": 70
         },
-        "sow_method": "indoor-start"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -8,
+            "max": -6
+          }
+        }
       }
     },
     "alias": [
@@ -1093,6 +1181,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "chives",
+        "sow_method": "direct",
+        "sun": "full",
         "days_to_germination": {
           "min": 10,
           "max": 14
@@ -1101,7 +1191,13 @@ const assortment = [
           "min": 60,
           "max": 70
         },
-        "sow_method": "direct"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -6,
+            "max": -4
+          }
+        }
       }
     },
     "alias": [
@@ -1132,6 +1228,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "dill",
+        "sow_method": "direct",
+        "sun": "full",
         "days_to_germination": {
           "min": 7,
           "max": 14
@@ -1140,7 +1238,13 @@ const assortment = [
           "min": 60,
           "max": 75
         },
-        "sow_method": "direct"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -4,
+            "max": -2
+          }
+        }
       }
     },
     "alias": [
@@ -1203,6 +1307,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "zinnia",
+        "sow_method": "direct",
+        "sun": "full",
         "days_to_germination": {
           "min": 5,
           "max": 7
@@ -1211,7 +1317,13 @@ const assortment = [
           "min": 70,
           "max": 80
         },
-        "sow_method": "direct"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": 0,
+            "max": 1
+          }
+        }
       }
     },
     "alias": [
@@ -1309,6 +1421,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "nasturtium",
+        "sow_method": "direct",
+        "sun": "full",
         "days_to_germination": {
           "min": 7,
           "max": 14
@@ -1317,7 +1431,13 @@ const assortment = [
           "min": 55,
           "max": 65
         },
-        "sow_method": "direct"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -2,
+            "max": 0
+          }
+        }
       }
     },
     "alias": [
@@ -1418,6 +1538,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "petunia",
+        "sow_method": "indoor-start",
+        "sun": "full",
         "days_to_germination": {
           "min": 10,
           "max": 14
@@ -1426,7 +1548,13 @@ const assortment = [
           "min": 70,
           "max": 75
         },
-        "sow_method": "indoor-start"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -10,
+            "max": -8
+          }
+        }
       }
     },
     "alias": [
@@ -1463,6 +1591,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "snapdragon",
+        "sow_method": "indoor-start",
+        "sun": "full",
         "days_to_germination": {
           "min": 10,
           "max": 14
@@ -1471,7 +1601,13 @@ const assortment = [
           "min": 65,
           "max": 70
         },
-        "sow_method": "indoor-start"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -10,
+            "max": -8
+          }
+        }
       }
     },
     "alias": [
@@ -1509,6 +1645,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "calendula",
+        "sow_method": "direct",
+        "sun": "full",
         "days_to_germination": {
           "min": 7,
           "max": 14
@@ -1517,7 +1655,13 @@ const assortment = [
           "min": 55,
           "max": 65
         },
-        "sow_method": "direct"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -6,
+            "max": -4
+          }
+        }
       }
     },
     "alias": [
@@ -1556,6 +1700,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "echinacea",
+        "sow_method": "indoor-start",
+        "sun": "full",
         "days_to_germination": {
           "min": 10,
           "max": 21
@@ -1564,7 +1710,13 @@ const assortment = [
           "min": 65,
           "max": 75
         },
-        "sow_method": "indoor-start"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -8,
+            "max": -6
+          }
+        }
       }
     },
     "alias": [
@@ -1653,6 +1805,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "fig",
+        "sow_method": "transplant",
+        "sun": "full",
         "days_to_germination": {
           "min": null,
           "max": null
@@ -1661,7 +1815,13 @@ const assortment = [
           "min": null,
           "max": null
         },
-        "sow_method": "transplant"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": 0,
+            "max": 4
+          }
+        }
       }
     },
     "alias": [
@@ -1686,6 +1846,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "apple",
+        "sow_method": "transplant",
+        "sun": "full",
         "days_to_germination": {
           "min": null,
           "max": null
@@ -1694,7 +1856,13 @@ const assortment = [
           "min": null,
           "max": null
         },
-        "sow_method": "transplant"
+        "planting": {
+          "anchor": "spring",
+          "weeks": {
+            "min": -4,
+            "max": 0
+          }
+        }
       }
     },
     "alias": [
@@ -1719,6 +1887,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "pear",
+        "sow_method": "transplant",
+        "sun": "full",
         "days_to_germination": {
           "min": null,
           "max": null
@@ -1727,7 +1897,13 @@ const assortment = [
           "min": null,
           "max": null
         },
-        "sow_method": "transplant"
+        "planting": {
+          "anchor": "spring",
+          "weeks": {
+            "min": -4,
+            "max": 0
+          }
+        }
       }
     },
     "alias": [
@@ -1753,6 +1929,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "peach",
+        "sow_method": "transplant",
+        "sun": "full",
         "days_to_germination": {
           "min": null,
           "max": null
@@ -1761,7 +1939,13 @@ const assortment = [
           "min": null,
           "max": null
         },
-        "sow_method": "transplant"
+        "planting": {
+          "anchor": "spring",
+          "weeks": {
+            "min": -4,
+            "max": 0
+          }
+        }
       }
     },
     "alias": [
@@ -1808,6 +1992,8 @@ const assortment = [
       },
       "openplantdb": {
         "id": "lemon",
+        "sow_method": "transplant",
+        "sun": "full",
         "days_to_germination": {
           "min": null,
           "max": null
@@ -1816,7 +2002,13 @@ const assortment = [
           "min": null,
           "max": null
         },
-        "sow_method": "transplant"
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": 2,
+            "max": 8
+          }
+        }
       }
     },
     "alias": [
@@ -1844,5 +2036,829 @@ const assortment = [
       "Grape",
       "grape"
     ]
+  },
+  {
+    "idFontePrincipale": "asparagus",
+    "nome": "Asparago",
+    "specie": "Asparagus officinalis",
+    "categoria": "ortaggi",
+    "alias": [
+      "asparagus",
+      "Asparagus",
+      "Asparagus",
+      "Asparagus"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "start_indoors_weeks_before_last_frost": {
+            "max": 14,
+            "min": 10
+          },
+          "transplant_days_after_last_frost": {
+            "max": 14,
+            "min": -28
+          },
+          "days_to_germination": 21
+        },
+        "sun": "full_sun"
+      },
+      "openplantdb": {
+        "id": "asparagus",
+        "sow_method": "transplant",
+        "sun": "full",
+        "days_to_germination": {
+          "min": 14,
+          "max": 21
+        },
+        "germination_soil_temp_f": {
+          "min": 60,
+          "max": 85
+        },
+        "planting": {
+          "anchor": "soil_workable",
+          "weeks": {
+            "min": 0,
+            "max": 4
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "chickpea",
+    "nome": "Cece",
+    "specie": "Cicer arietinum",
+    "categoria": "ortaggi",
+    "alias": [
+      "chickpea",
+      "ceci",
+      "Chickpea (garbanzo bean)",
+      "Chickpea",
+      "Chickpea (Garbanzo Bean)"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "direct_sow_days_relative_last_frost": {
+            "max": 0,
+            "min": -21
+          },
+          "days_to_germination": {
+            "max": 14,
+            "min": 7
+          }
+        },
+        "sun": "full_sun"
+      },
+      "openplantdb": {
+        "id": "chickpea",
+        "sow_method": "direct",
+        "sun": "full",
+        "days_to_germination": {
+          "min": 6,
+          "max": 12
+        },
+        "germination_soil_temp_f": {
+          "min": 50,
+          "max": 75
+        },
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -2,
+            "max": 0
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "watermelon",
+    "nome": "Anguria",
+    "specie": "Citrullus lanatus",
+    "categoria": "ortaggi",
+    "alias": [
+      "watermelon",
+      "Watermelon",
+      "Watermelon",
+      "Watermelon"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "start_indoors_weeks_before_last_frost": {
+            "max": 4,
+            "min": 3
+          },
+          "transplant_days_after_last_frost": 14,
+          "direct_sow_days_relative_last_frost": 14,
+          "days_to_germination": {
+            "max": 10,
+            "min": 3
+          }
+        },
+        "sun": "full_sun"
+      },
+      "openplantdb": {
+        "id": "watermelon",
+        "sow_method": "direct",
+        "sun": "full",
+        "days_to_germination": {
+          "min": 3,
+          "max": 10
+        },
+        "germination_soil_temp_f": {
+          "min": 70,
+          "max": 95
+        },
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": 1,
+            "max": 3
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "melon",
+    "nome": "Melone",
+    "specie": "Cucumis melo",
+    "categoria": "ortaggi",
+    "alias": [
+      "melon",
+      "Melon (muskmelon/cantaloupe)",
+      "Melon"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "start_indoors_weeks_before_last_frost": {
+            "max": 6,
+            "min": 2
+          },
+          "transplant_days_after_last_frost": 14,
+          "direct_sow_days_relative_last_frost": 14,
+          "days_to_germination": {
+            "max": 10,
+            "min": 4
+          }
+        },
+        "sun": "full_sun"
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "turnips",
+    "nome": "Rapa",
+    "specie": "Brassica rapa Rapifera Group",
+    "categoria": "ortaggi",
+    "alias": [
+      "turnips",
+      "rape",
+      "Turnips",
+      "Turnip"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "direct_sow_days_relative_last_frost": {
+            "max": -14,
+            "min": -21
+          },
+          "fall_sow_calendar": [
+            {
+              "curation_status": "source_verified",
+              "from": "08-01",
+              "not_recommended": false,
+              "place": "South Carolina — Piedmont",
+              "to": "09-15"
+            },
+            {
+              "curation_status": "source_verified",
+              "from": "08-01",
+              "not_recommended": false,
+              "place": "South Carolina — Coastal Plain",
+              "to": "09-30"
+            }
+          ],
+          "days_to_germination": {
+            "max": 10,
+            "min": 7
+          }
+        },
+        "sun": "full_sun"
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "fennel",
+    "nome": "Finocchio",
+    "specie": "Foeniculum vulgare",
+    "categoria": "ortaggi",
+    "alias": [
+      "fennel",
+      "finocchi",
+      "Fennel",
+      "Fennel"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "start_indoors_weeks_before_last_frost": {
+            "max": 6,
+            "min": 4
+          },
+          "direct_sow_days_relative_last_frost": {
+            "max": 14,
+            "min": 0
+          },
+          "days_to_germination": {
+            "max": 10,
+            "min": 7
+          }
+        },
+        "sun": "full_sun"
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "celeriac",
+    "nome": "Sedano rapa",
+    "specie": "Apium graveolens var. rapaceum",
+    "categoria": "ortaggi",
+    "alias": [
+      "celeriac",
+      "Celeriac (celery root)",
+      "Celeriac",
+      "Celeriac"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "start_indoors_weeks_before_last_frost": {
+            "max": 10,
+            "min": 8
+          },
+          "transplant_days_after_last_frost": {
+            "max": 14,
+            "min": 0
+          },
+          "direct_sow_days_relative_last_frost": {
+            "max": 21,
+            "min": 0
+          },
+          "days_to_germination": {
+            "max": 21,
+            "min": 14
+          }
+        },
+        "sun": "full_sun"
+      },
+      "openplantdb": {
+        "id": "celeriac",
+        "sow_method": "indoor-start",
+        "sun": "full",
+        "days_to_germination": {
+          "min": 10,
+          "max": 21
+        },
+        "germination_soil_temp_f": {
+          "min": 60,
+          "max": 70
+        },
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": -10,
+            "max": -8
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "lemon-balm",
+    "nome": "Melissa",
+    "specie": "Melissa officinalis",
+    "categoria": "aromatiche",
+    "alias": [
+      "lemon-balm",
+      "cedronella",
+      "melissa limoncella",
+      "Lemon Balm",
+      "Lemon Balm"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "start_indoors_weeks_before_last_frost": {
+            "max": 6,
+            "min": 4
+          },
+          "transplant_days_after_last_frost": {
+            "max": 14,
+            "min": 0
+          },
+          "direct_sow_days_relative_last_frost": {
+            "max": 0,
+            "min": -14
+          },
+          "days_to_germination": {
+            "max": 21,
+            "min": 10
+          }
+        },
+        "sun": "full_sun"
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "marjoram",
+    "nome": "Maggiorana",
+    "specie": "Origanum majorana (syn. Majorana hortensis)",
+    "categoria": "aromatiche",
+    "alias": [
+      "marjoram",
+      "Sweet Marjoram",
+      "Sweet Marjoram"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "start_indoors_weeks_before_last_frost": {
+            "max": 8,
+            "min": 6
+          },
+          "transplant_days_after_last_frost": {
+            "max": 14,
+            "min": 0
+          },
+          "days_to_germination": {
+            "max": 14,
+            "min": 7
+          }
+        },
+        "sun": "full_sun"
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "tarragon",
+    "nome": "Dragoncello",
+    "specie": "Artemisia dracunculus var. sativa",
+    "categoria": "aromatiche",
+    "alias": [
+      "tarragon",
+      "French Tarragon",
+      "French Tarragon",
+      "French Tarragon"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "transplant_days_after_last_frost": {
+            "max": 14,
+            "min": 0
+          }
+        },
+        "sun": "full_sun"
+      },
+      "openplantdb": {
+        "id": "tarragon",
+        "sow_method": "cutting",
+        "sun": "full",
+        "days_to_germination": {
+          "min": 14,
+          "max": 21
+        },
+        "germination_soil_temp_f": {
+          "min": 60,
+          "max": 70
+        },
+        "planting": {
+          "anchor": "spring",
+          "weeks": {
+            "min": 0,
+            "max": 4
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "chamomile",
+    "nome": "Camomilla",
+    "specie": "Matricaria chamomilla",
+    "categoria": "aromatiche",
+    "alias": [
+      "chamomile",
+      "German Chamomile",
+      "German Chamomile"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "start_indoors_weeks_before_last_frost": {
+            "max": 8,
+            "min": 6
+          },
+          "transplant_days_after_last_frost": {
+            "max": 14,
+            "min": 0
+          },
+          "direct_sow_days_relative_last_frost": {
+            "max": 0,
+            "min": -14
+          },
+          "days_to_germination": {
+            "max": 14,
+            "min": 7
+          }
+        },
+        "sun": "full_sun"
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "tulip",
+    "nome": "Tulipano",
+    "specie": "Tulipa spp.",
+    "categoria": "fiori",
+    "alias": [
+      "tulip",
+      "Tulip"
+    ],
+    "datiPerFonte": {
+      "openplantdb": {
+        "id": "tulip",
+        "sow_method": "bulb",
+        "sun": "full",
+        "days_to_germination": null,
+        "germination_soil_temp_f": null,
+        "planting": {
+          "anchor": "fall",
+          "weeks": {
+            "min": -8,
+            "max": -4
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "daffodil",
+    "nome": "Narciso",
+    "specie": "Narcissus spp.",
+    "categoria": "fiori",
+    "alias": [
+      "daffodil",
+      "Daffodil"
+    ],
+    "datiPerFonte": {
+      "openplantdb": {
+        "id": "daffodil",
+        "sow_method": "bulb",
+        "sun": "full",
+        "days_to_germination": null,
+        "germination_soil_temp_f": null,
+        "planting": {
+          "anchor": "fall",
+          "weeks": {
+            "min": -8,
+            "max": -4
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "hyacinth",
+    "nome": "Giacinto",
+    "specie": "Hyacinthus orientalis",
+    "categoria": "fiori",
+    "alias": [
+      "hyacinth",
+      "Hyacinth"
+    ],
+    "datiPerFonte": {
+      "openplantdb": {
+        "id": "hyacinth",
+        "sow_method": "bulb",
+        "sun": "full",
+        "days_to_germination": null,
+        "germination_soil_temp_f": null,
+        "planting": {
+          "anchor": "fall",
+          "weeks": {
+            "min": -8,
+            "max": -4
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "dahlia",
+    "nome": "Dalia",
+    "specie": "Dahlia pinnata",
+    "categoria": "fiori",
+    "alias": [
+      "dahlia",
+      "Dahlia"
+    ],
+    "datiPerFonte": {
+      "openplantdb": {
+        "id": "dahlia",
+        "sow_method": "tuber",
+        "sun": "full",
+        "days_to_germination": null,
+        "germination_soil_temp_f": null,
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": 0,
+            "max": 2
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "peony",
+    "nome": "Peonia",
+    "specie": "Paeonia lactiflora",
+    "categoria": "fiori",
+    "alias": [
+      "peony",
+      "Peony"
+    ],
+    "datiPerFonte": {
+      "openplantdb": {
+        "id": "peony",
+        "sow_method": "division",
+        "sun": "full",
+        "days_to_germination": null,
+        "germination_soil_temp_f": null,
+        "planting": {
+          "anchor": "fall",
+          "weeks": {
+            "min": -6,
+            "max": -4
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "hydrangea",
+    "nome": "Ortensia",
+    "specie": "Hydrangea macrophylla",
+    "categoria": "fiori",
+    "alias": [
+      "hydrangea",
+      "Bigleaf Hydrangea"
+    ],
+    "datiPerFonte": {
+      "openplantdb": {
+        "id": "hydrangea",
+        "sow_method": "transplant",
+        "sun": "partial",
+        "days_to_germination": null,
+        "germination_soil_temp_f": null,
+        "planting": {
+          "anchor": "spring",
+          "weeks": {
+            "min": 0,
+            "max": 4
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "bougainvillea",
+    "nome": "Bouganville",
+    "specie": "Bougainvillea glabra",
+    "categoria": "fiori",
+    "alias": [
+      "bougainvillea",
+      "Bougainvillea"
+    ],
+    "datiPerFonte": {
+      "openplantdb": {
+        "id": "bougainvillea",
+        "sow_method": "transplant",
+        "sun": "full",
+        "days_to_germination": null,
+        "germination_soil_temp_f": null,
+        "planting": {
+          "anchor": "spring",
+          "weeks": {
+            "min": 2,
+            "max": 8
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "pomegranate",
+    "nome": "Melograno",
+    "specie": "Punica granatum",
+    "categoria": "piante_da_frutto",
+    "alias": [
+      "pomegranate",
+      "Pomegranate",
+      "Pomegranate",
+      "Pomegranate"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "transplant_days_after_last_frost": {
+            "max": 30,
+            "min": 0
+          }
+        },
+        "sun": "full_sun"
+      },
+      "openplantdb": {
+        "id": "pomegranate",
+        "sow_method": "transplant",
+        "sun": "full",
+        "days_to_germination": {
+          "min": null,
+          "max": null
+        },
+        "germination_soil_temp_f": {
+          "min": null,
+          "max": null
+        },
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": 0,
+            "max": 4
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "apricot",
+    "nome": "Albicocco",
+    "specie": "Prunus armeniaca",
+    "categoria": "piante_da_frutto",
+    "alias": [
+      "apricot",
+      "Apricot",
+      "Apricot",
+      "Apricot"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "transplant_days_after_last_frost": {
+            "max": 14,
+            "min": -28
+          }
+        },
+        "sun": "full_sun"
+      },
+      "openplantdb": {
+        "id": "apricot",
+        "sow_method": "transplant",
+        "sun": "full",
+        "days_to_germination": {
+          "min": null,
+          "max": null
+        },
+        "germination_soil_temp_f": {
+          "min": null,
+          "max": null
+        },
+        "planting": {
+          "anchor": "spring",
+          "weeks": {
+            "min": -6,
+            "max": -2
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "kiwi",
+    "nome": "Kiwi",
+    "specie": "Actinidia arguta / Actinidia deliciosa",
+    "categoria": "piante_da_frutto",
+    "alias": [
+      "kiwi",
+      "Kiwi",
+      "Kiwi"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "transplant_days_after_last_frost": {
+            "max": 21,
+            "min": 0
+          }
+        },
+        "sun": "full_sun"
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "blackberry",
+    "nome": "Rovo da more",
+    "specie": "Rubus fruticosus agg.",
+    "categoria": "piante_da_frutto",
+    "alias": [
+      "blackberry",
+      "more",
+      "mora di rovo",
+      "Blackberry",
+      "Blackberry"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "transplant_days_after_last_frost": {
+            "max": -28,
+            "min": -42
+          }
+        },
+        "sun": "full_sun"
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "mandarin",
+    "nome": "Mandarino",
+    "specie": "Citrus reticulata",
+    "categoria": "piante_da_frutto",
+    "alias": [
+      "mandarin",
+      "Mandarin",
+      "Mandarin",
+      "Mandarin / Tangerine"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "transplant_days_after_last_frost": {
+            "max": 42,
+            "min": 0
+          }
+        },
+        "sun": "full_sun"
+      },
+      "openplantdb": {
+        "id": "mandarin",
+        "sow_method": "transplant",
+        "sun": "full",
+        "days_to_germination": {
+          "min": null,
+          "max": null
+        },
+        "germination_soil_temp_f": {
+          "min": null,
+          "max": null
+        },
+        "planting": {
+          "anchor": "last_frost",
+          "weeks": {
+            "min": 2,
+            "max": 8
+          }
+        }
+      }
+    }
+  },
+  {
+    "idFontePrincipale": "orange",
+    "nome": "Arancio",
+    "specie": "Citrus × sinensis",
+    "categoria": "piante_da_frutto",
+    "alias": [
+      "orange",
+      "Orange",
+      "Orange"
+    ],
+    "datiPerFonte": {
+      "gardentrack": {
+        "datiTempiOriginali": {
+          "transplant_days_after_last_frost": {
+            "max": 60,
+            "min": 0
+          }
+        },
+        "sun": "full_sun"
+      }
+    }
   }
 ];

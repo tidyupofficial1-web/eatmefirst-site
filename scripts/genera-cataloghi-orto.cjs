@@ -42,6 +42,7 @@ for (const row of open) {
   const record = {
     sow_method: row.sow_method,
     sun: row.sun,
+    planting: row.planting && { anchor: row.planting.anchor, weeks: row.planting.weeks_from_anchor },
     days_to_germination: row.days_to_germination,
     germination_soil_temp_f: row.germination_soil_temp_f,
   };
