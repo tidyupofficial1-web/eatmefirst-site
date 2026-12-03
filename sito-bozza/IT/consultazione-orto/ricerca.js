@@ -466,7 +466,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
   let localFrost;
   let localTomatoWindow;
   const placementWindow = method => method === 'trapianto' ? placementCalendars.get(plant.idFontePrincipale) : undefined;
-  const windowFor = (today, method) => localTomatoWindow ?? localDates(plant, method, localFrost, new Date(today), Boolean(placementWindow(method)));
+  const windowFor = (today, method) => localTomatoWindow ?? localDates(plant, method, localFrost, new Date(today), true);
   const allowDateChoice = today => {
     day.min = today;
     day.value = today;
@@ -502,8 +502,9 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
       const season = plantingSeason(plant, work.value);
       initialAdvice.textContent = season
         ? `Stagione indicata dalla fonte: ${season}. Puoi controllare il meteo di una data scelta da te.`
-        : 'Puoi controllare le condizioni di una data. La scheda non dispone di una data di inizio verificata per questa attività.';
+        : 'Il catalogo non indica un periodo per questo lavoro. Verifica le indicazioni della tua varietà sulla confezione o presso il vivaio. Puoi controllare il meteo di un giorno scelto da te.';
       allowDateChoice(today);
+      day.value = '';
       return;
     }
     initialAdvice.textContent = 'Cerco un riferimento nello storico delle temperature…';
@@ -517,8 +518,9 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     } catch {
       if (request === weatherVersion) {
         localFrost = undefined;
-        initialAdvice.textContent = 'Storico delle temperature: N/D. Puoi comunque scegliere una data e controllare il meteo.';
+        initialAdvice.textContent = 'Lo storico delle temperature non è disponibile. Puoi controllare il meteo di una data scelta da te.';
         allowDateChoice(today);
+        day.value = '';
       }
       return;
     }
@@ -556,6 +558,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
         initialAdvice.append(document.createElement('br'), document.createTextNode(`${guide.text} `), link);
       }
       allowDateChoice(today);
+      day.value = '';
       return;
     }
     if (Date.parse(today) > end) {
@@ -565,9 +568,8 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     allowDateChoice(today);
     day.value = new Date(Math.max(start, Date.parse(today))).toISOString().slice(0, 10);
     const placement = placementWindow(work.value);
-    initialAdvice.textContent = placement
-      ? `Prima data orientativa per ${placement}: ${dateLabel(day.value)}. Finestra primaverile stimata fino al ${dateLabel(new Date(end).toISOString().slice(0, 10))}. Puoi cambiare la data da controllare.`
-      : `Prima data orientativa: ${dateLabel(day.value)}. ${localTomatoWindow ? 'La stima si basa sulle minime notturne storiche. ' : ''}Puoi cambiare la data da controllare.`;
+    const dateSpan = start === end ? '' : ` Finestra stimata dal ${dateLabel(new Date(start).toISOString().slice(0, 10))} al ${dateLabel(new Date(end).toISOString().slice(0, 10))}.`;
+    initialAdvice.textContent = `Prima data orientativa${placement ? ` per ${placement}` : ''}: ${dateLabel(day.value)}.${dateSpan} ${localTomatoWindow ? 'La stima si basa sulle minime notturne storiche. ' : ''}Puoi cambiare la data da controllare.`;
     button.onclick();
   };
   work.onchange = suggestFirstDay;
@@ -716,13 +718,15 @@ function showPlant(plant) {
   const sunlight = lightOptions(plant).map(light => lightNames[light]);
   if (sunlight.length) add(`Esposizione indicata dalle fonti: ${sunlight.join(' o ')}.`);
   const frost = locationLevel.value === 'comune' ? frostDates[normalize(country.value)]?.[normalize(city.value)]?.date : undefined;
-  const showPlacement = placementCalendars.has(plant.idFontePrincipale);
-  for (const [work, label] of plantActivities(plant)) {
-    if (showPlacement && work === 'trapianto') continue;
-    if (plant.idFontePrincipale === 'tomato' && work === 'trapianto') {
-      add(`${label}: per la prima data orientativa scegli «Previsioni per seminare o trapiantare».`);
-      continue;
-    }
+  const available = plantActivities(plant);
+  const filteredWork = sourceActivities[methodFilter.value]?.[0];
+  const preferredWork = available.some(([work]) => work === filteredWork) ? filteredWork
+    : placementCalendars.has(plant.idFontePrincipale) || plant.idFontePrincipale === 'tomato' ? 'trapianto'
+    : available.find(([work]) => timingText(plant, work))?.[0] ?? available[0]?.[0];
+  const dateAvailable = preferredWork && timingText(plant, preferredWork);
+  const mode = question.value === 'scheda' && dateAvailable ? 'meteo' : question.value;
+  for (const [work, label] of available) {
+    if (mode === 'meteo' && work === preferredWork && timingText(plant, work)) continue;
     const window = localWindow(plant, work, frost);
     const timing = timingText(plant, work);
     const [, end] = localDates(plant, work, frost);
@@ -749,7 +753,6 @@ function showPlant(plant) {
   }
   selectedPlant = plant;
   const version = ++selectionVersion;
-  const mode = showPlacement && question.value === 'scheda' ? 'meteo' : question.value;
   if (mode === 'scheda') return;
   const pending = document.createElement('p');
   if (!countryCode(country.value)) {
@@ -778,7 +781,7 @@ function showPlant(plant) {
     } else pending.textContent = places.length === 1
       ? `Prima indicazione per ${city.value.trim()}, basata sui dati di ${places[0].name}. Per una stima più precisa, indica il tuo comune.`
       : 'Scegli quale comune usare come riferimento. Pianura e montagna possono avere condizioni diverse.';
-    addDateCheck(plant, places, mode, similarPlaces || places.length > 1, showPlacement && mode === 'meteo' ? 'trapianto' : '');
+    addDateCheck(plant, places, mode, similarPlaces || places.length > 1, mode === 'meteo' ? preferredWork : '');
   }).catch(() => {
     if (version === selectionVersion) pending.textContent = 'Ricerca del comune: N/D. Riprova tra poco.';
   });
