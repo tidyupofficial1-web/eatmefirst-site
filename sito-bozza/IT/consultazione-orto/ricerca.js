@@ -339,16 +339,33 @@ function dateInZone(timeZone, date = new Date()) {
   return ['year', 'month', 'day'].map(type => pieces.find(part => part.type === type).value).join('-');
 }
 
+// ISO 3166-1 alpha-2 attivi. Intl conserva anche nomi associati a vecchi codici.
+const isoCountries = new Set((
+  'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ ' +
+  'CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR ' +
+  'GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP ' +
+  'KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT ' +
+  'MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW ' +
+  'SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG ' +
+  'UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'
+).split(' '));
+let countryLabels;
+
 function countryCode(value) {
   const wanted = normalize(value);
-  const names = [...supportedLanguages].map(language => new Intl.DisplayNames(language, {type:'region', fallback:'none'}));
-  for (const first of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
-    for (const second of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
-      const code = first + second;
-      const labels = names.map(format => format.of(code)).filter(Boolean);
-      if (labels.length && [code, ...labels].some(label => normalize(label) === wanted)) return code;
+  if (isoCountries.has(wanted.toUpperCase())) return wanted.toUpperCase();
+  if (!wanted) return;
+  if (!countryLabels) {
+    countryLabels = new Map();
+    for (const language of supportedLanguages) {
+      const format = new Intl.DisplayNames(language, {type:'region', fallback:'none'});
+      for (const code of isoCountries) {
+        const label = format.of(code);
+        if (label && !countryLabels.has(normalize(label))) countryLabels.set(normalize(label), code);
+      }
     }
   }
+  return countryLabels.get(wanted);
 }
 
 async function readMeteo(endpoint, query, signal) {
@@ -357,12 +374,16 @@ async function readMeteo(endpoint, query, signal) {
   return response.json();
 }
 
-const frenchPlaceNames = new Map([
-  ['paris', 'Parigi'], ['marseille', 'Marsiglia'], ['bouches du rhone', 'Bocche del Rodano'],
+const localPlaceAliases = new Map([
+  ['FR', new Map([['paris', 'Parigi'], ['marseille', 'Marsiglia'], ['bouches du rhone', 'Bocche del Rodano']])],
+  ['JP', new Map([['東京', 'Tokyo'], ['大阪', 'Osaka'], ['札幌', 'Sapporo']])],
+  ['KR', new Map([['seoul', 'Seul'], ['서울', 'Seul']])],
+  ['IN', new Map([['new delhi', 'Nuova Delhi'], ['नई दिल्ली', 'Nuova Delhi']])],
+  ['VN', new Map([['ha noi', 'Hanoi'], ['ha noi city', 'Hanoi']])],
 ]);
 
 function localPlaceName(code, name) {
-  return (code === 'FR' ? frenchPlaceNames.get(normalize(name)) : undefined) ?? name.trim();
+  return localPlaceAliases.get(code)?.get(normalize(name)) ?? name.trim();
 }
 
 async function resolvePlaces(countryName, cityName, level = 'comune') {
@@ -400,6 +421,7 @@ function nextTomatoWindow(today, mild) {
     while (end < start + 365 * dayMs && stable(end + dayMs)) end += dayMs;
     let beginning = start;
     while (beginning > start - 6 * dayMs && stable(beginning - dayMs)) beginning -= dayMs;
+    if (end === start + 365 * dayMs) return [start];
     if (end - beginning >= 6 * dayMs) return [start, end];
     start = end;
   }
@@ -639,8 +661,11 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     allowDateChoice(today);
     day.value = new Date(Math.max(start, Date.parse(today))).toISOString().slice(0, 10);
     const placement = placementWindow(work.value);
-    const dateSpan = start === end ? '' : ` Finestra stimata dal ${dateLabel(new Date(start).toISOString().slice(0, 10))} al ${dateLabel(new Date(end).toISOString().slice(0, 10))}.`;
-    initialAdvice.textContent = `Prima data orientativa${placement ? ` per ${placement}` : ''}: ${dateLabel(day.value)}.${dateSpan} ${localTomatoWindow ? 'La stima si basa sulle minime notturne storiche. ' : ''}Puoi cambiare la data da controllare.`;
+    const dateSpan = end === undefined || start === end ? '' : ` Finestra stimata dal ${dateLabel(new Date(start).toISOString().slice(0, 10))} al ${dateLabel(new Date(end).toISOString().slice(0, 10))}.`;
+    const climateNote = localTomatoWindow && end === undefined
+      ? 'Lo storico delle minime non indica una chiusura per il freddo. Verifica anche le condizioni della stagione e il caldo. '
+      : localTomatoWindow ? 'La stima si basa sulle minime notturne storiche. ' : '';
+    initialAdvice.textContent = `Prima data orientativa${placement ? ` per ${placement}` : ''}: ${dateLabel(day.value)}.${dateSpan} ${climateNote}Puoi cambiare la data da controllare.`;
     button.onclick();
   };
   work.onchange = suggestFirstDay;
