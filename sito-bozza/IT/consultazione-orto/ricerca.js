@@ -753,7 +753,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     }
   };
   section.append(heading, placeChoice, work, initialAdvice, day, button, output, lunarPreview);
-  if (firstWork) answer.children[0].after(section);
+  if (firstWork) answer.children[1].after(section);
   else answer.append(section);
   suggestFirstDay();
 }
@@ -763,6 +763,15 @@ function showPlant(plant) {
   const title = document.createElement('h2');
   title.textContent = plant.nome;
   answer.append(title);
+  const changePlace = document.createElement('button');
+  changePlace.type = 'button';
+  changePlace.className = 'secondario';
+  changePlace.textContent = 'Cambia località';
+  changePlace.onclick = () => {
+    city.focus();
+    city.select();
+  };
+  title.after(changePlace);
   const add = text => {
     if (!text) return;
     const paragraph = document.createElement('p');
