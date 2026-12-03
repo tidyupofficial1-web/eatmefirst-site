@@ -6,6 +6,9 @@ const [country, city, category, search] = fields;
 const question = document.querySelector('#domanda');
 let selectedPlant = null;
 let selectionVersion = 0;
+const catalogLoads = new Map();
+const catalogKeys = new Set(['ortaggi', 'aromatiche', 'fiori', 'piante_da_frutto', 'altre']);
+window.ortoCataloghi = Object.create(null);
 const choices = document.querySelector('#risultati');
 const count = document.querySelector('#conteggio');
 const answer = document.querySelector('#risposta');
@@ -34,7 +37,7 @@ function matches(plant, value) {
 }
 
 function timingText(plant, work) {
-  const timing = plant.datiPerFonte.gardentrack.datiTempiOriginali;
+  const timing = plant.datiPerFonte.gardentrack?.datiTempiOriginali || {};
   const rule = work === 'diretta' ? timing.direct_sow_days_relative_last_frost
     : work === 'semenzaio' ? timing.start_indoors_weeks_before_last_frost
     : timing.transplant_days_after_last_frost;
@@ -48,7 +51,7 @@ function timingText(plant, work) {
 
 function localWindow(plant, work, frostDate, today = new Date()) {
   if (!frostDate) return '';
-  const timing = plant.datiPerFonte.gardentrack.datiTempiOriginali;
+  const timing = plant.datiPerFonte.gardentrack?.datiTempiOriginali || {};
   const rule = work === 'diretta' ? timing.direct_sow_days_relative_last_frost
     : work === 'semenzaio' ? timing.start_indoors_weeks_before_last_frost
     : timing.transplant_days_after_last_frost;
@@ -212,11 +215,16 @@ function showPlant(plant) {
     if (window) add(`${label}: ${window.toLowerCase()} (stima dallo storico delle gelate).`);
     else if (timing) add(`${label}. ${timing}`);
   }
-  const germination = plant.datiPerFonte.gardentrack.datiTempiOriginali.days_to_germination;
+  const germination = plant.datiPerFonte.gardentrack?.datiTempiOriginali.days_to_germination;
   const open = plant.datiPerFonte.openplantdb?.days_to_germination;
   const range = value => value?.min != null && value?.max != null ? `${value.min}–${value.max} giorni` : '';
   if (range(germination)) add(`Tempo indicativo di germinazione secondo GardenTrack: ${range(germination)}.`);
   if (range(open)) add(`Tempo indicativo di germinazione secondo OpenPlantDB: ${range(open)}.`);
+  const soil = plant.datiPerFonte.openplantdb?.germination_soil_temp_f;
+  if (Number.isFinite(soil?.min) && Number.isFinite(soil?.max)) {
+    const celsius = f => Math.round((f - 32) * 5 / 9);
+    add(`Temperatura indicativa del substrato secondo OpenPlantDB: ${celsius(soil.min)}–${celsius(soil.max)} °C.`);
+  }
   selectedPlant = plant;
   const version = ++selectionVersion;
   const mode = question.value;
@@ -245,20 +253,57 @@ function clearResult() {
   count.textContent = '';
 }
 
-function update() {
+function loadCatalog(key) {
+  if (!catalogKeys.has(key)) return Promise.resolve([]);
+  if (catalogLoads.has(key)) return catalogLoads.get(key);
+  const script = document.createElement('script');
+  const promise = new Promise((resolve, reject) => {
+    script.src = `cataloghi/${key}.js`;
+    script.onload = () => resolve(window.ortoCataloghi[key]);
+    script.onerror = () => reject(new Error('Catalogo non disponibile'));
+    document.head.append(script);
+  }).catch(error => {
+    catalogLoads.delete(key);
+    script.remove();
+    throw error;
+  });
+  catalogLoads.set(key, promise);
+  return promise;
+}
+
+async function update() {
   clearResult();
   if (!country.value.trim() || !city.value.trim() || !category.value) return;
   if (selectedPlant) {
     showPlant(selectedPlant);
     return;
   }
-  const plants = assortment.filter(plant => plant.categoria === category.value && matches(plant, search.value));
+  const query = search.value;
+  const key = category.value;
+  const version = selectionVersion;
+  const curated = assortment.filter(plant => plant.categoria === key);
+  let candidates = curated;
+  if (normalize(query).length >= 2) {
+    count.textContent = 'Cerco nei cataloghi…';
+    try {
+      const full = await loadCatalog(key);
+      if (version !== selectionVersion) return;
+      const id = plant => `${plant.idFontePrincipale}:${normalize(plant.specie)}`;
+      const published = new Set(curated.map(id));
+      candidates = [...curated, ...full.filter(plant => !published.has(id(plant)))];
+    } catch {
+      if (version === selectionVersion) count.textContent = 'Cataloghi completi non disponibili. Riprova tra poco.';
+      return;
+    }
+  }
+  const plants = candidates.filter(plant => matches(plant, query));
   if (normalize(search.value) && plants.length === 1) {
     showPlant(plants[0]);
     return;
   }
-  count.textContent = plants.length ? `${plants.length} ${plants.length === 1 ? 'coltura' : 'colture'}` : 'Nessuna corrispondenza in questa categoria.';
-  for (const plant of plants) {
+  count.textContent = plants.length ? `${plants.length} ${plants.length === 1 ? 'coltura' : 'colture'}` : 'Nessuna corrispondenza. Prova il nome botanico o un’altra categoria.';
+  if (plants.length > 40) count.textContent += '. Affina il nome per restringere i primi 40 risultati.';
+  for (const plant of plants.slice(0, 40)) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'secondario';
