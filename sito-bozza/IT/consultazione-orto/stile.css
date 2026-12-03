@@ -59,6 +59,8 @@ select:focus-visible{outline:3px solid #ac6322;outline-offset:3px}
 .ricerca-app .campo .aiuto{display:none;position:static;grid-column:1/-1;width:auto}
 .ricerca-app .campo:has(.info[aria-expanded=true]) .aiuto{display:block}
 .ricerca-app .secondario{background:#243138;color:#f0f3f4}
+.ricerca-app .negozio-sementi{border:1px solid #809c90}
+.negozio-sementi a{color:inherit;font-weight:650}
 .ricerca-app .risposta button,.ricerca-app .risposta select,.ricerca-app .risposta input{margin:.25rem .4rem .5rem 0}
 .filtri-rose{border:1px solid var(--linea);border-radius:.65rem;margin:0 0 1rem;padding:.75rem}
 .filtri-rose label{display:inline-grid;gap:.2rem;margin:.25rem .5rem .25rem 0}

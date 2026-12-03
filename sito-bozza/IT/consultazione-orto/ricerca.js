@@ -384,6 +384,8 @@ addCountrySuggestions();
 function countryCode(value) {
   const wanted = normalize(value);
   if (wanted === 'olanda' || wanted === 'holland') return 'NL';
+  if (['inghilterra', 'england', 'uk'].includes(wanted)) return 'GB';
+  if (['montecarlo', 'monte carlo'].includes(wanted)) return 'MC';
   if (isoCountries.has(wanted.toUpperCase())) return wanted.toUpperCase();
   if (!wanted) return;
   if (!countryLabels) {
@@ -397,6 +399,59 @@ function countryCode(value) {
     }
   }
   return countryLabels.get(wanted);
+}
+
+const seedShops = [
+  {id: 'garden-seeds-market', name: 'Garden Seeds Market', url: 'https://gardenseedsmarket.com/semi/', countries: 'IT SM VA'},
+  {id: 'mr-seed', name: 'mr.seed', url: 'https://www.mrseed.eu/en', countries: 'BE NL LU CZ SK EE LV LT HR SI'},
+  {id: 'graines-qin', name: 'Graines Qin', url: 'https://grainesqin.com/', countries: 'FR MC', categories: ['ortaggi', 'aromatiche']},
+  {id: 'runabergs', name: 'Runåbergs Fröer', url: 'https://en.runabergsfroer.se/', countries: 'DK FI SE'},
+  {id: 'takii', name: 'Takii', url: 'https://shop.takii.co.jp/shop/', countries: 'JP'},
+  {id: 'burpee', name: 'Burpee', url: 'https://www.burpee.com/', countries: 'US'},
+  {id: 'west-coast-seeds', name: 'West Coast Seeds', url: 'https://www.westcoastseeds.com/', countries: 'CA'},
+];
+const seedShopByCountry = new Map(seedShops.flatMap(shop =>
+  shop.countries.split(' ').map(code => [code, shop])
+));
+const shopLinkText = {
+  it: 'Cerca {crop} su {shop}',
+  en: 'Look for {crop} at {shop}',
+  fr: 'Chercher « {crop} » chez {shop}',
+  de: '„{crop}“ bei {shop} suchen',
+  es: 'Busca {crop} en {shop}',
+  pt: 'Busque {crop} na loja {shop}',
+  ja: '{shop}で「{crop}」を探す',
+  ar: 'ابحث عن {crop} لدى {shop}',
+};
+let seedShopCard;
+
+function showSeedShop(plant) {
+  seedShopCard?.remove();
+  const shop = seedShopByCountry.get(countryCode(country.value));
+  if (!shop || (shop.categories && !shop.categories.includes(plant.categoria))) return;
+
+  const localized = localizedCropNames[plant.idFontePrincipale]?.[consultationLocale]?.[0];
+  const species = plant.specie?.match(/^\p{Lu}[\p{L}-]+\s+(?:[×x]\s+)?\p{Ll}[\p{L}-]+/u)?.[0];
+  const crop = localized || (plant.nome.length <= 36 ? plant.nome : species || plant.nome);
+  const language = consultationLocale.toLowerCase().split('-')[0];
+  const label = (shopLinkText[language] ?? shopLinkText.en)
+    .replace(/\{(crop|shop)\}/g, (_, field) => field === 'crop' ? crop : shop.name);
+  const link = document.createElement('a');
+  link.href = shop.url;
+  link.textContent = label;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.addEventListener('click', () => window.goatcounter?.count?.({
+    path: 'negozio-sementi-' + shop.id,
+    title: shop.name,
+    event: true,
+    no_session: true,
+    referrer: '',
+  }));
+  seedShopCard = document.createElement('aside');
+  seedShopCard.className = 'alternativa negozio-sementi';
+  seedShopCard.append(link);
+  answer.after(seedShopCard);
 }
 
 async function readMeteo(endpoint, query, signal) {
@@ -984,6 +1039,7 @@ function showPlant(plant) {
     add(tr("Temperatura indicativa del substrato secondo OpenPlantDB: {0}–{1} °C.", celsius(soil.min), celsius(soil.max)));
   }
   selectedPlant = plant;
+  showSeedShop(plant);
   const version = ++selectionVersion;
   if (mode === 'scheda') return;
   if (!plantActivities(plant, mode).length) {
@@ -1046,6 +1102,7 @@ function showPlant(plant) {
 
 function clearResult() {
   ++selectionVersion;
+  seedShopCard?.remove();
   answer.replaceChildren();
   choices.replaceChildren();
   count.textContent = '';
