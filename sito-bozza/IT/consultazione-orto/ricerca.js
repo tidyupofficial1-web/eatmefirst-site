@@ -320,7 +320,18 @@ function nextTomatoWindow(today, mild) {
 }
 
 const climateStorageKey = 'ortofirst.clima.era5-land.1991-2020.v1';
-const sharedClimateEndpoint = document.querySelector('meta[name="ortofirst-climate-endpoint"]')?.content;
+const climateCatalogLoads = new Map();
+
+function climateCatalog(code) {
+  if (!/^[A-Z]{2}$/.test(code)) return Promise.resolve([]);
+  if (!climateCatalogLoads.has(code)) {
+    const request = fetch(`clima/${code}.json`, {signal:AbortSignal.timeout(5000)})
+      .then(response => response.ok ? response.json() : [])
+      .catch(() => []);
+    climateCatalogLoads.set(code, request);
+  }
+  return climateCatalogLoads.get(code);
+}
 
 function savedClimate() {
   try {
@@ -340,20 +351,6 @@ function climateResult({status, date, mild, minimum70}) {
 }
 
 async function loadClimate(latitude, longitude, timezone) {
-  if (sharedClimateEndpoint) {
-    const url = new URL(sharedClimateEndpoint, location.href);
-    for (const [name, value] of Object.entries({latitude, longitude, timezone})) url.searchParams.set(name, value);
-    const signal = AbortSignal.timeout(18000);
-    for (let attempt = 0; attempt < 8; attempt++) {
-      const response = await fetch(url, {signal});
-      if (response.status !== 202) {
-        if (!response.ok) throw new Error('Archivio climatico non disponibile');
-        return response.json();
-      }
-      await new Promise(resolve => setTimeout(resolve, 1500));
-    }
-    throw new Error('Storico ancora in elaborazione');
-  }
   const [data, {summarizeClimate}] = await Promise.all([
     readMeteo('https://archive-api.open-meteo.com/v1/archive', {
       latitude, longitude, timezone,
@@ -366,9 +363,12 @@ async function loadClimate(latitude, longitude, timezone) {
 
 async function frostForPlace(place, useTomatoSeason = false) {
   const {country_code:code, latitude, longitude, timezone} = place;
-  const shared = archivedClimates.find(entry => entry.code === code && entry.timezone === timezone
-    && Math.hypot(latitude - entry.latitude, longitude - entry.longitude) < 0.015);
-  if (shared) return climateResult({...shared, mild:shared.mild.split(' ').filter(Boolean)});
+  const samePoint = entry => entry.timezone === timezone
+    && Math.hypot(latitude - entry.latitude, longitude - entry.longitude) < 0.015;
+  const shared = (await climateCatalog(code)).find(samePoint);
+  if (shared) return climateResult(shared.summary);
+  const initial = archivedClimates.find(entry => entry.code === code && samePoint(entry));
+  if (initial) return climateResult({...initial, mild:initial.mild.split(' ').filter(Boolean)});
   const key = `${code}:${latitude}:${longitude}:${timezone}`;
   if (frostHistory.has(key)) return frostHistory.get(key);
   const saved = savedClimate().find(([id]) => id === key);

@@ -1,0 +1,52 @@
+name: Aggiungi una località al clima OrtoFirst
+
+on:
+  workflow_dispatch:
+    inputs:
+      country:
+        description: Codice Paese ISO a due lettere, per esempio GB
+        required: true
+      city:
+        description: Nome del comune
+        required: true
+      latitude:
+        description: Latitudine del punto
+        required: true
+      longitude:
+        description: Longitudine del punto
+        required: true
+      timezone:
+        description: Fuso orario IANA, per esempio Europe/London
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archivio-clima-${{ github.ref }}
+
+jobs:
+  aggiorna:
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Calcola e salva lo storico
+        env:
+          CITY_COUNTRY: ${{ inputs.country }}
+          CITY_NAME: ${{ inputs.city }}
+          CITY_LATITUDE: ${{ inputs.latitude }}
+          CITY_LONGITUDE: ${{ inputs.longitude }}
+          CITY_TIMEZONE: ${{ inputs.timezone }}
+        run: node scripts/aggiorna-archivio-clima.mjs "$CITY_COUNTRY" "$CITY_NAME" "$CITY_LATITUDE" "$CITY_LONGITUDE" "$CITY_TIMEZONE"
+      - name: Registra l’aggiornamento nel ramo scelto
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- sito-bozza/IT/consultazione-orto/clima
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Aggiorna l’archivio climatico di OrtoFirst"
+          git push
