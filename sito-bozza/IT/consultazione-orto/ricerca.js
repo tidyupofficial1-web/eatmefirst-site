@@ -410,6 +410,39 @@ async function resolvePlaces(countryName, cityName, level = 'comune') {
   return [];
 }
 
+const localityCatalogs = new Map();
+
+async function suggestedPlaces(code, name, level, point) {
+  if (!localityCatalogs.has(code)) {
+    localityCatalogs.set(code, fetch(`localita/${code}.json`, {signal: AbortSignal.timeout(6000)})
+      .then(response => response.ok ? response.json() : null)
+      .catch(() => {
+        localityCatalogs.delete(code);
+        return null;
+      }));
+  }
+  const catalog = await localityCatalogs.get(code);
+  if (!catalog) return [];
+  const {regions, provinces, places} = catalog;
+  const areaName = value => normalize(value).replace(/^(provincia|regione|citta metropolitana) di /, '');
+  const areas = level === 'provincia' ? provinces : regions;
+  const keys = new Set(Object.keys(areas).filter(key => areas[key].some(label => areaName(label) === areaName(name))));
+  const longitudeScale = point ? Math.cos(point.latitude * Math.PI / 180) : 1;
+  const distance = row => Math.hypot(row[1] - point.latitude,
+    ((row[2] - point.longitude + 540) % 360 - 180) * longitudeScale) * 111;
+  const score = row => distance(row) + (Number.isFinite(point.elevation) && Number.isFinite(row[7])
+    ? Math.min(20, Math.abs(point.elevation - row[7]) / 40) : 0);
+  const matches = point
+    ? places.filter(row => distance(row) <= 35 && normalize(row[0]) !== normalize(point.name))
+      .map(row => ({row, score:score(row)})).sort((a,b) => a.score - b.score).map(match => match.row)
+    : places.filter(row => keys.has(level === 'provincia' ? `${row[4]}.${row[5]}` : row[4]))
+      .sort((a,b) => b[6] - a[6]);
+  return matches.slice(0, 3).map(([name, latitude, longitude, timezone, region, province, population, elevation]) => ({
+    name, latitude, longitude, timezone, elevation, country_code:code, fallbackReference:true,
+    admin1:regions[region]?.[0], admin2:provinces[`${region}.${province}`]?.[0],
+  }));
+}
+
 function nextTomatoWindow(today, mild) {
   const dayMs = 86400000;
   const first = Date.parse(today);
@@ -531,6 +564,9 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
   lunarPreview.hidden = true;
   let weatherVersion = 0;
   const initialAdvice = document.createElement('p');
+  const referenceNote = document.createElement('p');
+  referenceNote.hidden = true;
+  referenceNote.setAttribute('role', 'status');
   const placeChoice = document.createElement('select');
   placeChoice.hidden = true;
   placeChoice.setAttribute('aria-label', 'Comune da usare per il meteo');
@@ -544,6 +580,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
       const option = document.createElement('option');
       option.value = String(index);
       option.textContent = [result.name, result.admin2, result.admin1, result.country].filter(Boolean).join(', ');
+      if (result.fallbackReference && Number.isFinite(result.elevation)) option.textContent += ` (${result.elevation} m)`;
       placeChoice.append(option);
     });
   }
@@ -573,6 +610,8 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     const request = ++weatherVersion;
     button.disabled = false;
     const place = chosenPlace();
+    referenceNote.hidden = !place?.fallbackReference;
+    referenceNote.textContent = place?.fallbackReference ? `Per questa stima usiamo i dati di ${place.name}.` : '';
     day.value = '';
     day.hidden = true;
     day.readOnly = true;
@@ -798,7 +837,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
       if (request === weatherVersion) button.disabled = false;
     }
   };
-  section.append(heading, placeChoice, work, initialAdvice, day, button, output, lunarPreview);
+  section.append(heading, placeChoice, referenceNote, work, initialAdvice, day, button, output, lunarPreview);
   if (firstWork) answer.children[1].after(section);
   else answer.append(section);
   suggestFirstDay();
@@ -894,23 +933,44 @@ function showPlant(plant) {
   pending.setAttribute('role', 'status');
   answer.append(pending);
   const level = locationLevel.value;
-  resolvePlaces(country.value, city.value, level).then(places => {
+  const enteredCity = city.value.trim();
+  const code = countryCode(country.value);
+  const [placeName, area] = level === 'comune' ? enteredCity.split(/,\s*/, 2) : [enteredCity];
+  const resolvedPlaces = area ? Promise.resolve([]) : resolvePlaces(country.value, placeName, level);
+  resolvedPlaces.then(async places => {
+    let approximate = false;
+    if (level === 'comune' && places.length === 1 && places[0].feature_code === 'PPLX'
+        && normalize(places[0].name) === normalize(localPlaceName(code, placeName))) {
+      const nearby = await suggestedPlaces(code, placeName, level, places[0]);
+      if (nearby.length) {
+        places = nearby;
+        approximate = true;
+      }
+    } else if (area || (!places.length && level !== 'comune')) {
+      const searchArea = area || enteredCity;
+      const suggestions = await suggestedPlaces(code, searchArea, area ? 'provincia' : level);
+      places = suggestions.length || !area ? suggestions : await suggestedPlaces(code, searchArea, 'regione');
+      approximate = places.length > 0;
+    }
     if (version !== selectionVersion) return;
     if (!places.length) {
       pending.textContent = level === 'comune'
-        ? 'Comune non trovato. Prova con la provincia o la regione.'
-        : 'Per questa zona manca un punto di riferimento. Indica un comune vicino al luogo in cui coltivi.';
+        ? 'Località non trovata. Aggiungi la provincia o la regione dopo una virgola per vedere i comuni di riferimento.'
+        : 'Non abbiamo comuni da suggerire per questa zona. Controlla il nome della zona o indica un comune vicino.';
       return;
     }
-    const similarPlaces = level === 'comune' && normalize(places[0].name) !== normalize(localPlaceName(places[0].country_code, city.value));
-    if (similarPlaces) pending.textContent = 'Il servizio ha trovato nomi simili. Scegli il comune corretto prima di controllare il meteo.';
+    const similarPlaces = level === 'comune' && normalize(places[0].name) !== normalize(localPlaceName(code, placeName));
+    if (approximate) pending.textContent = area || level !== 'comune'
+      ? 'Scegli un comune di riferimento della zona indicata. Se coltivi in montagna, cerca un comune a una quota simile.'
+      : 'Scegli tra i comuni vicini alla località indicata. Puoi anche cambiare il nome nel campo di ricerca.';
+    else if (similarPlaces) pending.textContent = 'Il servizio ha trovato nomi simili. Scegli il comune corretto o aggiungi la provincia o la regione dopo una virgola per vedere altre opzioni.';
     else if (level === 'comune') pending.remove();
     else if (places.length === 1 && places[0].communeReference) {
       pending.textContent = `${places[0].name} è stato trovato come comune. Uso i dati di questo comune per la stima.`;
     } else pending.textContent = places.length === 1
       ? `Prima indicazione per ${city.value.trim()}, basata sui dati di ${places[0].name}. Per una stima più precisa, indica il tuo comune.`
       : 'Scegli quale comune usare come riferimento. Pianura e montagna possono avere condizioni diverse.';
-    addDateCheck(plant, places, mode, similarPlaces || places.length > 1, mode === 'meteo' ? preferredWork : '');
+    addDateCheck(plant, places, mode, approximate || similarPlaces || places.length > 1, mode === 'meteo' ? preferredWork : '');
   }).catch(() => {
     if (version === selectionVersion) pending.textContent = 'Ricerca del comune: N/D. Riprova tra poco.';
   });
