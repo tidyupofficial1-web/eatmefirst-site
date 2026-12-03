@@ -69,18 +69,51 @@ const localTomatoGuides = {
   },
 };
 const frostHistory = new Map();
+const searchNames = new WeakMap();
+const italianAliases = {
+  carrot: ['carote'], cucumbers: ['cetrioli'], eggplant: ['melanzane'],
+  'squash-summer': ['zucchino', 'zucchini', 'zucchine', 'courgette'],
+  'chard-swiss': ['bietole', 'bietola da costa', 'coste'], beets: ['barbabietole', 'rapa rossa'],
+  arugula: ['rucola', 'ruchetta', 'rocket'], 'lettuce-leaf': ['lattughe da foglia', 'lattuga da taglio'],
+  'beans-bush': ['fagiolino', 'fagiolini', 'cornetto', 'cornetti'],
+  'french-marigold': ['tagete', 'tageti', 'garofano d india'],
+  snapdragon: ['bocche di leone'], petunia: ['petunie'], strawberry: ['fragole'],
+  fig: ['fichi'], peach: ['pesco', 'pesca', 'pesche'], grape: ['uva'],
+};
 
 function normalize(value) {
   return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
-function matches(plant, value) {
-  const words = normalize(value).split(' ').filter(Boolean);
-  return [plant.nome, plant.specie, ...plant.alias].some(name => {
-    const key = normalize(name);
-    return words.every(word => key.includes(word));
-  });
+function searchScore(plant, query) {
+  if (!query) return 1;
+  if (!searchNames.has(plant)) {
+    searchNames.set(plant, [plant.nome, plant.specie, ...plant.alias,
+      ...(italianAliases[plant.idFontePrincipale] || [])].map(normalize).filter(Boolean));
+  }
+  const [name, ...aliases] = searchNames.get(plant);
+  if (name === query) return 4;
+  if (aliases.includes(query)) return 3;
+  const words = query.split(' ');
+  if ([name, ...aliases].some(label => label.startsWith(query))) return 2;
+  return [name, ...aliases].some(label => {
+    const parts = label.split(' ');
+    return words.every(word => parts.some(part => part.startsWith(word)));
+  }) ? 1 : 0;
+}
+
+function roseQuery(value) {
+  const words = value.split(' ');
+  if (!words.some(word => ['rosa', 'rose'].includes(word))) return null;
+  const attributes = [
+    {rampicante:'rampicante', rampicanti:'rampicante', arbustiva:'arbustiva', arbustive:'arbustiva', miniatura:'miniatura'},
+    {rossa:'rosso', rosse:'rosso', bianca:'bianco', bianche:'bianco', gialla:'giallo', gialle:'giallo', arancione:'arancio', viola:'viola'},
+    {rifiorente:'rifiorente', rifiorenti:'rifiorente'},
+  ];
+  const filters = attributes.map(group => words.map(word => Object.hasOwn(group, word) ? group[word] : '').find(Boolean) || '');
+  if (!filters.some(Boolean) || !words.every(word => ['rosa', 'rose'].includes(word) || attributes.some(group => Object.hasOwn(group, word)))) return null;
+  return filters;
 }
 
 function timingText(plant, work) {
@@ -534,23 +567,41 @@ async function update() {
       return;
     }
   }
-  const candidatesByName = candidates.filter(plant => matches(plant, query));
+  const normalized = normalize(query);
+  const requestedRose = key === 'fiori' ? roseQuery(normalized) : null;
+  const nameQuery = requestedRose ? 'rosa' : normalized;
+  const ranked = candidates.map(plant => ({plant, score:searchScore(plant, nameQuery)}))
+    .filter(result => result.score)
+    .sort((a, b) => b.score - a.score);
+  const candidatesByName = ranked.map(result => result.plant);
   roseFilters.hidden = key !== 'fiori' || !candidatesByName.some(plant => plant.rosa);
+  if (requestedRose && !roseFilters.hidden && !roseFilters.dataset.queryApplied) {
+    roseFields.forEach((field, index) => { field.value = requestedRose[index]; });
+    roseFilters.dataset.queryApplied = 'true';
+  }
   const [type, color, flowering] = roseFields.map(field => field.value);
   const plants = roseFilters.hidden || !(type || color || flowering) ? candidatesByName
     : candidatesByName.filter(({rosa}) => rosa && (!type || rosa.type === type)
       && (!color || rosa.color.includes(color)) && (!flowering || rosa.flowering === flowering));
-  if (normalize(search.value) && plants.length === 1) {
+  if (normalized && plants.length === 1) {
     showPlant(plants[0]);
     return;
   }
-  count.textContent = plants.length ? `${plants.length} ${plants.length === 1 ? 'coltura' : 'colture'}` : 'Nessuna corrispondenza. Prova il nome botanico o un’altra categoria.';
-  if (plants.length > 40) count.textContent += '. Affina il nome per restringere i primi 40 risultati.';
-  for (const plant of plants.slice(0, 40)) {
+  const exact = normalized && !requestedRose ? plants.filter(plant => normalize(plant.nome) === normalized) : [];
+  if (exact.length === 1) showPlant(exact[0]);
+  const options = exact.length === 1 ? plants.filter(plant => plant !== exact[0]) : plants;
+  count.textContent = options.length ? `${options.length} ${options.length === 1 ? 'coltura' : 'colture'}` : 'Nessuna corrispondenza. Prova il nome botanico o un’altra categoria.';
+  if (options.length > 40) count.textContent += '. Mostriamo i primi 40 risultati. Puoi restringere la ricerca.';
+  for (const plant of options.slice(0, 40)) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'secondario';
     button.textContent = plant.nome;
+    if (plant.specie) {
+      const botanical = document.createElement('small');
+      botanical.textContent = plant.specie;
+      button.append(botanical);
+    }
     button.addEventListener('click', () => showPlant(plant));
     choices.append(button);
   }
@@ -560,6 +611,7 @@ for (const field of [...fields, question, locationLevel]) field.addEventListener
   if (event.target === category || event.target === search) {
     selectedPlant = null;
     roseFilters.hidden = true;
+    delete roseFilters.dataset.queryApplied;
     roseFields.forEach(filter => { filter.value = ''; });
   }
   clearResult();
