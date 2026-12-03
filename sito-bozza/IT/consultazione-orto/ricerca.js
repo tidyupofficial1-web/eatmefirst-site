@@ -49,22 +49,48 @@ function timingText(plant, work) {
   return `Riferimento GardenTrack: da ${Math.abs(rule.min)} giorni prima a ${rule.max} giorni dopo l’ultima gelata primaverile.`;
 }
 
-function localWindow(plant, work, frostDate, today = new Date()) {
-  if (!frostDate) return '';
+function localDates(plant, work, frostDate, today = new Date()) {
+  if (!frostDate) return [];
   const timing = plant.datiPerFonte.gardentrack?.datiTempiOriginali || {};
   const rule = work === 'diretta' ? timing.direct_sow_days_relative_last_frost
     : work === 'semenzaio' ? timing.start_indoors_weeks_before_last_frost
     : timing.transplant_days_after_last_frost;
   const offsets = Number.isFinite(rule) ? [rule, rule] : [rule?.min, rule?.max];
-  if (!offsets.every(Number.isFinite)) return '';
+  if (!offsets.every(Number.isFinite)) return [];
   if (work === 'semenzaio') offsets.reverse().forEach((value, index) => { offsets[index] = -7 * value; });
   const dateRange = year => offsets.map(offset => Date.parse(`${year}-${frostDate}`) + offset * 86400000);
   const year = today.getUTCFullYear();
   const startOfDay = Date.parse(today.toISOString().slice(0, 10));
   const current = dateRange(year);
-  const [start, end] = current[1] < startOfDay ? dateRange(year + 1) : current;
+  return current[1] < startOfDay ? dateRange(year + 1) : current;
+}
+
+function localWindow(plant, work, frostDate) {
+  const [start, end] = localDates(plant, work, frostDate);
+  if (start === undefined) return '';
   const format = new Intl.DateTimeFormat('it', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   return start === end ? `Intorno al ${format.format(start)}` : `Dal ${format.format(start)} al ${format.format(end)}`;
+}
+
+function dateLabel(date) {
+  return new Intl.DateTimeFormat('it', {day:'numeric', month:'long', year:'numeric', timeZone:'UTC'}).format(Date.parse(date));
+}
+
+function moonLabel(date, zone) {
+  if (date < '2026-01-04' || date > '2027-12-31') return '';
+  const phase = moonTransitions.map(([instant, label]) => [dateInZone(zone, new Date(instant)), label])
+    .findLast(([transition]) => transition <= date);
+  if (!phase) return '';
+  const [transition, label] = phase;
+  const name = transition === date ? (label === 'crescente' ? 'nuova' : 'piena') : label;
+  return `Lunario: luna ${name} (indicazione tradizionale).`;
+}
+
+function weatherProblem(min, plant, method) {
+  if (method === 'semenzaio') return '';
+  if (min <= 0) return 'Rischio di gelo all’aperto.';
+  if (method === 'trapianto' && plant.idFontePrincipale === 'tomato' && min < 10) return 'Notte fredda per trapiantare il pomodoro.';
+  return '';
 }
 
 function dateInZone(timeZone, date = new Date()) {
@@ -122,6 +148,7 @@ function addDateCheck(plant, matches, mode) {
   button.textContent = 'Controlla meteo e lunario';
   const output = document.createElement('p');
   output.setAttribute('role', 'status');
+  const initialAdvice = document.createElement('p');
   const notice = document.createElement('p');
   notice.textContent = 'Per il controllo inviamo a Open-Meteo Paese e città, poi le coordinate e la data. Basta il nome del comune.';
   const placeChoice = document.createElement('select');
@@ -140,6 +167,28 @@ function addDateCheck(plant, matches, mode) {
       placeChoice.append(option);
     });
   }
+  const chosenPlace = () => matches.length === 1 ? matches[0] : placeChoice.value && matches[Number(placeChoice.value)];
+  const windowFor = (place, today, method) => {
+    const frost = matches.length === 1 ? frostDates[normalize(country.value)]?.[normalize(place.name)] : undefined;
+    return localDates(plant, method, frost, new Date(today));
+  };
+  const suggestFirstDay = () => {
+    const place = chosenPlace();
+    day.value = '';
+    initialAdvice.textContent = '';
+    output.textContent = '';
+    if (!place) return;
+    const today = dateInZone(place.timezone);
+    const [start] = windowFor(place, today, work.value);
+    day.min = today;
+    day.value = start === undefined ? today : new Date(Math.max(start, Date.parse(today))).toISOString().slice(0, 10);
+    initialAdvice.textContent = start === undefined
+      ? 'Prima data da verificare: oggi. Per questa attività manca una finestra di coltivazione locale.'
+      : `Prima data orientativa da verificare: ${dateLabel(day.value)}.`;
+  };
+  work.onchange = suggestFirstDay;
+  placeChoice.onchange = suggestFirstDay;
+  suggestFirstDay();
   button.onclick = async () => {
     const date = day.value;
     const method = work.value;
@@ -151,7 +200,7 @@ function addDateCheck(plant, matches, mode) {
     output.textContent = 'Controllo la data…';
     button.disabled = true;
     try {
-      const place = matches.length === 1 ? matches[0] : placeChoice.value && matches[Number(placeChoice.value)];
+      const place = chosenPlace();
       if (!place) {
         output.textContent = 'Ci sono più comuni con questo nome. Scegli quello giusto e ripeti il controllo.';
         return;
@@ -161,30 +210,38 @@ function addDateCheck(plant, matches, mode) {
       const messages = [];
       if (daysAhead >= 0 && daysAhead <= 6) {
         try {
+          const end = new Date(Date.parse(today) + 6 * 86400000).toISOString().slice(0, 10);
           const weather = await readMeteo('https://api.open-meteo.com/v1/forecast',
-            {latitude:place.latitude, longitude:place.longitude, timezone:place.timezone, daily:'temperature_2m_min,temperature_2m_max', start_date:date, end_date:date}, signal);
+            {latitude:place.latitude, longitude:place.longitude, timezone:place.timezone, daily:'temperature_2m_min,temperature_2m_max', start_date:date, end_date:end}, signal);
           const min = weather.daily?.temperature_2m_min?.[0];
           const max = weather.daily?.temperature_2m_max?.[0];
           if (weather.daily?.time?.[0] !== date || !Number.isFinite(min) || !Number.isFinite(max)) throw new Error();
           messages.push(`${place.name}: minima ${min.toLocaleString('it')} °C, massima ${max.toLocaleString('it')} °C.`);
           if (method === 'semenzaio') messages.push('Per la semina al riparo, controlla la temperatura del terriccio.');
-          else if (min <= 0) messages.push('Rischio di gelo all’aperto.');
-          else if (method === 'trapianto' && plant.idFontePrincipale === 'tomato' && min < 10) messages.push('Notte fredda per trapiantare il pomodoro.');
+          const problem = weatherProblem(min, plant, method);
+          if (problem) {
+            messages.push(problem);
+            const [start, finish] = windowFor(place, today, method);
+            const alternative = weather.daily.time.find((candidate, i) => {
+              const time = Date.parse(candidate);
+              const candidateMin = weather.daily.temperature_2m_min[i];
+              return candidate > date && Number.isFinite(candidateMin) && !weatherProblem(candidateMin, plant, method)
+                && (start === undefined || (time >= start && time <= finish));
+            });
+            if (alternative) {
+              messages.push(`Prima alternativa secondo le minime previste: ${dateLabel(alternative)}. ${moonLabel(alternative, place.timezone)}`);
+            } else {
+              messages.push('Nella previsione disponibile non c’è un giorno alternativo con minime adatte. Ricontrolla quando si aggiorna.');
+            }
+          }
         } catch {
           messages.push('Previsione: N/D.');
         }
       } else {
         messages.push('Il meteo è consultabile per oggi e i prossimi sei giorni, nel fuso della città scelta.');
       }
-      if (date >= '2026-01-04' && date <= '2027-12-31') {
-        const phase = moonTransitions.map(([instant, label]) => [dateInZone(place.timezone, new Date(instant)), label])
-          .findLast(([transition]) => transition <= date);
-        if (phase) {
-          const [transition, label] = phase;
-          const name = transition === date ? (label === 'crescente' ? 'nuova' : 'piena') : label;
-          messages.push(`Lunario: luna ${name}.`);
-        }
-      }
+      const moon = moonLabel(date, place.timezone);
+      if (moon) messages.splice(1, 0, `Data scelta. ${moon}`);
       output.textContent = messages.join(' ');
     } catch {
       output.textContent = 'Ricerca del comune: N/D. Riprova tra poco.';
@@ -192,7 +249,7 @@ function addDateCheck(plant, matches, mode) {
       button.disabled = false;
     }
   };
-  section.append(heading, work, day, button, placeChoice, notice, output);
+  section.append(heading, placeChoice, work, initialAdvice, day, button, notice, output);
   answer.append(section);
 }
 

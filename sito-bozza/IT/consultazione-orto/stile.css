@@ -56,5 +56,7 @@ select:focus-visible{outline:3px solid #ac6322;outline-offset:3px}
 .ricerca-app .campo input,.ricerca-app select,.ricerca-app input[type=date]{background:#101416;color:#f0f3f4;border:1px solid #53656c;border-radius:.6rem;padding:.65rem .8rem;font:inherit;width:100%;max-width:32rem}
 .ricerca-app .campo{grid-template-columns:minmax(0,32rem) auto;justify-content:start}
 .ricerca-app .campo .aiuto{background:#253832;color:#fff;border:1px solid #607c71}
+.ricerca-app .campo .aiuto{display:none;position:static;grid-column:1/-1;width:auto}
+.ricerca-app .campo:has(.info[aria-expanded=true]) .aiuto{display:block}
 .ricerca-app .secondario{background:#243138;color:#f0f3f4}
 .ricerca-app .risposta button,.ricerca-app .risposta select,.ricerca-app .risposta input{margin:.25rem .4rem .5rem 0}
