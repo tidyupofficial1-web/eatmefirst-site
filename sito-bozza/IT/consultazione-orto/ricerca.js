@@ -15,9 +15,12 @@ const answer = document.querySelector('#risposta');
 const roseFilters = document.querySelector('#filtri-rose');
 const roseFields = ['rosa-tipo', 'rosa-colore', 'rosa-fioritura'].map(id => document.getElementById(id));
 const frostDates = {
-  italia: { bologna: '03-14', milano: '03-22' },
-  canada: { toronto: '04-20' },
-  giappone: { tokyo: '03-15' },
+  italia: {
+    bologna: { date: '03-14', latitude: 44.49, longitude: 11.34 },
+    milano: { date: '03-22', latitude: 45.46, longitude: 9.19 },
+  },
+  canada: { toronto: { date: '04-20', latitude: 43.65, longitude: -79.38 } },
+  giappone: { tokyo: { date: '03-15', latitude: 35.68, longitude: 139.65 } },
 };
 const activities = [
   ['diretta', 'Semina all’aperto'],
@@ -170,8 +173,9 @@ function addDateCheck(plant, matches, mode) {
   }
   const chosenPlace = () => matches.length === 1 ? matches[0] : placeChoice.value && matches[Number(placeChoice.value)];
   const windowFor = (place, today, method) => {
-    const frost = matches.length === 1 ? frostDates[normalize(country.value)]?.[normalize(place.name)] : undefined;
-    return localDates(plant, method, frost, new Date(today));
+    const frost = frostDates[normalize(country.value)]?.[normalize(place.name)];
+    const nearby = frost && Math.hypot(place.latitude - frost.latitude, place.longitude - frost.longitude) < 0.1;
+    return localDates(plant, method, nearby ? frost.date : undefined, new Date(today));
   };
   const suggestFirstDay = () => {
     ++weatherVersion;
@@ -237,10 +241,12 @@ function addDateCheck(plant, matches, mode) {
           messages.push(`${place.name}: minima ${min.toLocaleString('it')} °C, massima ${max.toLocaleString('it')} °C.`);
           if (method === 'semenzaio') messages.push('Per la semina al riparo, controlla la temperatura del terriccio.');
           problem = weatherProblem(min, plant, method);
-          suitableWeather = new Set(weather.daily.time.filter((candidate, i) => {
-            const candidateMin = weather.daily.temperature_2m_min[i];
-            return Number.isFinite(candidateMin) && !weatherProblem(candidateMin, plant, method);
-          }));
+          if (method !== 'semenzaio') {
+            suitableWeather = new Set(weather.daily.time.filter((candidate, i) => {
+              const candidateMin = weather.daily.temperature_2m_min[i];
+              return Number.isFinite(candidateMin) && !weatherProblem(candidateMin, plant, method);
+            }));
+          }
           if (problem) {
             messages.push(problem);
             messages.push(method === 'trapianto' ? 'Rimanda il trapianto all’aperto.' : 'Rimanda la semina all’aperto.');
@@ -267,7 +273,11 @@ function addDateCheck(plant, matches, mode) {
           next = candidate;
           break;
         }
-        if (next) messages.push(`Prima alternativa ${suitableWeather ? 'compatibile con le minime previste' : 'secondo il lunario, da verificare col meteo'}: ${dateLabel(next)}.`);
+        if (next) {
+          const basis = method === 'semenzaio' ? 'secondo il lunario, da verificare con la temperatura del terriccio'
+            : suitableWeather ? 'compatibile con le minime previste' : 'secondo il lunario, da verificare col meteo';
+          messages.push(`Prima alternativa ${basis}: ${dateLabel(next)}.`);
+        }
         else messages.push(suitableWeather ? 'Nessuna alternativa compatibile entro la previsione disponibile.' : 'Nessuna alternativa trovata nella finestra di coltivazione.');
       }
       if (request === weatherVersion) output.textContent = messages.join(' ');
@@ -294,7 +304,7 @@ function showPlant(plant) {
     answer.append(paragraph);
   };
   add(plant.specie);
-  const frost = frostDates[normalize(country.value)]?.[normalize(city.value)];
+  const frost = frostDates[normalize(country.value)]?.[normalize(city.value)]?.date;
   for (const [work, label] of activities) {
     const window = localWindow(plant, work, frost);
     const timing = timingText(plant, work);
