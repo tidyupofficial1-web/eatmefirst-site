@@ -243,7 +243,8 @@ function timingText(plant, work) {
   const [start, end] = rule.offsets;
   const at = day => day === 0 ? 'il giorno di riferimento'
     : `${Math.abs(day)} ${Math.abs(day) === 1 ? 'giorno' : 'giorni'} ${day < 0 ? 'prima' : 'dopo'}`;
-  const range = start === end ? at(start) : `da ${at(start)} a ${at(end)}`;
+  const range = start === end ? at(start)
+    : `${start === 0 ? 'dal giorno di riferimento' : `da ${at(start)}`} ${end === 0 ? 'al giorno di riferimento' : `a ${at(end)}`}`;
   return `Riferimento ${rule.source} rispetto all’ultima gelata primaverile: ${range}.`;
 }
 
@@ -981,6 +982,44 @@ async function update() {
   const plants = roseFilters.hidden || !(type || color || flowering) ? candidatesByName
     : candidatesByName.filter(({rosa}) => rosa && (!type || rosa.type === type)
       && (!color || rosa.color.includes(color)) && (!flowering || rosa.flowering === flowering));
+  if (!plants.length && ranked.length && (method || light || (!roseFilters.hidden && (type || color || flowering)))) {
+    count.textContent = 'La ricerca trova la coltura, ma nessuna voce corrisponde ai filtri scelti.';
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'secondario';
+    reset.textContent = 'Rimuovi i filtri e riprova';
+    reset.onclick = () => {
+      methodFilter.value = '';
+      lightFilter.value = '';
+      roseFields.forEach(field => { field.value = ''; });
+      selectedPlant = null;
+      update();
+    };
+    choices.append(reset);
+    return;
+  }
+  if (!plants.length && singular.length >= 2 && !requestedRose) {
+    const otherCategories = [...new Set(assortment.filter(plant => plant.categoria !== key
+      && Math.max(searchScore(plant, singular), searchScore(plant, normalized)) >= 3
+      && matchesFilters(plant, method, light)).map(plant => plant.categoria))];
+    if (otherCategories.length) {
+      count.textContent = 'La coltura compare in un’altra categoria.';
+      for (const other of otherCategories) {
+        const label = [...category.options].find(option => option.value === other)?.textContent;
+        const switchCategory = document.createElement('button');
+        switchCategory.type = 'button';
+        switchCategory.className = 'secondario';
+        switchCategory.textContent = `Cerca in ${label}`;
+        switchCategory.onclick = () => {
+          category.value = other;
+          category.dispatchEvent(new Event('input', {bubbles:true}));
+          update();
+        };
+        choices.append(switchCategory);
+      }
+      return;
+    }
+  }
   if (normalized && plants.length === 1) {
     count.textContent = '';
     showPlant(plants[0]);
