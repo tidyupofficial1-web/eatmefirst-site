@@ -272,7 +272,12 @@ function dateLabel(date) {
 }
 
 const tomatoTransplantMin = 10;
+const forecastDaysAhead = 3;
 const moonDaysByZone = new Map();
+
+function shiftDate(day, offset) {
+  return new Date(Date.parse(day) + offset * 86400000).toISOString().slice(0, 10);
+}
 
 function moonPeriod(date, zone) {
   if (date < '2026-01-04' || date > '2036-12-31') return;
@@ -284,9 +289,8 @@ function moonPeriod(date, zone) {
   if (index < 0) return;
   const [transition, label] = transitions[index];
   if (transition === date) return {phase:label === 'crescente' ? 'nuova' : 'piena', from:date, to:date};
-  const shift = (day, offset) => new Date(Date.parse(day) + offset * 86400000).toISOString().slice(0, 10);
   const next = transitions[index + 1]?.[0];
-  return {phase:label, from:shift(transition, 1), to:next ? shift(next, -1) : undefined};
+  return {phase:label, from:shiftDate(transition, 1), to:next ? shiftDate(next, -1) : undefined};
 }
 
 function moonPhase(date, zone) {
@@ -658,7 +662,9 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
         output.textContent = 'Scegli una data da oggi in poi, nel fuso della città scelta.';
         return;
       }
-      const messages = [`Data controllata: ${dateLabel(date)}.`];
+      const forecastEnd = shiftDate(today, forecastDaysAhead);
+      const forecastReminder = day => `Per il meteo, ricontrolla dal ${dateLabel(shiftDate(day, -forecastDaysAhead))}.`;
+      const messages = [`Data scelta: ${dateLabel(date)}.`];
       const [start, finish] = windowFor(today, method);
       if (start !== undefined && Date.parse(date) < start) {
         messages.push(`La data precede l’inizio della finestra orientativa, il ${dateLabel(new Date(start).toISOString().slice(0, 10))}.`);
@@ -672,11 +678,10 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
       if (phase) lunarPreview.hidden = true;
       let suitableWeather;
       let problem = '';
-      if (daysAhead >= 0 && daysAhead <= 6) {
+      if (daysAhead <= forecastDaysAhead) {
         try {
-          const end = new Date(Date.parse(today) + 6 * 86400000).toISOString().slice(0, 10);
           const weather = await readMeteo('https://api.open-meteo.com/v1/forecast',
-            {latitude:place.latitude, longitude:place.longitude, timezone:place.timezone, daily:'temperature_2m_min,temperature_2m_max', start_date:date, end_date:end}, signal);
+            {latitude:place.latitude, longitude:place.longitude, timezone:place.timezone, daily:'temperature_2m_min,temperature_2m_max', start_date:date, end_date:forecastEnd}, signal);
           const min = weather.daily?.temperature_2m_min?.[0];
           const max = weather.daily?.temperature_2m_max?.[0];
           if (weather.daily?.time?.[0] !== date || !Number.isFinite(min) || !Number.isFinite(max)) throw new Error();
@@ -699,7 +704,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
           messages.push('Previsione: N/D.');
         }
       } else {
-        messages.push('Il meteo è consultabile per oggi e i prossimi sei giorni, nel fuso della città scelta.');
+        messages.push(`La previsione per la data scelta non è ancora disponibile. ${forecastReminder(date)}`);
       }
       if (period) {
         messages.push(`Lunario: ${moonPeriodLabel(period)}.`);
@@ -710,7 +715,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
           : 'Manca una regola verificata per questa coltura e attività.');
       }
       if (problem || (phase && desiredMoon && phase !== desiredMoon)) {
-        const forecastLimit = Date.parse(today) + 6 * 86400000;
+        const forecastLimit = Date.parse(forecastEnd);
         const searchLimit = desiredMoon && phase ? Date.parse(date) + 35 * 86400000 : forecastLimit;
         const limit = Math.min(finish ?? searchLimit, searchLimit);
         let next;
@@ -729,15 +734,19 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
           break;
         }
         if (next) {
-          const basis = method === 'semenzaio' ? 'secondo il lunario, da verificare con la temperatura del terriccio'
-            : suitableWeather ? 'compatibile con le minime previste' : 'secondo il lunario, da verificare col meteo';
-          messages.push(`${finish === undefined ? 'Giorno da valutare' : 'Prima alternativa'} ${basis}: ${dateLabel(next)}.`);
+          if (method === 'semenzaio') {
+            messages.push(`Alternativa secondo il lunario: ${dateLabel(next)}. Verifica la temperatura del terriccio.`);
+          } else if (suitableWeather) {
+            messages.push(`Prima alternativa compatibile con le minime previste: ${dateLabel(next)}.`);
+          } else {
+            messages.push(`Alternativa secondo il lunario: ${dateLabel(next)}. ${next > forecastEnd ? forecastReminder(next) : 'La previsione è ancora da verificare.'}`);
+          }
         }
         else {
           messages.push(suitableWeather ? 'Nessuna alternativa compatibile entro la previsione disponibile.'
             : finish === undefined ? 'Nessuna alternativa trovata nei prossimi 35 giorni.'
             : 'Nessuna alternativa trovata nella finestra di coltivazione.');
-          if (nextLunar) messages.push(`Prossima data secondo il lunario: ${dateLabel(nextLunar)}. Il meteo per quel giorno è ancora da verificare.`);
+          if (nextLunar) messages.push(`Prossima data secondo il lunario: ${dateLabel(nextLunar)}. ${forecastReminder(nextLunar)}`);
         }
       }
       if (request === weatherVersion) {
