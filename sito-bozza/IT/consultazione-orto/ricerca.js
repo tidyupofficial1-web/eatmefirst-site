@@ -302,48 +302,6 @@ async function resolvePlaces(countryName, cityName, level = 'comune') {
   return [];
 }
 
-function frostAnchor(daily, latitude) {
-  const south = latitude < 0;
-  const years = new Map();
-  for (const [index, day] of (daily?.time || []).entries()) {
-    const min = daily.temperature_2m_min?.[index];
-    if (!Number.isFinite(min) || (Number(day.slice(5, 7)) >= 7) !== south) continue;
-    const year = day.slice(0, 4);
-    const record = years.get(year) || {count:0};
-    record.count++;
-    if (min <= 0) record.last = day.slice(5);
-    years.set(year, record);
-  }
-  const complete = [...years.values()].filter(year => year.count >= 175);
-  const frosts = complete.map(year => year.last).filter(Boolean).sort();
-  if (complete.length < 20) return {status:'insufficiente'};
-  if (!frosts.length) return {status:'assente'};
-  if (frosts.length / complete.length < 0.7) return {status:'saltuaria'};
-  return {status:'tipica', date:frosts[Math.floor(frosts.length / 2)]};
-}
-
-function tomatoSeason(daily) {
-  const counts = new Map();
-  for (const [index, day] of (daily?.time || []).entries()) {
-    const min = daily.temperature_2m_min?.[index];
-    if (!Number.isFinite(min)) continue;
-    const key = day.slice(5);
-    const count = counts.get(key) || {total:0, mild:0};
-    count.total++;
-    if (min >= tomatoTransplantMin) count.mild++;
-    counts.set(key, count);
-  }
-  if (counts.size < 365) return null;
-  const mild = new Set();
-  for (const [key, count] of counts) {
-    if (key === '02-29') continue;
-    if (count.total < 20) return null;
-    if (count.mild / count.total >= 0.7) mild.add(key);
-  }
-  if (mild.has('02-28') && mild.has('03-01')) mild.add('02-29');
-  return mild;
-}
-
 function nextTomatoWindow(today, mild) {
   const dayMs = 86400000;
   const first = Date.parse(today);
@@ -362,6 +320,7 @@ function nextTomatoWindow(today, mild) {
 }
 
 const climateStorageKey = 'ortofirst.clima.era5-land.1991-2020.v1';
+const sharedClimateEndpoint = document.querySelector('meta[name="ortofirst-climate-endpoint"]')?.content;
 
 function savedClimate() {
   try {
@@ -372,8 +331,37 @@ function savedClimate() {
   }
 }
 
-function climateResult({status, date, mild}) {
-  return {status, date, mildTomatoDays:mild === null ? null : new Set(mild)};
+function climateResult({status, date, mild, minimum70}) {
+  const mildTomatoDays = minimum70
+    ? new Set(Object.keys(minimum70).filter(day => minimum70[day] >= tomatoTransplantMin))
+    : Array.isArray(mild) ? new Set(mild) : null;
+  if (mildTomatoDays?.has('02-28') && mildTomatoDays.has('03-01')) mildTomatoDays.add('02-29');
+  return {status, date, mildTomatoDays};
+}
+
+async function loadClimate(latitude, longitude, timezone) {
+  if (sharedClimateEndpoint) {
+    const url = new URL(sharedClimateEndpoint, location.href);
+    for (const [name, value] of Object.entries({latitude, longitude, timezone})) url.searchParams.set(name, value);
+    const signal = AbortSignal.timeout(18000);
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const response = await fetch(url, {signal});
+      if (response.status !== 202) {
+        if (!response.ok) throw new Error('Archivio climatico non disponibile');
+        return response.json();
+      }
+      await new Promise(resolve => setTimeout(resolve, 1500));
+    }
+    throw new Error('Storico ancora in elaborazione');
+  }
+  const [data, {summarizeClimate}] = await Promise.all([
+    readMeteo('https://archive-api.open-meteo.com/v1/archive', {
+      latitude, longitude, timezone,
+      start_date:'1991-01-01', end_date:'2020-12-31', daily:'temperature_2m_min', models:'era5_land',
+    }, AbortSignal.timeout(15000)),
+    import('./clima-storico.mjs'),
+  ]);
+  return summarizeClimate(data.daily, latitude);
 }
 
 async function frostForPlace(place, useTomatoSeason = false) {
@@ -387,14 +375,8 @@ async function frostForPlace(place, useTomatoSeason = false) {
   if (saved) return climateResult(saved[1]);
   const known = frostDates[normalize(country.value)]?.[normalize(place.name)];
   if (!useTomatoSeason && known && Math.hypot(place.latitude - known.latitude, place.longitude - known.longitude) < 0.1) return {status:'tipica', date:known.date};
-  const request = readMeteo('https://archive-api.open-meteo.com/v1/archive', {
-    latitude:place.latitude, longitude:place.longitude, timezone:place.timezone,
-    start_date:'1991-01-01', end_date:'2020-12-31', daily:'temperature_2m_min', models:'era5_land',
-  }, AbortSignal.timeout(15000)).then(data => {
-    const frost = frostAnchor(data.daily, latitude);
-    const mild = tomatoSeason(data.daily);
-    const summary = {...frost, mild:mild === null ? null : [...mild]};
-    if (frost.status !== 'insufficiente' || mild !== null) {
+  const request = loadClimate(latitude, longitude, timezone).then(summary => {
+    if (summary.status !== 'insufficiente' || summary.minimum70 !== null) {
       try {
         const entries = savedClimate().filter(([id]) => id !== key);
         localStorage.setItem(climateStorageKey, JSON.stringify([[key, summary], ...entries].slice(0, 40)));
