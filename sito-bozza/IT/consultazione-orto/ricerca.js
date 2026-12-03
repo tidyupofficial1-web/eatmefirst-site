@@ -35,6 +35,11 @@ const placementCalendars = new Map([
 ]);
 const potatoSoilGuide = 'https://www.canr.msu.edu/uploads/files/potato2011.pdf';
 const mediterraneanPotatoCalendar = 'https://ecolotheque.montpellier3m.fr/sites/default/files/documents/Calendrier%20des%20cultures%20potag%C3%A8res.pdf';
+const rosemaryGuide = 'https://www.rhs.org.uk/herbs/rosemary/grow-your-own';
+const rosemaryAdvice = {
+  trapianto:'Messa a dimora: preferisci la primavera, quando il terreno comincia a scaldarsi. Scegli un posto soleggiato con terreno ben drenato.',
+  semenzaio:'Semina al riparo: la primavera è il periodo indicato.',
+};
 const regionalReferences = {
   IT: {
     provincia: {pavia: 'Pavia', milano: 'Milano', bologna: 'Bologna'},
@@ -61,6 +66,10 @@ const sourceActivities = {
 
 function plantActivities(plant, mode) {
   const available = new Map(activities.filter(([work]) => timingText(plant, work)));
+  if (plant.idFontePrincipale === 'rosemary') {
+    available.set('trapianto', 'Messa a dimora');
+    available.set('semenzaio', 'Semina al riparo');
+  }
   if (plant.idFontePrincipale === 'potato') available.delete('diretta');
   const source = sourceActivities[plant.datiPerFonte.openplantdb?.sow_method];
   if (source) available.set(...source);
@@ -80,7 +89,9 @@ function lightOptions(plant) {
 
 function matchesFilters(plant, method, light) {
   const sourceMethod = plant.datiPerFonte.openplantdb?.sow_method;
-  if (method && sourceMethod !== method && !(methodWorks[method] && timingText(plant, methodWorks[method]))) return false;
+  const work = methodWorks[method];
+  const advised = plant.idFontePrincipale === 'rosemary' && rosemaryAdvice[work];
+  if (method && sourceMethod !== method && !advised && !(work && timingText(plant, work))) return false;
   return !light || lightOptions(plant).includes(light);
 }
 const localTomatoGuides = {
@@ -487,10 +498,6 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     localTomatoWindow = undefined;
     if (!place) return;
     const today = dateInZone(place.timezone);
-    if (!applicable.length) {
-      initialAdvice.textContent = 'Per questa scheda manca un’attività verificata da controllare.';
-      return;
-    }
     if (mode === 'gelate') {
       localFrost = undefined;
       initialAdvice.textContent = 'Scegli una data per controllare il rischio di gelo all’aperto.';
@@ -500,7 +507,8 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     if (!timingText(plant, work.value)) {
       localFrost = undefined;
       const season = plantingSeason(plant, work.value);
-      initialAdvice.textContent = season
+      const advice = plant.idFontePrincipale === 'rosemary' ? rosemaryAdvice[work.value] : '';
+      initialAdvice.textContent = advice ? `${advice} Puoi controllare il meteo di un giorno scelto da te.` : season
         ? `Stagione indicata dalla fonte: ${season}. Puoi controllare il meteo di una data scelta da te.`
         : 'Il catalogo non indica un periodo per questo lavoro. Verifica le indicazioni della tua varietà sulla confezione o presso il vivaio. Puoi controllare il meteo di un giorno scelto da te.';
       allowDateChoice(today);
@@ -725,7 +733,15 @@ function showPlant(plant) {
     : available.find(([work]) => timingText(plant, work))?.[0] ?? available[0]?.[0];
   const dateAvailable = preferredWork && timingText(plant, preferredWork);
   const mode = question.value === 'scheda' && dateAvailable ? 'meteo' : question.value;
+  if (plant.idFontePrincipale === 'rosemary') {
+    Object.values(rosemaryAdvice).forEach(add);
+    const source = document.createElement('a');
+    source.href = rosemaryGuide;
+    source.textContent = 'Guida al rosmarino della Royal Horticultural Society';
+    answer.append(source);
+  }
   for (const [work, label] of available) {
+    if (plant.idFontePrincipale === 'rosemary' && rosemaryAdvice[work]) continue;
     if (mode === 'meteo' && work === preferredWork && timingText(plant, work)) continue;
     const window = localWindow(plant, work, frost);
     const timing = timingText(plant, work);
@@ -754,6 +770,10 @@ function showPlant(plant) {
   selectedPlant = plant;
   const version = ++selectionVersion;
   if (mode === 'scheda') return;
+  if (!plantActivities(plant, mode).length) {
+    add('Il catalogo non indica un lavoro per cui calcolare la data. Per scegliere il periodo, verifica la varietà sulla confezione o presso il vivaio.');
+    return;
+  }
   const pending = document.createElement('p');
   if (!countryCode(country.value)) {
     pending.textContent = 'Paese non riconosciuto. Controlla il nome nel primo campo.';
@@ -871,6 +891,7 @@ async function update() {
     : candidatesByName.filter(({rosa}) => rosa && (!type || rosa.type === type)
       && (!color || rosa.color.includes(color)) && (!flowering || rosa.flowering === flowering));
   if (normalized && plants.length === 1) {
+    count.textContent = '';
     showPlant(plants[0]);
     return;
   }
