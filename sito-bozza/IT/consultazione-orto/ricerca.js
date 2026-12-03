@@ -33,6 +33,22 @@ const regionalReferences = {
     provincia: {pavia: 'Pavia', milano: 'Milano', bologna: 'Bologna'},
     regione: {lombardia: 'Milano', 'emilia romagna': 'Bologna'},
   },
+  CA: {regione: {ontario: 'Toronto'}},
+  JP: {regione: {tokyo: 'Tokyo'}},
+  ZA: {regione: {'provincia del capo occidentale': 'Città del Capo'}},
+  AU: {regione: {tasmania: 'Hobart'}},
+};
+const localTomatoGuides = {
+  'ZA:citta del capo': {
+    text: 'Il Comune di Città del Capo pubblica un calendario orientativo di coltivazione. Consulta il calendario per i mesi indicati per il pomodoro.',
+    url: 'https://www.capetown.gov.za/family-and-home/personal-health/nutritional-health/what-to-grow-in-your-food-garden/',
+    label: 'Calendario del Comune di Città del Capo',
+  },
+  'AU:hobart': {
+    text: 'Per mettere a dimora il pomodoro, il Comune di Hobart indica un terreno tra 16 e 20 °C e consiglia di aspettare la fine del periodo delle ultime gelate e dei venti di ottobre.',
+    url: 'https://www.hobartcity.com.au/Council/News-and-publications/Hobart-News/Tomatoes-and-Show-Day-fact-or-fiction',
+    label: 'Indicazioni del Comune di Hobart',
+  },
 };
 const frostHistory = new Map();
 
@@ -258,6 +274,15 @@ function addDateCheck(plant, matches, mode) {
     day.min = today;
     if (start === undefined) {
       initialAdvice.textContent = 'Per questa attività manca una finestra di coltivazione verificata per il comune scelto.';
+      const guide = plant.idFontePrincipale === 'tomato' && work.value === 'trapianto'
+        ? localTomatoGuides[`${place.country_code}:${normalize(place.name)}`] : undefined;
+      if (guide) {
+        const link = document.createElement('a');
+        link.href = guide.url;
+        link.textContent = guide.label;
+        initialAdvice.textContent = `${guide.text} `;
+        initialAdvice.append(link);
+      }
       return;
     }
     if (Date.parse(today) > end) {
