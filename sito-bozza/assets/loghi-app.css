@@ -1,0 +1,7 @@
+.app-logo{display:inline-block;width:1.55em;height:1.55em;object-fit:contain;vertical-align:middle;margin-inline-end:.28em}
+.app-logo[src$=".svg"]{width:clamp(3.2rem,2.1em,5rem);height:clamp(3.2rem,2.1em,5rem)}
+.orto-logo{display:inline-block;width:7.8rem;height:2.1rem;object-fit:cover;vertical-align:middle}
+.orto-lingue{align-items:center;font-size:.92rem}
+.orto-lingue a[aria-current="page"]{font-weight:750}
+.orto-lingue a[data-in-preparazione]{opacity:.85}
+.orto-lingue p{flex-basis:100%;margin:0}

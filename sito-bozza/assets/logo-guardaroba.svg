@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <circle cx="48" cy="48" r="44" fill="#fff" stroke="#17392c" stroke-width="4"/>
+  <path d="M43 22a5 5 0 1 1 7 4c-2 1-2 2-2 4l16 9a2 2 0 0 1-1 4H33a2 2 0 0 1-1-4l16-9" fill="none" stroke="#17392c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M51 17c3-6 10-7 14-6-1 6-5 10-11 10z" fill="#398b21"/>
+  <text x="48" y="60" fill="#17392c" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700">Guardaroba</text>
+  <text x="48" y="77" fill="#32771d" text-anchor="middle" font-family="Arial,sans-serif" font-size="13" font-weight="700">di Eva</text>
+</svg>

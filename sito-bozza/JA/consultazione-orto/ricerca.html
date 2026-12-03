@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>栽培情報を検索 · OrtoFirst</title>
+<link rel="stylesheet" href="../../IT/consultazione-orto/stile.css">
+<script defer src="../../../js/accettazione-it.js?v=termini-20261201"></script>
+<script defer src="../../IT/consultazione-orto/accesso.js"></script>
+<script defer src="../../IT/consultazione-orto/assortimento.js"></script>
+<script defer src="../../IT/consultazione-orto/fasi-lunari.js"></script>
+<script defer src="../../IT/consultazione-orto/archivio-consultazione.js"></script>
+<script defer src="../../IT/consultazione-orto/nomi-locali.js"></script>
+<script defer src="../../IT/consultazione-orto/ricerca-ja.js"></script>
+<script defer src="../../IT/consultazione-orto/ricerca.js"></script>
+<script defer src="../../IT/consultazione-orto/aiuti.js"></script>
+<link rel="stylesheet" href="../../assets/loghi-app.css">
+<script defer src="../../IT/consultazione-orto/lingue.js"></script>
+</head>
+<body class="ricerca-app">
+<header><span class="marca"><img class="orto-logo" src="../../../IT/agenda-orto/logo-ortofirst.png" width="125" height="34" alt="OrtoFirst"></span><nav><a href="fonti.html">参照資料を見る</a></nav><nav class="orto-lingue" aria-label="検索の言語" data-avviso="この言語の検索ページは準備中です。"><a href="../../IT/consultazione-orto/ricerca.html" hreflang="it" lang="it">Italiano</a><a href="../../EN/consultazione-orto/ricerca.html" hreflang="en" lang="en">English</a><a href="../../FR/consultazione-orto/ricerca.html" hreflang="fr" lang="fr">Français</a><a href="../../DE/consultazione-orto/ricerca.html" hreflang="de" lang="de">Deutsch</a><a href="../../ES/consultazione-orto/ricerca.html" hreflang="es" lang="es">Español</a><a href="../../PT/consultazione-orto/ricerca.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a href="ricerca.html" hreflang="ja" lang="ja" aria-current="page">日本語</a><a href="../../AR/consultazione-orto/ricerca.html" hreflang="ar" lang="ar" dir="rtl">العربية</a><p role="status"></p></nav></header>
+<main>
+<img class="ricerca-copertina" src="../../AR/images/ortofirst-amman-garden.webp" width="1600" height="800" alt="アンマンの庭にある作業台に並ぶ苗、ハーブ、種の袋。">
+<h1>家庭菜園と庭の栽培情報を検索</h1>
+<p>入力欄は好きな順番で埋められます。「？」を押すと説明が開きます。</p>
+<section class="scheda" id="accesso-consultazione" hidden aria-labelledby="titolo-accesso">
+  <h2 id="titolo-accesso">ご利用の前に</h2>
+  <p>検索は無料です。入力フォームを開く前に、各アプリ共通の利用規約を読み、同意してください。</p>
+  <p><a class="link-condizioni" href="../../../JA/termini.html" target="_blank" rel="noopener">利用規約を読む <span>（新しいタブで開きます）</span></a></p>
+  <button type="button" id="accetta-consultazione">同意して検索を始める</button>
+  <p id="errore-accesso" role="status" data-messaggio="ブラウザーに同意を保存できませんでした。もう一度お試しください。"></p>
+</section>
+<form class="scheda" id="ricerca" hidden>
+  <div class="campo"><label for="paese">どの国で栽培しますか？</label>
+    <button class="info" type="button" aria-label="国の入力について" aria-controls="aiuto-paese" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-paese">ブラウザーの設定に国が含まれる場合は、その国を候補として表示します。いつでも変更できます。正しい市区町村を見つけるために、栽培する国を指定してください。</p>
+    <input id="paese" autocomplete="off" placeholder="国名を入力" required>
+  </div>
+  <div class="campo"><label for="citta">どこで栽培しますか？</label>
+    <button class="info" type="button" aria-label="栽培場所の入力について" aria-controls="aiuto-citta" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-citta">市区町村名や地区名を入力してください。地区が見つからない場合は、「地区名, 長野県」のように半角のカンマの後に都道府県や地域を追加します。メニューから都道府県や地域を選ぶこともできます。</p>
+    <select id="livello-localita" aria-label="場所の種類">
+      <option value="comune">市区町村</option><option value="provincia">都道府県</option><option value="regione">地域</option>
+    </select>
+    <input id="citta" autocomplete="off" placeholder="市区町村名を入力" required>
+  </div>
+  <div class="campo"><label for="categoria">何を育てますか？</label>
+    <button class="info" type="button" aria-label="カテゴリーの選び方" aria-controls="aiuto-categoria" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-categoria">野菜・豆類、ハーブ、花、果樹から選びます。どれにも当てはまらないときは「その他の植物」をお試しください。</p>
+    <select id="categoria" required>
+      <option value="">カテゴリーを選ぶ</option><option value="ortaggi">野菜・豆類</option>
+      <option value="aromatiche">ハーブ</option><option value="fiori">花</option>
+      <option value="piante_da_frutto">果樹</option>
+      <option value="altre">その他の植物</option>
+    </select>
+  </div>
+  <div class="campo"><label for="pianta">植物の名前は？</label>
+    <button class="info" type="button" aria-label="植物名の入力について" aria-controls="aiuto-pianta" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-pianta">カタログ全体を検索するには、一般名または学名を2文字以上入力してください。空欄のまま検索すると、主な植物の栽培情報が表示されます。</p>
+    <input id="pianta" autocomplete="off" placeholder="一般名または学名">
+  </div>
+  <div class="campo"><label for="domanda">何を知りたいですか？</label>
+    <button class="info" type="button" aria-label="調べたい内容の選び方" aria-controls="aiuto-domanda" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-domanda">カタログと地域のデータから推定できるときは、次の栽培適期を表示します。日付や霜のリスクを確認する際は、選んだ市区町村のデータを使います。</p>
+    <select id="domanda">
+      <option value="scheda">栽培の目安</option>
+      <option value="meteo">種まき・植え付けの天気予報</option>
+      <option value="gelate">指定日の霜のリスク</option>
+    </select>
+  </div>
+  <details class="filtri-avanzati">
+    <summary>検索を絞り込む</summary>
+    <p>絞り込みにはカタログに記載された特徴を使います。栽培する場所の条件は、検索結果の栽培情報で確認できます。</p>
+    <div class="filtri-coltura">
+      <label>どの方法で育てますか？
+        <select id="filtro-metodo">
+          <option value="">指定なし</option>
+          <option value="direct">屋外で種をまく</option><option value="indoor-start">保護された場所で種をまく</option>
+          <option value="transplant">苗の植え付け・定植</option><option value="bulb">球根</option>
+          <option value="tuber">種いも</option><option value="cutting">挿し木</option><option value="division">株分け</option>
+        </select>
+      </label>
+      <label>日当たりはどうですか？
+        <select id="filtro-luce"><option value="">指定なし</option><option value="full">日なた</option><option value="partial">半日陰</option><option value="shade">日陰</option></select>
+      </label>
+    </div>
+  </details>
+  <fieldset id="filtri-rose" class="filtri-rose" hidden>
+    <legend>バラの品種を絞り込む</legend>
+    <label>樹形 <select id="rosa-tipo"><option value="">指定なし</option><option value="rampicante">つる性</option><option value="arbustiva">木立性</option><option value="miniatura">ミニバラ</option></select></label>
+    <label>花の色 <select id="rosa-colore"><option value="">指定なし</option><option value="bianco">白</option><option value="rosa">ピンク</option><option value="rosso">赤</option><option value="giallo">黄</option><option value="arancio">オレンジ・アプリコット</option><option value="viola">紫</option></select></label>
+    <label>咲き方 <select id="rosa-fioritura"><option value="">指定なし</option><option value="rifiorente">繰り返し咲く</option><option value="unica">一季咲き</option></select></label>
+  </fieldset>
+  <button type="submit">検索結果を見る</button>
+  <p id="conteggio" class="finale" aria-live="polite"></p>
+  <div class="opzioni" id="risultati"></div>
+  <div id="risposta" aria-live="polite"></div>
+</form>
+</main>
+</body>
+</html>

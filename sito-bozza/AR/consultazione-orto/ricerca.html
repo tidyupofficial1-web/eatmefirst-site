@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ابحث عن نبات · OrtoFirst</title>
+<link rel="stylesheet" href="../../IT/consultazione-orto/stile.css">
+<script defer src="../../../js/accettazione-it.js?v=termini-20261201"></script>
+<script defer src="../../IT/consultazione-orto/accesso.js"></script>
+<script defer src="../../IT/consultazione-orto/assortimento.js"></script>
+<script defer src="../../IT/consultazione-orto/fasi-lunari.js"></script>
+<script defer src="../../IT/consultazione-orto/archivio-consultazione.js"></script>
+<script defer src="../../IT/consultazione-orto/nomi-locali.js"></script>
+<script defer src="../../IT/consultazione-orto/ricerca-ar.js"></script>
+<script defer src="../../IT/consultazione-orto/ricerca.js"></script>
+<script defer src="../../IT/consultazione-orto/aiuti.js"></script>
+<link rel="stylesheet" href="../../assets/loghi-app.css">
+<script defer src="../../IT/consultazione-orto/lingue.js"></script>
+</head>
+<body class="ricerca-app">
+<header><span class="marca"><img class="orto-logo" src="../../../IT/agenda-orto/logo-ortofirst.png" width="125" height="34" alt="OrtoFirst"></span><nav><a href="fonti.html">اطّلع على المصادر</a></nav><nav class="orto-lingue" aria-label="لغة البحث" data-avviso="صفحة البحث بهذه اللغة قيد الإعداد."><a href="../../IT/consultazione-orto/ricerca.html" hreflang="it" lang="it">Italiano</a><a href="../../EN/consultazione-orto/ricerca.html" hreflang="en" lang="en">English</a><a href="../../FR/consultazione-orto/ricerca.html" hreflang="fr" lang="fr">Français</a><a href="../../DE/consultazione-orto/ricerca.html" hreflang="de" lang="de">Deutsch</a><a href="../../ES/consultazione-orto/ricerca.html" hreflang="es" lang="es">Español</a><a href="../../PT/consultazione-orto/ricerca.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a href="../../JA/consultazione-orto/ricerca.html" hreflang="ja" lang="ja">日本語</a><a href="ricerca.html" hreflang="ar" lang="ar" dir="rtl" aria-current="page">العربية</a><p role="status"></p></nav></header>
+<main>
+<img class="ricerca-copertina" src="../../AR/images/ortofirst-amman-garden.webp" width="1600" height="800" alt="شتلات وأعشاب عطرية وأكياس بذور على طاولة عمل في حديقة في عمّان.">
+<h1>ابحث عن إرشادات الزراعة في البستان والحديقة</h1>
+<p>املأ الحقول بالترتيب الذي تفضّله. اضغط على «؟» لعرض المساعدة.</p>
+<section class="scheda" id="accesso-consultazione" hidden aria-labelledby="titolo-accesso">
+  <h2 id="titolo-accesso">قبل البدء</h2>
+  <p>البحث مجاني. قبل فتح النموذج، اقرأ شروط الاستخدام المشتركة بين التطبيقات ووافق عليها.</p>
+  <p><a class="link-condizioni" href="../../../AR/termini.html" target="_blank" rel="noopener">اقرأ شروط الاستخدام <span>(تُفتح في تبويب جديد)</span></a></p>
+  <button type="button" id="accetta-consultazione">أوافق وأبدأ البحث</button>
+  <p id="errore-accesso" role="status" data-messaggio="تعذّر حفظ موافقتك في المتصفح. حاول مرة أخرى."></p>
+</section>
+<form class="scheda" id="ricerca" hidden>
+  <div class="campo"><label for="paese">في أي بلد تزرع؟</label>
+    <button class="info" type="button" aria-label="مساعدة في تحديد البلد" aria-controls="aiuto-paese" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-paese">إذا كانت إعدادات متصفحك تحدد بلدًا، فسنعرضه هنا ويمكنك تغييره في أي وقت. حدّد البلد الذي تزرع فيه كي نجد البلدة الصحيحة.</p>
+    <input id="paese" autocomplete="off" placeholder="أدخل اسم البلد" required>
+  </div>
+  <div class="campo"><label for="citta">أين تزرع؟</label>
+    <button class="info" type="button" aria-label="مساعدة في تحديد مكان الزراعة" aria-controls="aiuto-citta" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-citta">أدخل اسم المدينة أو البلدة أو القرية. إذا لم تجد القرية، أضف اسم المحافظة أو المنطقة بعد فاصلة، مثل «اسم القرية, عمّان». يمكنك أيضًا اختيار المحافظة أو المنطقة من القائمة.</p>
+    <select id="livello-localita" aria-label="نوع المكان">
+      <option value="comune">مدينة أو بلدة</option><option value="provincia">محافظة</option><option value="regione">منطقة</option>
+    </select>
+    <input id="citta" autocomplete="off" placeholder="أدخل اسم المدينة أو البلدة" required>
+  </div>
+  <div class="campo"><label for="categoria">ما الذي تزرعه؟</label>
+    <button class="info" type="button" aria-label="مساعدة في اختيار الفئة" aria-controls="aiuto-categoria" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-categoria">اختر الخضراوات والبقول أو الأعشاب العطرية أو الأزهار أو نباتات الفاكهة. إذا لم ينتمِ النبات إلى هذه الفئات، فجرّب «محاصيل أخرى».</p>
+    <select id="categoria" required>
+      <option value="">اختر فئة</option><option value="ortaggi">خضراوات وبقول</option>
+      <option value="aromatiche">أعشاب عطرية</option><option value="fiori">أزهار</option>
+      <option value="piante_da_frutto">نباتات الفاكهة</option>
+      <option value="altre">محاصيل أخرى</option>
+    </select>
+  </div>
+  <div class="campo"><label for="pianta">ما اسم النبات؟</label>
+    <button class="info" type="button" aria-label="مساعدة في كتابة اسم النبات" aria-controls="aiuto-pianta" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-pianta">أدخل حرفين على الأقل للبحث في الكتالوجات الكاملة. يمكنك كتابة الاسم الشائع أو العلمي. اترك الحقل فارغًا لرؤية البطاقات المختارة.</p>
+    <input id="pianta" autocomplete="off" placeholder="الاسم الشائع أو العلمي">
+  </div>
+  <div class="campo"><label for="domanda">ماذا تريد أن تعرف؟</label>
+    <button class="info" type="button" aria-label="مساعدة في اختيار نوع الاستعلام" aria-controls="aiuto-domanda" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-domanda">تعرض البطاقة أقرب فترة للزراعة عندما يمكن تقديرها من الكتالوج والبيانات المحلية. نستخدم بيانات البلدة المختارة للتحقق من تاريخ محدد أو من احتمال الصقيع.</p>
+    <select id="domanda">
+      <option value="scheda">إرشادات الزراعة</option>
+      <option value="meteo">توقعات الطقس للبذر أو نقل الشتلات</option>
+      <option value="gelate">احتمال الصقيع في تاريخ محدد</option>
+    </select>
+  </div>
+  <details class="filtri-avanzati">
+    <summary>تضييق نطاق البحث</summary>
+    <p>تستند عوامل التصفية إلى الصفات المذكورة في الكتالوجات. يمكنك التحقق من ظروف منطقتك في بطاقة النبات.</p>
+    <div class="filtri-coltura">
+      <label>ما طريقة الزراعة؟
+        <select id="filtro-metodo">
+          <option value="">أي طريقة</option>
+          <option value="direct">البذر في الهواء الطلق</option><option value="indoor-start">البذر في مكان محمي</option>
+          <option value="transplant">نقل الشتلات أو الغرس في المكان الدائم</option><option value="bulb">أبصال</option>
+          <option value="tuber">درنات</option><option value="cutting">عُقل</option><option value="division">تقسيم النبتة</option>
+        </select>
+      </label>
+      <label>كم يتعرّض المكان للضوء؟
+        <select id="filtro-luce"><option value="">أي مستوى من الإضاءة</option><option value="full">شمس مباشرة</option><option value="partial">ظل جزئي</option><option value="shade">ظل</option></select>
+      </label>
+    </div>
+  </details>
+  <fieldset id="filtri-rose" class="filtri-rose" hidden>
+    <legend>تضييق البحث عن أصناف الورد</legend>
+    <label>طريقة النمو <select id="rosa-tipo"><option value="">الكل</option><option value="rampicante">متسلق</option><option value="arbustiva">شجيري</option><option value="miniatura">قزمي</option></select></label>
+    <label>اللون <select id="rosa-colore"><option value="">الكل</option><option value="bianco">أبيض</option><option value="rosa">وردي</option><option value="rosso">أحمر</option><option value="giallo">أصفر</option><option value="arancio">برتقالي أو مشمشي</option><option value="viola">بنفسجي</option></select></label>
+    <label>الإزهار <select id="rosa-fioritura"><option value="">الكل</option><option value="rifiorente">متكرر الإزهار</option><option value="unica">إزهار مرة واحدة</option></select></label>
+  </fieldset>
+  <button type="submit">عرض النتائج</button>
+  <p id="conteggio" class="finale" aria-live="polite"></p>
+  <div class="opzioni" id="risultati"></div>
+  <div id="risposta" aria-live="polite"></div>
+</form>
+</main>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Buscar uma planta · OrtoFirst</title>
+<link rel="stylesheet" href="../../IT/consultazione-orto/stile.css">
+<script defer src="../../../js/accettazione-it.js?v=termini-20261201"></script>
+<script defer src="../../IT/consultazione-orto/accesso.js"></script>
+<script defer src="../../IT/consultazione-orto/assortimento.js"></script>
+<script defer src="../../IT/consultazione-orto/fasi-lunari.js"></script>
+<script defer src="../../IT/consultazione-orto/archivio-consultazione.js"></script>
+<script defer src="../../IT/consultazione-orto/nomi-locali.js"></script>
+<script defer src="../../IT/consultazione-orto/ricerca-pt.js"></script>
+<script defer src="../../IT/consultazione-orto/ricerca.js"></script>
+<script defer src="../../IT/consultazione-orto/aiuti.js"></script>
+<link rel="stylesheet" href="../../assets/loghi-app.css">
+<script defer src="../../IT/consultazione-orto/lingue.js"></script>
+</head>
+<body class="ricerca-app">
+<header><span class="marca"><img class="orto-logo" src="../../../IT/agenda-orto/logo-ortofirst.png" width="125" height="34" alt="OrtoFirst"></span><nav><a href="fonti.html">Consulte nossas fontes</a></nav><nav class="orto-lingue" aria-label="Idioma da consulta" data-avviso="A busca neste idioma está em preparação."><a href="../../IT/consultazione-orto/ricerca.html" hreflang="it" lang="it">Italiano</a><a href="../../EN/consultazione-orto/ricerca.html" hreflang="en" lang="en">English</a><a href="../../FR/consultazione-orto/ricerca.html" hreflang="fr" lang="fr">Français</a><a href="../../DE/consultazione-orto/ricerca.html" hreflang="de" lang="de">Deutsch</a><a href="../../ES/consultazione-orto/ricerca.html" hreflang="es" lang="es">Español</a><a href="ricerca.html" hreflang="pt-BR" lang="pt-BR" aria-current="page">Português (Brasil)</a><a href="../../JA/consultazione-orto/ricerca.html" hreflang="ja" lang="ja">日本語</a><a href="../../AR/consultazione-orto/ricerca.html" hreflang="ar" lang="ar" dir="rtl">العربية</a><p role="status"></p></nav></header>
+<main>
+<img class="ricerca-copertina" src="../../AR/images/ortofirst-amman-garden.webp" width="1600" height="800" alt="Mudas, ervas aromáticas e envelopes de sementes em uma mesa de trabalho em uma horta em Amã.">
+<h1>Busque orientações para a horta e o jardim</h1>
+<p>Preencha os campos na ordem que preferir. Use o botão «?» para abrir a ajuda.</p>
+<section class="scheda" id="accesso-consultazione" hidden aria-labelledby="titolo-accesso">
+  <h2 id="titolo-accesso">Antes de começar</h2>
+  <p>A consulta é gratuita. Antes de abrir o formulário, leia e aceite os termos de uso comuns aos aplicativos.</p>
+  <p><a class="link-condizioni" href="../../../PT/termini.html" target="_blank" rel="noopener">Leia os termos de uso <span>(abre em uma nova aba)</span></a></p>
+  <button type="button" id="accetta-consultazione">Aceito e inicio a consulta</button>
+  <p id="errore-accesso" role="status" data-messaggio="Não foi possível salvar sua aceitação no navegador. Tente novamente."></p>
+</section>
+<form class="scheda" id="ricerca" hidden>
+  <div class="campo"><label for="paese">Em que país você cultiva?</label>
+    <button class="info" type="button" aria-label="Ajuda para escolher o país" aria-controls="aiuto-paese" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-paese">Se o navegador indicar um país, sugerimos esse país aqui. Você pode alterá-lo a qualquer momento. Indique o país onde você cultiva para encontrarmos o município correto.</p>
+    <input id="paese" autocomplete="off" placeholder="Digite o nome do país" required>
+  </div>
+  <div class="campo"><label for="citta">Onde você cultiva?</label>
+    <button class="info" type="button" aria-label="Ajuda para informar o local" aria-controls="aiuto-citta" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-citta">Digite o município ou o distrito. Se o distrito não aparecer, acrescente a província, o estado ou a região após uma vírgula, por exemplo «nome do distrito, Minas Gerais». Você também pode escolher Província ou estado, ou Região no menu.</p>
+    <select id="livello-localita" aria-label="Tipo de localidade">
+      <option value="comune">Município</option><option value="provincia">Província ou estado</option><option value="regione">Região</option>
+    </select>
+    <input id="citta" autocomplete="off" placeholder="Digite o nome do município" required>
+  </div>
+  <div class="campo"><label for="categoria">O que você cultiva?</label>
+    <button class="info" type="button" aria-label="Ajuda para escolher a categoria" aria-controls="aiuto-categoria" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-categoria">Escolha hortaliças e leguminosas, ervas aromáticas, flores ou frutíferas. Para plantas que não se encaixam nesses grupos, tente «Outras culturas».</p>
+    <select id="categoria" required>
+      <option value="">Escolha uma categoria</option><option value="ortaggi">Hortaliças e leguminosas</option>
+      <option value="aromatiche">Ervas aromáticas</option><option value="fiori">Flores</option>
+      <option value="piante_da_frutto">Frutíferas</option>
+      <option value="altre">Outras culturas</option>
+    </select>
+  </div>
+  <div class="campo"><label for="pianta">Qual planta você procura?</label>
+    <button class="info" type="button" aria-label="Ajuda para buscar pelo nome da planta" aria-controls="aiuto-pianta" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-pianta">Digite pelo menos dois caracteres para buscar nos catálogos completos. Use o nome popular ou botânico. Deixe o campo em branco para ver as fichas em destaque.</p>
+    <input id="pianta" autocomplete="off" placeholder="Nome popular ou botânico">
+  </div>
+  <div class="campo"><label for="domanda">O que você quer saber?</label>
+    <button class="info" type="button" aria-label="Ajuda para escolher o tipo de consulta" aria-controls="aiuto-domanda" aria-expanded="false">?</button>
+    <p class="aiuto" id="aiuto-domanda">A ficha mostra o próximo período de cultivo quando os catálogos e os dados locais permitem uma estimativa. Para verificar uma data ou o risco de geada, usamos o município selecionado.</p>
+    <select id="domanda">
+      <option value="scheda">Orientações de cultivo</option>
+      <option value="meteo">Previsão para semear ou transplantar</option>
+      <option value="gelate">Risco de geada em uma data</option>
+    </select>
+  </div>
+  <details class="filtri-avanzati">
+    <summary>Refinar a busca</summary>
+    <p>Os filtros usam as características dos catálogos. Você pode verificar as condições da sua localidade na ficha da planta.</p>
+    <div class="filtri-coltura">
+      <label>Como você quer cultivar?
+        <select id="filtro-metodo">
+          <option value="">Qualquer método</option>
+          <option value="direct">Semeadura ao ar livre</option><option value="indoor-start">Semeadura em local protegido</option>
+          <option value="transplant">Transplante ou plantio definitivo</option><option value="bulb">Bulbos</option>
+          <option value="tuber">Tubérculos</option><option value="cutting">Estacas</option><option value="division">Divisão</option>
+        </select>
+      </label>
+      <label>Quanta luz o local recebe?
+        <select id="filtro-luce"><option value="">Qualquer exposição</option><option value="full">Sol pleno</option><option value="partial">Meia-sombra</option><option value="shade">Sombra</option></select>
+      </label>
+    </div>
+  </details>
+  <fieldset id="filtri-rose" class="filtri-rose" hidden>
+    <legend>Refinar a busca por roseiras</legend>
+    <label>Tipo de crescimento <select id="rosa-tipo"><option value="">Todos</option><option value="rampicante">Trepadeiras</option><option value="arbustiva">Arbustivas</option><option value="miniatura">Minirrosas</option></select></label>
+    <label>Cor <select id="rosa-colore"><option value="">Todos</option><option value="bianco">Branca</option><option value="rosa">Rosa</option><option value="rosso">Vermelha</option><option value="giallo">Amarela</option><option value="arancio">Laranja ou damasco</option><option value="viola">Roxa</option></select></label>
+    <label>Floração <select id="rosa-fioritura"><option value="">Todas</option><option value="rifiorente">Floração recorrente</option><option value="unica">Floração única</option></select></label>
+  </fieldset>
+  <button type="submit">Mostrar a resposta</button>
+  <p id="conteggio" class="finale" aria-live="polite"></p>
+  <div class="opzioni" id="risultati"></div>
+  <div id="risposta" aria-live="polite"></div>
+</form>
+</main>
+</body>
+</html>

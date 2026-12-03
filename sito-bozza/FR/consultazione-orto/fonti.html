@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sources et licences · OrtoFirst</title>
+<link rel="stylesheet" href="../../IT/consultazione-orto/stile.css">
+<link rel="stylesheet" href="../../assets/loghi-app.css">
+</head>
+<body>
+<header><span class="marca"><img class="orto-logo" src="../../../IT/agenda-orto/logo-ortofirst.png" width="125" height="34" alt="OrtoFirst"></span><nav><a href="../guida-ortofirst.html">Guide OrtoFirst</a><a href="ricerca.html">Retour à la recherche</a></nav></header>
+<main>
+<h1>Sources et licences</h1>
+<p>Vous trouverez ici les catalogues utilisés pour les fiches et les références consultées pour les prévisions, l’historique météo et le calendrier lunaire.</p>
+<img class="fonti-copertina" src="../../IT/consultazione-orto/vegetable-garden-planning.png" width="1536" height="1024" alt="Un jardinier mesure la température du sol au thermomètre à côté des jeunes plants.">
+<h2>Catalogues réutilisables</h2>
+<p>La recherche indexe les 153 fiches de GardenTrack et les 42 743 entrées d’OpenPlantDB. Pour les entrées importées, elle affiche les données de culture disponibles dans les champs retenus par OrtoFirst. De nombreux noms d’origine sont en anglais. Vous pouvez aussi effectuer une recherche par nom botanique.</p>
+<ul>
+<li>Le <a href="https://gardentrack.app/data/plant-database/">catalogue de plantes GardenTrack</a> s’appuie sur des publications d’universités américaines et est distribué sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>. Nous avons adapté les informations sur la tomate, la laitue à couper et le haricot nain, puis nous les avons combinées avec l’historique météo pour estimer les dates printanières.</li>
+<li><a href="https://github.com/cwfrazier1/openplantdb">OpenPlantDB</a> est une archive sous licence <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.fr">CC0</a>. Nous affichons la saison de référence lorsqu’elle est indiquée pour le travail choisi. Nous pouvons estimer une période locale si l’archive donne un intervalle par rapport à la dernière gelée et si l’historique local permet d’estimer cette dernière. Pour les semis, nous convertissons en degrés Celsius les températures indicatives du substrat disponibles dans l’archive.</li>
+</ul>
+<h2>Météo, calendrier lunaire et références de culture</h2>
+<p>Pour le romarin, la <a href="https://www.rhs.org.uk/herbs/rosemary/grow-your-own">Royal Horticultural Society</a> recommande le printemps pour les semis sous abri et pour la plantation, lorsque le sol commence à se réchauffer.</p>
+<p>Lorsque la date habituelle de la dernière gelée ne peut être estimée pour la pomme de terre à Marseille, nous indiquons février comme repère régional pour la plantation des tubercules, d’après le <a href="https://ecolotheque.montpellier3m.fr/sites/default/files/documents/Calendrier%20des%20cultures%20potag%C3%A8res.pdf">calendrier méditerranéen de Montpellier</a>. Le <a href="https://www.canr.msu.edu/uploads/files/potato2011.pdf">guide de Michigan State University Extension</a> indique qu’une plantation dans un sol à moins d’environ 7 °C augmente le risque de pourriture.</p>
+<p>La période printanière de la pomme de terre concerne la plantation des tubercules. L’intervalle d’OpenPlantDB concorde avec les indications de l’<a href="https://www.uvm.edu/extension/news/growing-potatoes">University of Vermont Extension</a>. L’estimation varie selon l’historique de la localité.</p>
+<p>Pour le chou de Milan, nous utilisons la période indicative de repiquage printanier donnée pour les choux par l’<a href="https://extension.usu.edu/yardandgarden/research/cabbage-in-the-garden">Utah State University Extension</a>. L’estimation varie selon l’historique local et reste indicative pour chaque variété.</p>
+<p>Le calendrier lunaire s’appuie sur des phases lunaires enregistrées jusqu’en 2036 et sur des indications traditionnelles classées par plante et par travail. Nous indiquons la source de chaque règle. Le recours aux phases lunaires est facultatif et la vérification d’une date tient compte des conditions locales.</p>
+<p>L’archive climatique contient des résumés pour Pavie, Toronto, Tokyo, Le Cap et Hobart issus d’Open-Meteo et d’ERA5-Land sur la période 1991–2020. Nous conservons les résultats sur les gelées et les jours compatibles avec le seuil historique de la tomate. Pour les autres lieux, le navigateur peut conserver jusqu’à 40 résumés obtenus à la demande sur l’appareil utilisé.</p>
+<p>Les localités ajoutées à l’archive Git, à commencer par Londres, disposent d’un résumé commun à tous les visiteurs. Pour chaque jour, le profil indique la température minimale atteinte dans au moins 70 % des années disponibles. Les prévisions restent consultées en direct.</p>
+<p>Pour repiquer les tomates en plein air, OrtoFirst recherche la prochaine période où les températures nocturnes minimales ont généralement été douces. Sur la période 1991–2020, un jour du calendrier est considéré comme doux si la minimale a atteint au moins 10 °C sept années sur dix. OrtoFirst cherche une série d’au moins une semaine où, pour chaque date, au moins 12 des 14 jours suivants répondent à ce critère. On obtient une estimation indicative. Pour le jour choisi, la prévision disponible compte aussi.</p>
+<p>Pour repiquer la tomate à Hobart, la version d’essai propose les <a href="https://www.hobartcity.com.au/Council/News-and-publications/Hobart-News/Tomatoes-and-Show-Day-fact-or-fiction">conseils de la ville de Hobart</a> lorsqu’il manque une date habituelle de dernière gelée pour le lieu choisi.</p>
+<p>Pour les communes sans repère déjà calculé, OrtoFirst utilise les minimales historiques d’ERA5-Land entre 1991 et 2020. Une date habituelle est calculée uniquement si la série couvre au moins vingt ans et si le gel revient au moins sept années sur dix pendant le semestre retenu. Pour un département, une province ou une région disponible, la commune de référence est indiquée.</p>
+<ul>
+<li>L’<a href="https://techdocs.gbif.org/en/openapi/v1/species">API des espèces du GBIF</a> a servi à vérifier les noms botaniques du premier échantillon.</li>
+<li>La <a href="https://www.capetown.gov.za/family-and-home/greener-living/green-gardening-and-eating/what-to-grow-in-your-food-garden/">ville du Cap</a> fournit le calendrier local de culture.</li>
+<li><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather</a> fournit les minimales historiques d’ERA5-Land pour 1991–2020. Pour les quatre points de référence, nous avons calculé le dernier jour où la minimale était de 0 °C ou moins.</li>
+<li>Pour le repiquage de la tomate, la version d’essai compare les moyennes mensuelles des minimales au seuil indicatif de 10 °C et utilise une marge supplémentaire de 2 °C pour distinguer les mois les plus doux. L’échantillon du Cap utilise les observations de 1991–2020 du South African Weather Service, reproduites dans le <a href="https://capewinelands.aero/wp-content/uploads/Annexure-22-Major-Hazard-Installation-Risk-Assessment.pdf#page=34">tableau 2-2 du rapport aéroportuaire</a>. Le bouton d’analyse utilise ERA5-Land sur la période 2015–2024.</li>
+<li>L’<a href="https://open-meteo.com/en/docs#best_match">API de prévisions d’Open-Meteo</a> fournit les prévisions de la <a href="../../IT/consultazione-orto/index.html" hreflang="it">version d’essai du potager (en italien)</a>.</li>
+<li><a href="https://www.geonames.org/">GeoNames</a> fournit les communes proposées, leurs coordonnées, leur altitude et les divisions administratives. Nous avons réduit et réparti par pays les fichiers cities500, admin1CodesASCII et admin2Codes du <a href="https://download.geonames.org/export/dump/">catalogue téléchargeable</a>, distribués sous licence <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>.</li>
+<li>L’<a href="https://aa.usno.navy.mil/data/MoonPhases">Observatoire naval des États-Unis</a> fournit les heures de nouvelle et de pleine lune. <a href="https://www.inorto.org/coltivare/semine-e-trapianti/quando-seminare-gli-ortaggi-secondo-la-luna/">InOrto</a> documente la tradition du semis reprise dans le calendrier lunaire.</li>
+<li>L’<a href="https://www.extension.umd.edu/resource/planting-vegetable-transplants">University of Maryland Extension</a> fournit le seuil indicatif de froid pour les plants de tomates. <a href="https://content.ces.ncsu.edu/lettuce">NC State Extension</a> documente la sensibilité de la laitue à la chaleur.</li>
+<li>L’<a href="https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-in-minnesota/growing-lettuce-endive-and-radicchio">University of Minnesota Extension</a> et <a href="https://cals.cornell.edu/school-integrative-plant-science/school-sections/horticulture-section/outreach-and-extension/pandemic-vegetable-gardening/pandemic-vegetable-gardening-2021-archive/transplants-or-direct-seeding-whats-best">Cornell CALS</a> ont servi à vérifier les conseils généraux sur la laitue et le haricot, reformulés pour la version d’essai.</li>
+</ul>
+<p>Pour la carotte, le radis et l’épinard, nous avons adapté les intervalles printaniers de GardenTrack pour le semis direct. À Milan, la date médiane de la dernière gelée au premier semestre a été estimée au 22 mars à partir d’ERA5-Land pour 1991–2020. La version d’essai du potager consulte les prévisions sur demande.</p>
+</main>
+</body>
+</html>
