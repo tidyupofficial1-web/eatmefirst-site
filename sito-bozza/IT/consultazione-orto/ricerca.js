@@ -238,12 +238,15 @@ function showPlant(plant) {
   });
 }
 
-function update(event) {
+function clearResult() {
   ++selectionVersion;
-  if (event.target === category || event.target === search) selectedPlant = null;
   answer.replaceChildren();
   choices.replaceChildren();
   count.textContent = '';
+}
+
+function update() {
+  clearResult();
   if (!country.value.trim() || !city.value.trim() || !category.value) return;
   if (selectedPlant) {
     showPlant(selectedPlant);
@@ -265,5 +268,11 @@ function update(event) {
   }
 }
 
-for (const field of [...fields, question]) field.addEventListener('input', update);
-form.addEventListener('submit', event => event.preventDefault());
+for (const field of [...fields, question]) field.addEventListener('input', event => {
+  if (event.target === category || event.target === search) selectedPlant = null;
+  clearResult();
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  update();
+});
