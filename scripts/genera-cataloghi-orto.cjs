@@ -13,6 +13,21 @@ const openGroups = {
 };
 const gardenByIdentity = new Map();
 const identity = (id, name) => `${id}:${name?.trim().toLowerCase() || ''}`;
+function roseFilters(row) {
+  if (!/^Rosa\b/i.test(row.scientific_name || '')) return undefined;
+  const label = `${row.common_name || ''} ${row.subcategory || ''}`;
+  const type = /climb|rambl/i.test(label) ? 'rampicante'
+    : /miniature|patio/i.test(label) ? 'miniatura'
+    : /shrub|floribunda|hybrid tea/i.test(label) ? 'arbustiva' : undefined;
+  const colors = {
+    bianco: /\bwhite\b/i, rosa: /\bpink\b/i, rosso: /\bred|crimson|scarlet\b/i,
+    giallo: /\byellow\b/i, arancio: /\borange|apricot\b/i, viola: /\bpurple|mauve\b/i,
+  };
+  const color = Object.entries(colors).filter(([, pattern]) => pattern.test(label)).map(([key]) => key);
+  const flowering = /repeat[- ]bloom|rebloom|repeat flowering|repeat[- ]flowering/i.test(row.directions || '')
+    ? 'rifiorente' : /once[- ]bloom|blooms once|flowers once/i.test(row.directions || '') ? 'unica' : undefined;
+  return {type, color, flowering};
+}
 for (const row of garden.crops) {
   const categoria = openGroups[row.category] || (/vegetable|leafy_green|legume/.test(row.category) ? 'ortaggi' : 'altre');
   const plant = {
@@ -35,9 +50,10 @@ for (const row of open) {
     continue;
   }
   const categoria = openGroups[row.category] || 'altre';
+  const rosa = roseFilters(row);
   groups[categoria].push({
     idFontePrincipale: row.slug, nome: row.common_name || row.slug, specie: row.scientific_name || '',
-    categoria, alias: [row.slug], datiPerFonte: { openplantdb: record },
+    categoria, alias: rosa ? [row.slug, 'rosa', 'rose'] : [row.slug], rosa, datiPerFonte: { openplantdb: record },
   });
 }
 fs.mkdirSync(output, { recursive: true });

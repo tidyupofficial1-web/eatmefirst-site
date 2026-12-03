@@ -51,6 +51,12 @@
       <option value="gelate">Rischio di gelate per una data</option>
     </select>
   </div>
+  <fieldset id="filtri-rose" class="filtri-rose" hidden>
+    <legend>Restringi la ricerca delle rose</legend>
+    <label>Portamento <select id="rosa-tipo"><option value="">Tutti</option><option value="rampicante">Rampicanti</option><option value="arbustiva">Arbustive</option><option value="miniatura">Miniatura</option></select></label>
+    <label>Colore <select id="rosa-colore"><option value="">Tutti</option><option value="bianco">Bianco</option><option value="rosa">Rosa</option><option value="rosso">Rosso</option><option value="giallo">Giallo</option><option value="arancio">Arancio o albicocca</option><option value="viola">Viola</option></select></label>
+    <label>Fioritura <select id="rosa-fioritura"><option value="">Tutte</option><option value="rifiorente">Rifiorenti</option><option value="unica">Una fioritura</option></select></label>
+  </fieldset>
   <button type="submit">Mostra la risposta</button>
   <p id="conteggio" class="finale" aria-live="polite"></p>
   <div class="opzioni" id="risultati"></div>
