@@ -38,7 +38,10 @@ const regionalReferences = {
     provincia: {pavia: 'Pavia', milano: 'Milano', bologna: 'Bologna'},
     regione: {lombardia: 'Milano', 'emilia romagna': 'Bologna'},
   },
-  FR: {regione: {'ile de france': 'Parigi'}},
+  FR: {
+    provincia: {'bocche del rodano': 'Marsiglia', 'bouches du rhone': 'Marsiglia'},
+    regione: {'ile de france': 'Parigi', 'provenza alpi costa azzurra': 'Marsiglia'},
+  },
   CA: {regione: {ontario: 'Toronto'}},
   JP: {regione: {tokyo: 'Tokyo'}},
   ZA: {regione: {'provincia del capo occidentale': 'Città del Capo'}},
@@ -291,10 +294,18 @@ async function readMeteo(endpoint, query, signal) {
   return response.json();
 }
 
+const frenchPlaceNames = new Map([
+  ['paris', 'Parigi'], ['marseille', 'Marsiglia'], ['bouches du rhone', 'Bocche del Rodano'],
+]);
+
+function localPlaceName(code, name) {
+  return (code === 'FR' ? frenchPlaceNames.get(normalize(name)) : undefined) ?? name.trim();
+}
+
 async function resolvePlaces(countryName, cityName, level = 'comune') {
   const code = countryCode(countryName);
   if (!code || cityName.trim().length < 2) return [];
-  const enteredName = code === 'FR' && normalize(cityName) === 'paris' ? 'Parigi' : cityName.trim();
+  const enteredName = localPlaceName(code, cityName);
   const name = level === 'regione' ? regionalReferences[code]?.regione?.[normalize(enteredName)]
     : regionalReferences[code]?.[level]?.[normalize(enteredName)] ?? enteredName;
   if (!name) return [];
@@ -308,7 +319,9 @@ async function resolvePlaces(countryName, cityName, level = 'comune') {
   if (level === 'regione') return exact.filter(result => normalize(result.admin1 || '') === normalize(cityName));
   if (level === 'provincia') {
     const province = normalize(enteredName);
-    return exact.filter(result => normalize(result.admin2 || '').replace(/^(provincia|citta metropolitana) di /, '') === province);
+    const provincial = exact.filter(result => normalize(result.admin2 || '').replace(/^(provincia|citta metropolitana) di /, '') === province);
+    if (provincial.length) return provincial;
+    if (name === enteredName) return exact.map(result => ({...result, communeReference:true}));
   }
   return [];
 }
@@ -740,10 +753,12 @@ function showPlant(plant) {
         : 'Per questa zona manca un punto di riferimento. Indica un comune vicino al luogo in cui coltivi.';
       return;
     }
-    const similarPlaces = level === 'comune' && normalize(places[0].name) !== normalize(city.value);
+    const similarPlaces = level === 'comune' && normalize(places[0].name) !== normalize(localPlaceName(places[0].country_code, city.value));
     if (similarPlaces) pending.textContent = 'Il servizio ha trovato nomi simili. Scegli il comune corretto prima di controllare il meteo.';
     else if (level === 'comune') pending.remove();
-    else pending.textContent = places.length === 1
+    else if (places.length === 1 && places[0].communeReference) {
+      pending.textContent = `${places[0].name} è stato trovato come comune. Uso i dati di questo comune per la stima.`;
+    } else pending.textContent = places.length === 1
       ? `Prima indicazione per ${city.value.trim()}, basata sui dati di ${places[0].name}. Per una stima più precisa, indica il tuo comune.`
       : 'Scegli quale comune usare come riferimento. Pianura e montagna possono avere condizioni diverse.';
     addDateCheck(plant, places, mode, similarPlaces || places.length > 1, showPlacement && mode === 'meteo' ? 'trapianto' : '');
