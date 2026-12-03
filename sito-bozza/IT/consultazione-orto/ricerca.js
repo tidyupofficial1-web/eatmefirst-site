@@ -6,6 +6,7 @@ const [country, city, category, search] = fields;
 const question = document.querySelector('#domanda');
 const locationLevel = document.querySelector('#livello-localita');
 let selectedPlant = null;
+let queryBeforeSelection;
 let selectionVersion = 0;
 const catalogLoads = new Map();
 const catalogKeys = new Set(['ortaggi', 'aromatiche', 'fiori', 'piante_da_frutto', 'altre']);
@@ -928,7 +929,16 @@ async function update() {
         botanical.textContent = plant.specie;
         button.append(botanical);
       }
-      button.addEventListener('click', () => showPlant(plant));
+      button.addEventListener('click', () => {
+        queryBeforeSelection = search.value;
+        search.value = plant.nome;
+        choices.replaceChildren();
+        count.textContent = '';
+        showPlant(plant);
+        const heading = answer.querySelector('h2');
+        heading.tabIndex = -1;
+        heading.focus();
+      });
       choices.append(button);
     }
     visible += Math.min(40, options.length - visible);
@@ -941,10 +951,17 @@ async function update() {
   appendResults();
 }
 
+function reopenSelection() {
+  if (queryBeforeSelection !== undefined) search.value = queryBeforeSelection;
+  queryBeforeSelection = undefined;
+  selectedPlant = null;
+}
+
 for (const field of [...fields, question, locationLevel, methodFilter, lightFilter]) field.addEventListener('input', event => {
-  if ([category, search, methodFilter, lightFilter].includes(event.target)) selectedPlant = null;
+  if ([methodFilter, lightFilter].includes(event.target)) reopenSelection();
   if (event.target === category || event.target === search) {
     selectedPlant = null;
+    queryBeforeSelection = undefined;
     roseFilters.hidden = true;
     delete roseFilters.dataset.queryApplied;
     roseFields.forEach(filter => { filter.value = ''; });
@@ -955,7 +972,7 @@ locationLevel.addEventListener('change', () => {
   city.placeholder = `Scrivi il nome ${locationLevel.value === 'comune' ? 'del comune' : locationLevel.value === 'provincia' ? 'della provincia' : 'della regione'}`;
 });
 for (const filter of roseFields) filter.addEventListener('change', () => {
-  selectedPlant = null;
+  reopenSelection();
   update();
 });
 form.addEventListener('submit', event => {
