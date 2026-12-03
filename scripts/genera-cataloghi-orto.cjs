@@ -33,7 +33,7 @@ for (const row of garden.crops) {
   const plant = {
     idFontePrincipale: row.slug, nome: row.display || row.name, specie: row.botanical || '',
     categoria, alias: [...new Set([row.name, row.slug, ...row.varieties.map(variety => variety.name)].filter(Boolean))],
-    datiPerFonte: { gardentrack: { datiTempiOriginali: row.timing || {} } },
+    datiPerFonte: { gardentrack: { datiTempiOriginali: row.timing || {}, sun: row.sun } },
   };
   groups[categoria].push(plant);
   if (plant.specie) gardenByIdentity.set(identity(row.slug, plant.specie), plant);
@@ -41,6 +41,7 @@ for (const row of garden.crops) {
 for (const row of open) {
   const record = {
     sow_method: row.sow_method,
+    sun: row.sun,
     days_to_germination: row.days_to_germination,
     germination_soil_temp_f: row.germination_soil_temp_f,
   };

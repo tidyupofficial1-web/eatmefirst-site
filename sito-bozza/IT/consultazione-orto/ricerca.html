@@ -54,6 +54,23 @@
       <option value="gelate">Rischio di gelate per una data</option>
     </select>
   </div>
+  <details class="filtri-avanzati">
+    <summary>Affina la ricerca</summary>
+    <p>I filtri usano le caratteristiche riportate nei cataloghi. Le condizioni della tua località si controllano nella scheda della coltura.</p>
+    <div class="filtri-coltura">
+      <label>Come vuoi coltivare?
+        <select id="filtro-metodo">
+          <option value="">Qualunque metodo</option>
+          <option value="direct">Semina all’aperto</option><option value="indoor-start">Semina al riparo</option>
+          <option value="transplant">Trapianto o messa a dimora</option><option value="bulb">Bulbi</option>
+          <option value="tuber">Tuberi</option><option value="cutting">Talee</option><option value="division">Divisione</option>
+        </select>
+      </label>
+      <label>Quanta luce hai?
+        <select id="filtro-luce"><option value="">Qualunque esposizione</option><option value="full">Pieno sole</option><option value="partial">Mezz’ombra</option><option value="shade">Ombra</option></select>
+      </label>
+    </div>
+  </details>
   <fieldset id="filtri-rose" class="filtri-rose" hidden>
     <legend>Restringi la ricerca delle rose</legend>
     <label>Portamento <select id="rosa-tipo"><option value="">Tutti</option><option value="rampicante">Rampicanti</option><option value="arbustiva">Arbustive</option><option value="miniatura">Miniatura</option></select></label>

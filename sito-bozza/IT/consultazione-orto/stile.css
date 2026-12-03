@@ -64,3 +64,7 @@ select:focus-visible{outline:3px solid #ac6322;outline-offset:3px}
 .filtri-rose label{display:inline-grid;gap:.2rem;margin:.25rem .5rem .25rem 0}
 .ricerca-app #risultati button{text-align:left}
 .ricerca-app #risultati small{display:block;color:#c4d6ce;font-weight:400;margin-top:.18rem}
+.ricerca-app .filtri-avanzati{margin:.5rem 0 1rem}
+.ricerca-app .filtri-avanzati summary{cursor:pointer;width:fit-content}
+.filtri-coltura{display:flex;flex-wrap:wrap;gap:.6rem 1rem;margin-top:.6rem}
+.filtri-coltura label{display:grid;gap:.25rem;max-width:100%}

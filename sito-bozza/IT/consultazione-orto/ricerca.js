@@ -15,6 +15,8 @@ const count = document.querySelector('#conteggio');
 const answer = document.querySelector('#risposta');
 const roseFilters = document.querySelector('#filtri-rose');
 const roseFields = ['rosa-tipo', 'rosa-colore', 'rosa-fioritura'].map(id => document.getElementById(id));
+const methodFilter = document.querySelector('#filtro-metodo');
+const lightFilter = document.querySelector('#filtro-luce');
 const frostDates = {
   italia: {
     bologna: { date: '03-14', latitude: 44.49, longitude: 11.34 },
@@ -55,6 +57,21 @@ function plantActivities(plant, mode) {
   if (plant.categoria === 'piante_da_frutto' && !available.size) available.set('trapianto', 'Messa a dimora');
   if (mode === 'gelate') available.delete('semenzaio');
   return [...available];
+}
+
+const methodWorks = {direct:'diretta', 'indoor-start':'semenzaio', transplant:'trapianto'};
+const lightNames = {full:'pieno sole', partial:'mezz’ombra', shade:'ombra'};
+const gardenLights = {full_sun:'full', partial_shade:'partial'};
+
+function lightOptions(plant) {
+  const {gardentrack, openplantdb} = plant.datiPerFonte;
+  return [...new Set([gardenLights[gardentrack?.sun], openplantdb?.sun].filter(light => Object.hasOwn(lightNames, light)))];
+}
+
+function matchesFilters(plant, method, light) {
+  const sourceMethod = plant.datiPerFonte.openplantdb?.sow_method;
+  if (method && sourceMethod !== method && !(methodWorks[method] && timingText(plant, methodWorks[method]))) return false;
+  return !light || lightOptions(plant).includes(light);
 }
 const localTomatoGuides = {
   'ZA:citta del capo': {
@@ -472,6 +489,8 @@ function showPlant(plant) {
     answer.append(paragraph);
   };
   add(plant.specie);
+  const sunlight = lightOptions(plant).map(light => lightNames[light]);
+  if (sunlight.length) add(`Esposizione indicata dalle fonti: ${sunlight.join(' o ')}.`);
   const frost = frostDates[normalize(country.value)]?.[normalize(city.value)]?.date;
   for (const [work, label] of plantActivities(plant)) {
     const window = localWindow(plant, work, frost);
@@ -550,18 +569,31 @@ async function update() {
     return;
   }
   const query = search.value;
+  const method = methodFilter.value;
+  const light = lightFilter.value;
   const key = category.value;
   const version = selectionVersion;
   const curated = assortment.filter(plant => plant.categoria === key);
   let candidates = curated;
-  if (normalize(query).length >= 2) {
+  if (normalize(query).length >= 2 || method || light) {
     count.textContent = 'Cerco nei cataloghi…';
     try {
       const full = await loadCatalog(key);
       if (version !== selectionVersion) return;
       const id = plant => `${plant.idFontePrincipale}:${normalize(plant.specie)}`;
-      const published = new Set(curated.map(id));
-      candidates = [...curated, ...full.filter(plant => !published.has(id(plant)))];
+      const byId = new Map(full.map(plant => [id(plant), plant]));
+      const combined = curated.map(plant => {
+        const key = id(plant);
+        const extra = byId.get(key);
+        if (!extra) return plant;
+        byId.delete(key);
+        const data = plant.datiPerFonte;
+        return {...plant, alias:[...new Set([...plant.alias, ...extra.alias])], datiPerFonte:{
+          gardentrack: {...extra.datiPerFonte.gardentrack, ...data.gardentrack},
+          openplantdb: {...extra.datiPerFonte.openplantdb, ...data.openplantdb},
+        }};
+      });
+      candidates = [...combined, ...byId.values()];
     } catch {
       if (version === selectionVersion) count.textContent = 'Cataloghi completi non disponibili. Riprova tra poco.';
       return;
@@ -573,7 +605,7 @@ async function update() {
   const ranked = candidates.map(plant => ({plant, score:searchScore(plant, nameQuery)}))
     .filter(result => result.score)
     .sort((a, b) => b.score - a.score);
-  const candidatesByName = ranked.map(result => result.plant);
+  const candidatesByName = ranked.map(result => result.plant).filter(plant => matchesFilters(plant, method, light));
   roseFilters.hidden = key !== 'fiori' || !candidatesByName.some(plant => plant.rosa);
   if (requestedRose && !roseFilters.hidden && !roseFilters.dataset.queryApplied) {
     roseFields.forEach((field, index) => { field.value = requestedRose[index]; });
@@ -591,23 +623,35 @@ async function update() {
   if (exact.length === 1) showPlant(exact[0]);
   const options = exact.length === 1 ? plants.filter(plant => plant !== exact[0]) : plants;
   count.textContent = options.length ? `${options.length} ${options.length === 1 ? 'coltura' : 'colture'}` : 'Nessuna corrispondenza. Prova il nome botanico o un’altra categoria.';
-  if (options.length > 40) count.textContent += '. Mostriamo i primi 40 risultati. Puoi restringere la ricerca.';
-  for (const plant of options.slice(0, 40)) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'secondario';
-    button.textContent = plant.nome;
-    if (plant.specie) {
-      const botanical = document.createElement('small');
-      botanical.textContent = plant.specie;
-      button.append(botanical);
+  let visible = 0;
+  const showMore = document.createElement('button');
+  showMore.type = 'button';
+  const appendResults = () => {
+    for (const plant of options.slice(visible, visible + 40)) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'secondario';
+      button.textContent = plant.nome;
+      if (plant.specie) {
+        const botanical = document.createElement('small');
+        botanical.textContent = plant.specie;
+        button.append(botanical);
+      }
+      button.addEventListener('click', () => showPlant(plant));
+      choices.append(button);
     }
-    button.addEventListener('click', () => showPlant(plant));
-    choices.append(button);
-  }
+    visible += Math.min(40, options.length - visible);
+    if (visible < options.length) {
+      showMore.textContent = `Mostra altri risultati (${visible} di ${options.length})`;
+      choices.append(showMore);
+    } else if (showMore.isConnected) showMore.remove();
+  };
+  showMore.addEventListener('click', appendResults);
+  appendResults();
 }
 
-for (const field of [...fields, question, locationLevel]) field.addEventListener('input', event => {
+for (const field of [...fields, question, locationLevel, methodFilter, lightFilter]) field.addEventListener('input', event => {
+  if ([category, search, methodFilter, lightFilter].includes(event.target)) selectedPlant = null;
   if (event.target === category || event.target === search) {
     selectedPlant = null;
     roseFilters.hidden = true;
