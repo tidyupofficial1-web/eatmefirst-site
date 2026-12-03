@@ -33,6 +33,8 @@ const activities = [
 const placementCalendars = new Map([
   ['cabbage', 'trapiantare'], ['cavolo-verza', 'trapiantare'], ['potato', 'piantare i tuberi'],
 ]);
+const potatoSoilGuide = 'https://www.canr.msu.edu/uploads/files/potato2011.pdf';
+const mediterraneanPotatoCalendar = 'https://ecolotheque.montpellier3m.fr/sites/default/files/documents/Calendrier%20des%20cultures%20potag%C3%A8res.pdf';
 const regionalReferences = {
   IT: {
     provincia: {pavia: 'Pavia', milano: 'Milano', bologna: 'Bologna'},
@@ -523,6 +525,21 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     const [start, end] = windowFor(today, work.value);
     day.min = today;
     if (start === undefined) {
+      if (plant.idFontePrincipale === 'potato' && work.value === 'trapianto') {
+        const mediterranean = place.country_code === 'FR' && normalize(place.name) === 'marsiglia';
+        const year = Number(today.slice(0, 4)) + (Number(today.slice(5, 7)) > 2 ? 1 : 0);
+        initialAdvice.textContent = mediterranean
+          ? `Per Marsiglia puoi usare febbraio ${year} come riferimento orientativo per piantare i tuberi, secondo il calendario mediterraneo di Montpellier. `
+          : 'Lo storico locale non basta per suggerire una data. ';
+        initialAdvice.append(document.createTextNode('Verifica che il terreno sia lavorabile e abbia raggiunto circa 7 °C alla profondità di impianto. Scegli un giorno per controllare se è previsto gelo. '));
+        const link = document.createElement('a');
+        link.href = mediterranean ? mediterraneanPotatoCalendar : potatoSoilGuide;
+        link.textContent = mediterranean ? 'Calendario mediterraneo di Montpellier' : 'Guida alla coltivazione della patata';
+        initialAdvice.append(link);
+        allowDateChoice(today);
+        day.value = '';
+        return;
+      }
       initialAdvice.textContent = localTomatoWindow
         ? 'Lo storico delle minime non individua un periodo abbastanza mite per consigliare il trapianto all’aperto. Puoi controllare una data scelta da te.'
         : history.status === 'assente'
