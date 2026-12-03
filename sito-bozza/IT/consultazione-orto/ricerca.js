@@ -3,6 +3,9 @@
 const form = document.querySelector('#ricerca');
 const fields = ['paese', 'citta', 'categoria', 'pianta'].map(id => document.getElementById(id));
 const [country, city, category, search] = fields;
+const question = document.querySelector('#domanda');
+let selectedPlant = null;
+let selectionVersion = 0;
 const choices = document.querySelector('#risultati');
 const count = document.querySelector('#conteggio');
 const answer = document.querySelector('#risposta');
@@ -84,7 +87,17 @@ async function readMeteo(endpoint, query, signal) {
   return response.json();
 }
 
-function addDateCheck(plant) {
+async function resolvePlaces(countryName, cityName) {
+  const code = countryCode(countryName);
+  if (!code || cityName.trim().length < 2) return [];
+  const geo = await readMeteo('https://geocoding-api.open-meteo.com/v1/search',
+    {name:cityName.trim(), countryCode:code, language:'it', count:'30'}, AbortSignal.timeout(10000));
+  return (geo.results || []).filter(result => result.country_code === code && result.timezone
+    && Number.isFinite(result.latitude) && Number.isFinite(result.longitude)
+    && normalize(result.name) === normalize(cityName));
+}
+
+function addDateCheck(plant, matches, mode) {
   const section = document.createElement('section');
   section.className = 'risposta';
   const heading = document.createElement('h3');
@@ -93,6 +106,7 @@ function addDateCheck(plant) {
   work.setAttribute('aria-label', 'Attività da controllare');
   for (const [value, label] of activities) {
     const option = document.createElement('option');
+    if (mode === 'gelate' && value === 'semenzaio') continue;
     option.value = value;
     option.textContent = label;
     work.append(option);
@@ -110,7 +124,19 @@ function addDateCheck(plant) {
   const placeChoice = document.createElement('select');
   placeChoice.hidden = true;
   placeChoice.setAttribute('aria-label', 'Comune da usare per il meteo');
-  let matches = [];
+  if (matches.length > 1) {
+    placeChoice.hidden = false;
+    const blank = document.createElement('option');
+    blank.value = '';
+    blank.textContent = 'Scegli il comune tra quelli trovati';
+    placeChoice.append(blank);
+    matches.forEach((result, index) => {
+      const option = document.createElement('option');
+      option.value = String(index);
+      option.textContent = [result.name, result.admin2, result.admin1, result.country].filter(Boolean).join(', ');
+      placeChoice.append(option);
+    });
+  }
   button.onclick = async () => {
     const date = day.value;
     const method = work.value;
@@ -119,36 +145,9 @@ function addDateCheck(plant) {
       return;
     }
     const signal = AbortSignal.timeout(15000);
-    output.textContent = 'Controllo la località e la data…';
+    output.textContent = 'Controllo la data…';
     button.disabled = true;
     try {
-      if (!matches.length) {
-        const code = countryCode(country.value);
-        if (!code) {
-          output.textContent = 'Paese non riconosciuto. Prova il nome in italiano o il codice a due lettere, per esempio IT.';
-          return;
-        }
-        const geo = await readMeteo('https://geocoding-api.open-meteo.com/v1/search',
-          {name:city.value.trim(), countryCode:code, language:'it', count:'30'}, signal);
-        matches = (geo.results || []).filter(result => result.timezone && normalize(result.name) === normalize(city.value));
-        if (!matches.length) {
-          output.textContent = 'Comune non trovato. Controlla il nome della città e il Paese.';
-          return;
-        }
-        if (matches.length > 1) {
-          placeChoice.hidden = false;
-          const blank = document.createElement('option');
-          blank.value = '';
-          blank.textContent = 'Scegli il comune tra quelli trovati';
-          placeChoice.append(blank);
-          matches.forEach((result, index) => {
-            const option = document.createElement('option');
-            option.value = String(index);
-            option.textContent = [result.name, result.admin2, result.admin1, result.country].filter(Boolean).join(', ');
-            placeChoice.append(option);
-          });
-        }
-      }
       const place = matches.length === 1 ? matches[0] : placeChoice.value && matches[Number(placeChoice.value)];
       if (!place) {
         output.textContent = 'Ci sono più comuni con questo nome. Scegli quello giusto e ripeti il controllo.';
@@ -218,22 +217,38 @@ function showPlant(plant) {
   const range = value => value?.min != null && value?.max != null ? `${value.min}–${value.max} giorni` : '';
   if (range(germination)) add(`Tempo indicativo di germinazione secondo GardenTrack: ${range(germination)}.`);
   if (range(open)) add(`Tempo indicativo di germinazione secondo OpenPlantDB: ${range(open)}.`);
-  addDateCheck(plant);
+  selectedPlant = plant;
+  const version = ++selectionVersion;
+  const mode = question.value;
+  if (mode === 'scheda') return;
+  const pending = document.createElement('p');
+  pending.textContent = 'Verifico se il meteo è disponibile per questo comune…';
+  pending.setAttribute('role', 'status');
+  answer.append(pending);
+  resolvePlaces(country.value, city.value).then(places => {
+    if (version !== selectionVersion) return;
+    if (!places.length) {
+      pending.textContent = 'Comune non riconosciuto per il controllo meteo. Verifica città e Paese.';
+      return;
+    }
+    pending.remove();
+    addDateCheck(plant, places, mode);
+  }).catch(() => {
+    if (version === selectionVersion) pending.textContent = 'Ricerca del comune: N/D. Riprova tra poco.';
+  });
 }
 
 function update(event) {
-  const changed = fields.indexOf(event.target);
-  if (changed >= 0) fields.slice(changed + 1).forEach(field => { field.value = ''; });
-  let visible = true;
-  for (const field of fields) {
-    field.closest('.campo').hidden = !visible;
-    field.disabled = !visible;
-    visible = visible && Boolean(field.value.trim());
-  }
+  ++selectionVersion;
+  if (event.target === category || event.target === search) selectedPlant = null;
   answer.replaceChildren();
   choices.replaceChildren();
   count.textContent = '';
-  if (search.disabled) return;
+  if (!country.value.trim() || !city.value.trim() || !category.value) return;
+  if (selectedPlant) {
+    showPlant(selectedPlant);
+    return;
+  }
   const plants = assortment.filter(plant => plant.categoria === category.value && matches(plant, search.value));
   if (normalize(search.value) && plants.length === 1) {
     showPlant(plants[0]);
@@ -250,5 +265,5 @@ function update(event) {
   }
 }
 
-form.addEventListener('input', update);
+for (const field of [...fields, question]) field.addEventListener('input', update);
 form.addEventListener('submit', event => event.preventDefault());

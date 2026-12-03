@@ -50,3 +50,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ac63
 @media(hover:hover){.campo:not(.chiuso):has(input:hover,select:hover,.info:hover,.aiuto:hover) .aiuto{visibility:visible;opacity:1}}
 select:focus-visible{outline:3px solid #ac6322;outline-offset:3px}
 @media(max-width:650px){.orto-hero{grid-template-columns:1fr}}
+.ricerca-app{color-scheme:dark;--sabbia:#101416;--testo:#f0f3f4;--bosco:#d7f0e2;--foglia:#286347;--linea:#3b4a50;--chiaro:#23332c}
+.ricerca-app header{background:#101416;border-bottom:1px solid var(--linea)}
+.ricerca-app .scheda{background:#1b2225}
+.ricerca-app .campo input,.ricerca-app select,.ricerca-app input[type=date]{background:#101416;color:#f0f3f4;border:1px solid #53656c;border-radius:.6rem;padding:.65rem .8rem;font:inherit;width:100%;max-width:32rem}
+.ricerca-app .campo{grid-template-columns:minmax(0,32rem) auto;justify-content:start}
+.ricerca-app .campo .aiuto{background:#253832;color:#fff;border:1px solid #607c71}
+.ricerca-app .secondario{background:#243138;color:#f0f3f4}
+.ricerca-app .risposta button,.ricerca-app .risposta select,.ricerca-app .risposta input{margin:.25rem .4rem .5rem 0}
