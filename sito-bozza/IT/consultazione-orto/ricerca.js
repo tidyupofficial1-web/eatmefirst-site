@@ -145,7 +145,15 @@ const italianAliases = {
   'french-marigold': ['tagete', 'tageti', 'garofano d india'],
   snapdragon: ['bocche di leone'], petunia: ['petunie'], strawberry: ['fragole'],
   fig: ['fichi'], peach: ['pesco', 'pesca', 'pesche'], grape: ['uva'],
+  'common-jasmine': ['gelsomino officinale', 'gelsomino bianco'],
+  'confederate-jasmine': ['rincospermo', 'gelsomino stellato'],
 };
+
+const jasmineNames = new Map([
+  ['common-jasmine', 'Gelsomino comune'],
+  ['jasmine-sambac', 'Gelsomino arabo'],
+  ['confederate-jasmine', 'Falso gelsomino'],
+]);
 
 function normalize(value) {
   return value.normalize('NFKC').normalize('NFD')
@@ -156,6 +164,7 @@ function normalize(value) {
 const singularCropWords = new Map([
   ['fichi', 'fico'], ['peschi', 'pesco'], ['ceci', 'cece'], ['rose', 'rosa'],
   ['asparagi', 'asparago'], ['albicocchi', 'albicocco'], ['finocchi', 'finocchio'],
+  ['gelsomini', 'gelsomino'],
 ]);
 
 for (const {nome} of assortment) {
@@ -178,6 +187,8 @@ function searchScore(plant, query) {
     searchNames.set(plant, [plant.nome, plant.specie, ...plant.alias,
       ...(italianAliases[plant.idFontePrincipale] || []),
       ...(localizedCropNames[plant.idFontePrincipale] || []),
+      ...(/^Jasminum\b/i.test(plant.specie) ? ['gelsomino'] : []),
+      ...(/^Trachelospermum\b/i.test(plant.specie) ? ['gelsomino', 'falso gelsomino', 'rincospermo'] : []),
       ...(/\bvar\. sabauda\b/i.test(plant.specie) ? ['verza', 'cavolo verza'] : []),
       ...(plant.rosa ? ['バラ', 'ばら', '薔薇'] : [])].map(normalize).filter(Boolean));
   }
@@ -940,7 +951,10 @@ async function update() {
           openplantdb: {...extra.datiPerFonte.openplantdb, ...data.openplantdb},
         }};
       });
-      candidates = [...combined, ...byId.values()];
+      candidates = [...combined, ...byId.values()].map(plant => {
+        const name = jasmineNames.get(plant.idFontePrincipale);
+        return name ? {...plant, nome:name, alias:[plant.nome, ...plant.alias]} : plant;
+      });
     } catch {
       if (version === selectionVersion) count.textContent = 'Cataloghi completi non disponibili. Riprova tra poco.';
       return;
