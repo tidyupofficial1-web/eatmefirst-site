@@ -87,6 +87,33 @@ const localTomatoGuides = {
 };
 const frostHistory = new Map();
 const searchNames = new WeakMap();
+const supportedLanguages = new Set(['it', 'en', 'fr', 'de', 'es', 'pt', 'ja', 'ar']);
+const localizedCropNames = {
+  tomato: ['tomate', 'tomates', 'Tomaten', 'トマト', 'طماطم', 'بندورة'],
+  tulip: ['tulipe', 'Tulpe', 'tulipán', 'tulipa', 'チューリップ', 'توليب'],
+};
+
+function visitorLocale(preferences) {
+  let firstLocale;
+  for (const tag of preferences) {
+    try {
+      const locale = new Intl.Locale(tag);
+      firstLocale ??= locale;
+      if (supportedLanguages.has(locale.language)) {
+        return {language:locale.language, region:firstLocale.region};
+      }
+    } catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+    }
+  }
+  return {language:'it', region:firstLocale?.region};
+}
+
+const visitor = visitorLocale(navigator.languages || [navigator.language].filter(Boolean));
+if (!country.value && /^[A-Z]{2}$/.test(visitor.region || '')) {
+  const label = new Intl.DisplayNames(document.documentElement.lang, {type:'region', fallback:'none'}).of(visitor.region);
+  if (label) country.value = label;
+}
 const italianAliases = {
   carrot: ['carote'], cucumbers: ['cetrioli'], eggplant: ['melanzane'],
   'squash-summer': ['zucchino', 'zucchini', 'zucchine', 'courgette'],
@@ -99,15 +126,18 @@ const italianAliases = {
 };
 
 function normalize(value) {
-  return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  return value.normalize('NFKC').normalize('NFD')
+    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
+    .normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ').trim();
 }
 
 function searchScore(plant, query) {
   if (!query) return 1;
   if (!searchNames.has(plant)) {
     searchNames.set(plant, [plant.nome, plant.specie, ...plant.alias,
-      ...(italianAliases[plant.idFontePrincipale] || [])].map(normalize).filter(Boolean));
+      ...(italianAliases[plant.idFontePrincipale] || []),
+      ...(localizedCropNames[plant.idFontePrincipale] || []),
+      ...(plant.rosa ? ['バラ', 'ばら', '薔薇'] : [])].map(normalize).filter(Boolean));
   }
   const [name, ...aliases] = searchNames.get(plant);
   if (name === query) return 4;
@@ -121,6 +151,7 @@ function searchScore(plant, query) {
 }
 
 function roseQuery(value) {
+  if (/^(?:つる|ツル)\s*(?:バラ|ばら|薔薇)$/.test(value)) return ['rampicante', '', ''];
   const words = value.split(' ');
   if (!words.some(word => ['rosa', 'rose'].includes(word))) return null;
   const attributes = [
@@ -205,7 +236,7 @@ function dateInZone(timeZone, date = new Date()) {
 
 function countryCode(value) {
   const wanted = normalize(value);
-  const names = ['it', 'en'].map(language => new Intl.DisplayNames(language, {type:'region', fallback:'none'}));
+  const names = [...supportedLanguages].map(language => new Intl.DisplayNames(language, {type:'region', fallback:'none'}));
   for (const first of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
     for (const second of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
       const code = first + second;
@@ -230,13 +261,15 @@ async function resolvePlaces(countryName, cityName, level = 'comune') {
     {name, countryCode:code, language:'it', count:'30'}, AbortSignal.timeout(10000));
   const found = (geo.results || []).filter(result => result.country_code === code && result.timezone
     && Number.isFinite(result.latitude) && Number.isFinite(result.longitude)
-    && normalize(result.name) === normalize(name));
-  if (level === 'regione') return found.filter(result => normalize(result.admin1 || '') === normalize(cityName));
+    && (!result.feature_code || result.feature_code.startsWith('PPL')));
+  const exact = found.filter(result => normalize(result.name) === normalize(name));
+  if (level === 'comune') return exact.length ? exact : found.filter(result => result.feature_code !== 'PPLX');
+  if (level === 'regione') return exact.filter(result => normalize(result.admin1 || '') === normalize(cityName));
   if (level === 'provincia') {
     const province = normalize(cityName);
-    return found.filter(result => normalize(result.admin2 || '').replace(/^(provincia|citta metropolitana) di /, '') === province);
+    return exact.filter(result => normalize(result.admin2 || '').replace(/^(provincia|citta metropolitana) di /, '') === province);
   }
-  return found;
+  return [];
 }
 
 function frostAnchor(daily, latitude) {
@@ -276,11 +309,11 @@ async function frostForPlace(place) {
   return request;
 }
 
-function addDateCheck(plant, matches, mode) {
+function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
   const section = document.createElement('section');
   section.className = 'risposta';
   const heading = document.createElement('h3');
-  heading.textContent = 'Quando conviene iniziare?';
+  heading.textContent = mode === 'gelate' ? 'Rischio di gelate per la data scelta' : 'Quando conviene iniziare?';
   const work = document.createElement('select');
   work.setAttribute('aria-label', 'Attività da controllare');
   const applicable = plantActivities(plant, mode);
@@ -294,10 +327,10 @@ function addDateCheck(plant, matches, mode) {
   const day = document.createElement('input');
   day.type = 'date';
   day.readOnly = true;
-  day.setAttribute('aria-label', 'Prima data orientativa');
+  day.setAttribute('aria-label', mode === 'gelate' ? 'Data da controllare' : 'Data di coltivazione da controllare');
   const button = document.createElement('button');
   button.type = 'button';
-  button.textContent = 'Controlla meteo e lunario';
+  button.textContent = mode === 'gelate' ? 'Controlla il rischio di gelo' : 'Controlla meteo e lunario';
   const output = document.createElement('p');
   output.setAttribute('role', 'status');
   let weatherVersion = 0;
@@ -305,11 +338,11 @@ function addDateCheck(plant, matches, mode) {
   const placeChoice = document.createElement('select');
   placeChoice.hidden = true;
   placeChoice.setAttribute('aria-label', 'Comune da usare per il meteo');
-  if (matches.length > 1) {
+  if (confirmPlace) {
     placeChoice.hidden = false;
     const blank = document.createElement('option');
     blank.value = '';
-    blank.textContent = 'Scegli il comune tra quelli trovati';
+    blank.textContent = 'Scegli il comune tra i risultati';
     placeChoice.append(blank);
     matches.forEach((result, index) => {
       const option = document.createElement('option');
@@ -318,7 +351,7 @@ function addDateCheck(plant, matches, mode) {
       placeChoice.append(option);
     });
   }
-  const chosenPlace = () => matches.length === 1 ? matches[0] : placeChoice.value && matches[Number(placeChoice.value)];
+  const chosenPlace = () => confirmPlace ? placeChoice.value && matches[Number(placeChoice.value)] : matches[0];
   let localFrost;
   const windowFor = (today, method) => localDates(plant, method, localFrost, new Date(today));
   const allowDateChoice = today => {
@@ -342,6 +375,12 @@ function addDateCheck(plant, matches, mode) {
     const today = dateInZone(place.timezone);
     if (!applicable.length) {
       initialAdvice.textContent = 'Per questa scheda manca un’attività verificata da controllare.';
+      return;
+    }
+    if (mode === 'gelate') {
+      localFrost = undefined;
+      initialAdvice.textContent = 'Scegli una data per controllare il rischio di gelo all’aperto.';
+      allowDateChoice(today);
       return;
     }
     if (!timingText(plant, work.value)) {
@@ -415,8 +454,8 @@ function addDateCheck(plant, matches, mode) {
       const today = dateInZone(place.timezone);
       const daysAhead = (Date.parse(date) - Date.parse(today)) / 86400000;
       const messages = [`Data controllata: ${dateLabel(date)}.`];
-      const desiredMoon = method === 'trapianto' ? undefined : lunarSowing[plant.idFontePrincipale];
-      const phase = moonPhase(date, place.timezone);
+      const desiredMoon = mode === 'gelate' || method === 'trapianto' ? undefined : lunarSowing[plant.idFontePrincipale];
+      const phase = mode === 'gelate' ? '' : moonPhase(date, place.timezone);
       let suitableWeather;
       let problem = '';
       if (daysAhead >= 0 && daysAhead <= 6) {
@@ -429,17 +468,18 @@ function addDateCheck(plant, matches, mode) {
           if (weather.daily?.time?.[0] !== date || !Number.isFinite(min) || !Number.isFinite(max)) throw new Error();
           messages.push(`${place.name}: minima ${min.toLocaleString('it')} °C, massima ${max.toLocaleString('it')} °C.`);
           if (method === 'semenzaio') messages.push('Per la semina al riparo, controlla la temperatura del terriccio.');
-          problem = weatherProblem(min, plant, method);
+          const issue = temperature => weatherProblem(temperature, plant, mode === 'gelate' ? 'diretta' : method);
+          problem = issue(min);
           if (method !== 'semenzaio') {
             suitableWeather = new Set(weather.daily.time.filter((candidate, i) => {
               const candidateMin = weather.daily.temperature_2m_min[i];
-              return Number.isFinite(candidateMin) && !weatherProblem(candidateMin, plant, method);
+              return Number.isFinite(candidateMin) && !issue(candidateMin);
             }));
           }
           if (problem) {
             messages.push(problem);
             messages.push(method === 'trapianto' ? 'Rimanda il trapianto all’aperto.' : 'Rimanda la semina all’aperto.');
-          }
+          } else if (mode === 'gelate') messages.push('La minima prevista resta sopra 0 °C.');
         } catch {
           messages.push('Previsione: N/D.');
         }
@@ -532,6 +572,12 @@ function showPlant(plant) {
   const mode = question.value;
   if (mode === 'scheda') return;
   const pending = document.createElement('p');
+  if (!countryCode(country.value)) {
+    pending.textContent = 'Paese non riconosciuto. Controlla il nome nel primo campo.';
+    pending.setAttribute('role', 'status');
+    answer.append(pending);
+    return;
+  }
   pending.textContent = 'Verifico se il meteo è disponibile per questo comune…';
   pending.setAttribute('role', 'status');
   answer.append(pending);
@@ -544,9 +590,13 @@ function showPlant(plant) {
         : 'Per questa zona manca un punto di riferimento. Indica un comune vicino al luogo in cui coltivi.';
       return;
     }
-    if (level === 'comune') pending.remove();
-    else pending.textContent = `Prima indicazione per ${city.value.trim()}, basata sui dati di ${places[0].name}. Pianura e montagna possono avere condizioni diverse. Indica il tuo comune per una stima più precisa.`;
-    addDateCheck(plant, places, mode);
+    const similarPlaces = level === 'comune' && normalize(places[0].name) !== normalize(city.value);
+    if (similarPlaces) pending.textContent = 'Il servizio ha trovato nomi simili. Scegli il comune corretto prima di controllare il meteo.';
+    else if (level === 'comune') pending.remove();
+    else pending.textContent = places.length === 1
+      ? `Prima indicazione per ${city.value.trim()}, basata sui dati di ${places[0].name}. Per una stima più precisa, indica il tuo comune.`
+      : 'Scegli quale comune usare come riferimento. Pianura e montagna possono avere condizioni diverse.';
+    addDateCheck(plant, places, mode, similarPlaces || places.length > 1);
   }).catch(() => {
     if (version === selectionVersion) pending.textContent = 'Ricerca del comune: N/D. Riprova tra poco.';
   });
@@ -585,6 +635,10 @@ async function update() {
     return;
   }
   const query = search.value;
+  if (query.trim() && normalize(query).length < 2) {
+    count.textContent = 'Scrivi almeno due caratteri per cercare una coltura.';
+    return;
+  }
   const method = methodFilter.value;
   const light = lightFilter.value;
   const key = category.value;
