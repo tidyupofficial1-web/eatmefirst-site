@@ -227,6 +227,7 @@ function dateLabel(date) {
 }
 
 const lunarSowing = {tomato:'crescente', 'lettuce-leaf':'calante', 'beans-bush':'crescente'};
+const tomatoTransplantMin = 10;
 
 function moonPhase(date, zone) {
   if (date < '2026-01-04' || date > '2027-12-31') return '';
@@ -240,7 +241,7 @@ function moonPhase(date, zone) {
 function weatherProblem(min, plant, method) {
   if (method === 'semenzaio') return '';
   if (min <= 0) return 'Rischio di gelo all’aperto.';
-  if (method === 'trapianto' && plant.idFontePrincipale === 'tomato' && min < 10) return 'Notte fredda per trapiantare il pomodoro.';
+  if (method === 'trapianto' && plant.idFontePrincipale === 'tomato' && min < tomatoTransplantMin) return 'Notte fredda per trapiantare il pomodoro.';
   return '';
 }
 
@@ -307,16 +308,57 @@ function frostAnchor(daily, latitude) {
   return {status:'tipica', date:frosts[Math.floor(frosts.length / 2)]};
 }
 
-async function frostForPlace(place) {
+function tomatoSeason(daily) {
+  const counts = new Map();
+  for (const [index, day] of (daily?.time || []).entries()) {
+    const min = daily.temperature_2m_min?.[index];
+    if (!Number.isFinite(min)) continue;
+    const key = day.slice(5);
+    const count = counts.get(key) || {total:0, mild:0};
+    count.total++;
+    if (min >= tomatoTransplantMin) count.mild++;
+    counts.set(key, count);
+  }
+  if (counts.size < 365) return null;
+  const mild = new Set();
+  for (const [key, count] of counts) {
+    if (key === '02-29') continue;
+    if (count.total < 20) return null;
+    if (count.mild / count.total >= 0.7) mild.add(key);
+  }
+  if (mild.has('02-28') && mild.has('03-01')) mild.add('02-29');
+  return mild;
+}
+
+function nextTomatoWindow(today, mild) {
+  const dayMs = 86400000;
+  const first = Date.parse(today);
+  const isMild = date => mild.has(new Date(date).toISOString().slice(5, 10));
+  const stable = date => Array.from({length:14}, (_, i) => date + i * dayMs).filter(isMild).length >= 12;
+  for (let start = first; start < first + 366 * dayMs; start += dayMs) {
+    if (!isMild(start) || !stable(start)) continue;
+    let end = start;
+    while (end < start + 365 * dayMs && stable(end + dayMs)) end += dayMs;
+    let beginning = start;
+    while (beginning > start - 6 * dayMs && stable(beginning - dayMs)) beginning -= dayMs;
+    if (end - beginning >= 6 * dayMs) return [start, end];
+    start = end;
+  }
+  return [];
+}
+
+async function frostForPlace(place, useTomatoSeason = false) {
   const code = place.country_code.toLowerCase();
   const known = frostDates[normalize(country.value)]?.[normalize(place.name)];
-  if (known && Math.hypot(place.latitude - known.latitude, place.longitude - known.longitude) < 0.1) return {status:'tipica', date:known.date};
+  if (!useTomatoSeason && known && Math.hypot(place.latitude - known.latitude, place.longitude - known.longitude) < 0.1) return {status:'tipica', date:known.date};
   const key = `${code}:${place.latitude}:${place.longitude}`;
   if (frostHistory.has(key)) return frostHistory.get(key);
   const request = readMeteo('https://archive-api.open-meteo.com/v1/archive', {
     latitude:place.latitude, longitude:place.longitude, timezone:place.timezone,
     start_date:'1991-01-01', end_date:'2020-12-31', daily:'temperature_2m_min', models:'era5_land',
-  }, AbortSignal.timeout(15000)).then(data => frostAnchor(data.daily, place.latitude)).catch(error => {
+  }, AbortSignal.timeout(15000)).then(data => ({
+    ...frostAnchor(data.daily, place.latitude), mildTomatoDays:tomatoSeason(data.daily),
+  })).catch(error => {
     frostHistory.delete(key);
     throw error;
   });
@@ -368,7 +410,8 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
   }
   const chosenPlace = () => confirmPlace ? placeChoice.value && matches[Number(placeChoice.value)] : matches[0];
   let localFrost;
-  const windowFor = (today, method) => localDates(plant, method, localFrost, new Date(today));
+  let localTomatoWindow;
+  const windowFor = (today, method) => localTomatoWindow ?? localDates(plant, method, localFrost, new Date(today));
   const allowDateChoice = today => {
     day.min = today;
     day.value = today;
@@ -386,6 +429,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
     button.hidden = true;
     initialAdvice.textContent = '';
     output.textContent = '';
+    localTomatoWindow = undefined;
     if (!place) return;
     const today = dateInZone(place.timezone);
     if (!applicable.length) {
@@ -409,10 +453,12 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
     }
     initialAdvice.textContent = 'Cerco un riferimento nello storico delle temperature…';
     let history;
+    const tomato = plant.idFontePrincipale === 'tomato' && work.value === 'trapianto';
     try {
-      history = await frostForPlace(place);
+      history = await frostForPlace(place, tomato);
       if (request !== weatherVersion || !section.isConnected) return;
       localFrost = history.date;
+      if (tomato && history.mildTomatoDays) localTomatoWindow = nextTomatoWindow(today, history.mildTomatoDays);
     } catch {
       if (request === weatherVersion) {
         localFrost = undefined;
@@ -424,7 +470,9 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
     const [start, end] = windowFor(today, work.value);
     day.min = today;
     if (start === undefined) {
-      initialAdvice.textContent = history.status === 'assente'
+      initialAdvice.textContent = localTomatoWindow
+        ? 'Lo storico delle minime non individua un periodo abbastanza mite per consigliare il trapianto all’aperto. Puoi controllare una data scelta da te.'
+        : history.status === 'assente'
         ? 'Nello storico del punto campione, nel semestre esaminato, non risultano gelate. Puoi scegliere una data e controllare il meteo.'
         : history.status === 'saltuaria'
           ? 'Nello storico ci sono gelate saltuarie. Puoi scegliere una data e controllare il meteo.'
@@ -446,7 +494,7 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
     }
     allowDateChoice(today);
     day.value = new Date(Math.max(start, Date.parse(today))).toISOString().slice(0, 10);
-    initialAdvice.textContent = `Prima data orientativa: ${dateLabel(day.value)}. Puoi cambiare la data da controllare.`;
+    initialAdvice.textContent = `Prima data orientativa: ${dateLabel(day.value)}. ${localTomatoWindow ? 'La stima si basa sulle minime notturne storiche. ' : ''}Puoi cambiare la data da controllare.`;
     button.onclick();
   };
   work.onchange = suggestFirstDay;
@@ -582,6 +630,10 @@ function showPlant(plant) {
   if (sunlight.length) add(`Esposizione indicata dalle fonti: ${sunlight.join(' o ')}.`);
   const frost = locationLevel.value === 'comune' ? frostDates[normalize(country.value)]?.[normalize(city.value)]?.date : undefined;
   for (const [work, label] of plantActivities(plant)) {
+    if (plant.idFontePrincipale === 'tomato' && work === 'trapianto') {
+      add(`${label}: per la prima data orientativa scegli «Previsioni per seminare o trapiantare».`);
+      continue;
+    }
     const window = localWindow(plant, work, frost);
     const timing = timingText(plant, work);
     const [, end] = localDates(plant, work, frost);
