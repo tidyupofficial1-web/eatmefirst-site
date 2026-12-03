@@ -32,7 +32,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 70,
           "max": 85
-        }
+        },
+        "sow_method": "indoor-start"
       }
     },
     "alias": [
@@ -134,7 +135,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 45,
           "max": 85
-        }
+        },
+        "sow_method": "direct"
       }
     },
     "alias": [
@@ -203,7 +205,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 45,
           "max": 65
-        }
+        },
+        "sow_method": "direct"
       }
     },
     "alias": [
@@ -298,7 +301,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 75,
           "max": 90
-        }
+        },
+        "sow_method": "indoor-start"
       }
     },
     "alias": [
@@ -336,7 +340,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 75,
           "max": 85
-        }
+        },
+        "sow_method": "indoor-start"
       }
     },
     "alias": [
@@ -455,7 +460,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 60,
           "max": 75
-        }
+        },
+        "sow_method": "indoor-start"
       }
     },
     "alias": [
@@ -482,7 +488,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 50,
           "max": 70
-        }
+        },
+        "sow_method": "bulb"
       }
     },
     "alias": [
@@ -547,7 +554,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 45,
           "max": 70
-        }
+        },
+        "sow_method": "tuber"
       }
     },
     "alias": [
@@ -853,7 +861,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 65,
           "max": 85
-        }
+        },
+        "sow_method": "indoor-start"
       }
     },
     "alias": [
@@ -897,7 +906,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 50,
           "max": 70
-        }
+        },
+        "sow_method": "direct"
       }
     },
     "alias": [
@@ -962,7 +972,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 60,
           "max": 70
-        }
+        },
+        "sow_method": "indoor-start"
       }
     },
     "alias": [
@@ -1089,7 +1100,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 60,
           "max": 70
-        }
+        },
+        "sow_method": "direct"
       }
     },
     "alias": [
@@ -1127,7 +1139,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 60,
           "max": 75
-        }
+        },
+        "sow_method": "direct"
       }
     },
     "alias": [
@@ -1197,7 +1210,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 70,
           "max": 80
-        }
+        },
+        "sow_method": "direct"
       }
     },
     "alias": [
@@ -1302,7 +1316,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 55,
           "max": 65
-        }
+        },
+        "sow_method": "direct"
       }
     },
     "alias": [
@@ -1410,7 +1425,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 70,
           "max": 75
-        }
+        },
+        "sow_method": "indoor-start"
       }
     },
     "alias": [
@@ -1454,7 +1470,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 65,
           "max": 70
-        }
+        },
+        "sow_method": "indoor-start"
       }
     },
     "alias": [
@@ -1499,7 +1516,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 55,
           "max": 65
-        }
+        },
+        "sow_method": "direct"
       }
     },
     "alias": [
@@ -1545,7 +1563,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": 65,
           "max": 75
-        }
+        },
+        "sow_method": "indoor-start"
       }
     },
     "alias": [
@@ -1641,7 +1660,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": null,
           "max": null
-        }
+        },
+        "sow_method": "transplant"
       }
     },
     "alias": [
@@ -1673,7 +1693,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": null,
           "max": null
-        }
+        },
+        "sow_method": "transplant"
       }
     },
     "alias": [
@@ -1705,7 +1726,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": null,
           "max": null
-        }
+        },
+        "sow_method": "transplant"
       }
     },
     "alias": [
@@ -1738,7 +1760,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": null,
           "max": null
-        }
+        },
+        "sow_method": "transplant"
       }
     },
     "alias": [
@@ -1792,7 +1815,8 @@ const assortment = [
         "germination_soil_temp_f": {
           "min": null,
           "max": null
-        }
+        },
+        "sow_method": "transplant"
       }
     },
     "alias": [

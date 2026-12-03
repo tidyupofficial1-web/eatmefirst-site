@@ -40,6 +40,7 @@ for (const row of garden.crops) {
 }
 for (const row of open) {
   const record = {
+    sow_method: row.sow_method,
     days_to_germination: row.days_to_germination,
     germination_soil_temp_f: row.germination_soil_temp_f,
   };

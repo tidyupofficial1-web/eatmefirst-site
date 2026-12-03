@@ -38,6 +38,24 @@ const regionalReferences = {
   ZA: {regione: {'provincia del capo occidentale': 'Città del Capo'}},
   AU: {regione: {tasmania: 'Hobart'}},
 };
+const sourceActivities = {
+  direct: ['diretta', 'Semina all’aperto'],
+  'indoor-start': ['semenzaio', 'Semina al riparo'],
+  transplant: ['trapianto', 'Trapianto o messa a dimora'],
+  bulb: ['trapianto', 'Messa a dimora dei bulbi'],
+  tuber: ['trapianto', 'Messa a dimora dei tuberi'],
+  cutting: ['trapianto', 'Messa a dimora della talea'],
+  division: ['trapianto', 'Messa a dimora dopo la divisione'],
+};
+
+function plantActivities(plant, mode) {
+  const available = new Map(activities.filter(([work]) => timingText(plant, work)));
+  const source = sourceActivities[plant.datiPerFonte.openplantdb?.sow_method];
+  if (source) available.set(...source);
+  if (plant.categoria === 'piante_da_frutto' && !available.size) available.set('trapianto', 'Messa a dimora');
+  if (mode === 'gelate') available.delete('semenzaio');
+  return [...available];
+}
 const localTomatoGuides = {
   'ZA:citta del capo': {
     text: 'Il Comune di Città del Capo pubblica un calendario orientativo di coltivazione. Consulta il calendario per i mesi indicati per il pomodoro.',
@@ -181,14 +199,16 @@ function frostAnchor(daily, latitude) {
   }
   const complete = [...years.values()].filter(year => year.count >= 175);
   const frosts = complete.map(year => year.last).filter(Boolean).sort();
-  if (complete.length < 20 || frosts.length / complete.length < 0.7) return '';
-  return frosts[Math.floor(frosts.length / 2)];
+  if (complete.length < 20) return {status:'insufficiente'};
+  if (!frosts.length) return {status:'assente'};
+  if (frosts.length / complete.length < 0.7) return {status:'saltuaria'};
+  return {status:'tipica', date:frosts[Math.floor(frosts.length / 2)]};
 }
 
 async function frostForPlace(place) {
   const code = place.country_code.toLowerCase();
   const known = frostDates[normalize(country.value)]?.[normalize(place.name)];
-  if (known && Math.hypot(place.latitude - known.latitude, place.longitude - known.longitude) < 0.1) return known.date;
+  if (known && Math.hypot(place.latitude - known.latitude, place.longitude - known.longitude) < 0.1) return {status:'tipica', date:known.date};
   const key = `${code}:${place.latitude}:${place.longitude}`;
   if (frostHistory.has(key)) return frostHistory.get(key);
   const request = readMeteo('https://archive-api.open-meteo.com/v1/archive', {
@@ -209,7 +229,8 @@ function addDateCheck(plant, matches, mode) {
   heading.textContent = 'Quando conviene iniziare?';
   const work = document.createElement('select');
   work.setAttribute('aria-label', 'Attività da controllare');
-  for (const [value, label] of activities) {
+  const applicable = plantActivities(plant, mode);
+  for (const [value, label] of applicable) {
     const option = document.createElement('option');
     if (mode === 'gelate' && value === 'semenzaio') continue;
     option.value = value;
@@ -246,43 +267,66 @@ function addDateCheck(plant, matches, mode) {
   const chosenPlace = () => matches.length === 1 ? matches[0] : placeChoice.value && matches[Number(placeChoice.value)];
   let localFrost;
   const windowFor = (today, method) => localDates(plant, method, localFrost, new Date(today));
+  const allowDateChoice = today => {
+    day.min = today;
+    day.value = today;
+    day.readOnly = false;
+    day.hidden = false;
+    button.hidden = false;
+  };
   const suggestFirstDay = async () => {
     const request = ++weatherVersion;
     button.disabled = false;
     const place = chosenPlace();
     day.value = '';
     day.hidden = true;
+    day.readOnly = true;
     button.hidden = true;
     initialAdvice.textContent = '';
     output.textContent = '';
     if (!place) return;
     const today = dateInZone(place.timezone);
+    if (!applicable.length) {
+      initialAdvice.textContent = 'Per questa scheda manca un’attività verificata da controllare.';
+      return;
+    }
     if (!timingText(plant, work.value)) {
-      initialAdvice.textContent = 'Per questa attività manca una regola di coltivazione da applicare alla località.';
+      localFrost = undefined;
+      initialAdvice.textContent = 'Puoi controllare le condizioni di una data. La scheda non dispone di una data di inizio verificata per questa attività.';
+      allowDateChoice(today);
       return;
     }
     initialAdvice.textContent = 'Cerco un riferimento nello storico delle temperature…';
+    let history;
     try {
-      const frost = await frostForPlace(place);
+      history = await frostForPlace(place);
       if (request !== weatherVersion || !section.isConnected) return;
-      localFrost = frost;
+      localFrost = history.date;
     } catch {
-      if (request === weatherVersion) initialAdvice.textContent = 'Storico delle temperature: N/D. Puoi provare di nuovo più tardi.';
+      if (request === weatherVersion) {
+        localFrost = undefined;
+        initialAdvice.textContent = 'Storico delle temperature: N/D. Puoi comunque scegliere una data e controllare il meteo.';
+        allowDateChoice(today);
+      }
       return;
     }
     const [start, end] = windowFor(today, work.value);
     day.min = today;
     if (start === undefined) {
-      initialAdvice.textContent = 'Per questa attività manca una finestra di coltivazione verificata per il comune scelto.';
+      initialAdvice.textContent = history.status === 'assente'
+        ? 'Nello storico del punto campione, nel semestre esaminato, non risultano gelate. Puoi scegliere una data e controllare il meteo.'
+        : history.status === 'saltuaria'
+          ? 'Nello storico ci sono gelate saltuarie. Puoi scegliere una data e controllare il meteo.'
+          : 'Lo storico non basta per stimare l’ultima gelata. Puoi scegliere una data e controllare il meteo.';
       const guide = plant.idFontePrincipale === 'tomato' && work.value === 'trapianto'
         ? localTomatoGuides[`${place.country_code}:${normalize(place.name)}`] : undefined;
       if (guide) {
         const link = document.createElement('a');
         link.href = guide.url;
         link.textContent = guide.label;
-        initialAdvice.textContent = `${guide.text} `;
-        initialAdvice.append(link);
+        initialAdvice.append(document.createElement('br'), document.createTextNode(`${guide.text} `), link);
       }
+      allowDateChoice(today);
       return;
     }
     if (Date.parse(today) > end) {
@@ -354,7 +398,7 @@ function addDateCheck(plant, matches, mode) {
       else if (phase) messages.push(`Lunario: luna ${phase}. Manca una regola verificata per questa coltura e attività.`);
       if (problem || (phase && desiredMoon && phase !== desiredMoon)) {
         const [, finish] = windowFor(today, method);
-        const limit = Math.min(finish, Date.parse(date) + 35 * 86400000);
+        const limit = Math.min(finish ?? Date.parse(today) + 6 * 86400000, Date.parse(date) + 35 * 86400000);
         let next;
         for (let ms = Date.parse(date) + 86400000; ms <= limit; ms += 86400000) {
           const candidate = new Date(ms).toISOString().slice(0, 10);
@@ -367,7 +411,7 @@ function addDateCheck(plant, matches, mode) {
         if (next) {
           const basis = method === 'semenzaio' ? 'secondo il lunario, da verificare con la temperatura del terriccio'
             : suitableWeather ? 'compatibile con le minime previste' : 'secondo il lunario, da verificare col meteo';
-          messages.push(`Prima alternativa ${basis}: ${dateLabel(next)}.`);
+          messages.push(`${finish === undefined ? 'Giorno da valutare' : 'Prima alternativa'} ${basis}: ${dateLabel(next)}.`);
         }
         else messages.push(suitableWeather ? 'Nessuna alternativa compatibile entro la previsione disponibile.' : 'Nessuna alternativa trovata nella finestra di coltivazione.');
       }
@@ -396,13 +440,14 @@ function showPlant(plant) {
   };
   add(plant.specie);
   const frost = frostDates[normalize(country.value)]?.[normalize(city.value)]?.date;
-  for (const [work, label] of activities) {
+  for (const [work, label] of plantActivities(plant)) {
     const window = localWindow(plant, work, frost);
     const timing = timingText(plant, work);
     const [, end] = localDates(plant, work, frost);
     if (end !== undefined && end < Date.parse(dateInZone('UTC'))) add(`${label}: sconsigliato per la finestra primaverile. Termine di quest’anno superato.`);
     else if (window) add(`${label}: ${window.toLowerCase()} (stima dallo storico delle gelate).`);
     else if (timing) add(`${label}. ${timing}`);
+    else add(`Metodo di coltivazione: ${label.toLowerCase()}.`);
   }
   const germination = plant.datiPerFonte.gardentrack?.datiTempiOriginali.days_to_germination;
   const open = plant.datiPerFonte.openplantdb?.days_to_germination;
