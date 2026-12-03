@@ -274,15 +274,29 @@ function dateLabel(date) {
 const tomatoTransplantMin = 10;
 const moonDaysByZone = new Map();
 
-function moonPhase(date, zone) {
-  if (date < '2026-01-04' || date > '2036-12-31') return '';
+function moonPeriod(date, zone) {
+  if (date < '2026-01-04' || date > '2036-12-31') return;
   if (!moonDaysByZone.has(zone)) {
     moonDaysByZone.set(zone, moonTransitions.map(([instant, label]) => [dateInZone(zone, new Date(instant)), label]));
   }
-  const phase = moonDaysByZone.get(zone).findLast(([transition]) => transition <= date);
-  if (!phase) return '';
-  const [transition, label] = phase;
-  return transition === date ? (label === 'crescente' ? 'nuova' : 'piena') : label;
+  const transitions = moonDaysByZone.get(zone);
+  const index = transitions.findLastIndex(([transition]) => transition <= date);
+  if (index < 0) return;
+  const [transition, label] = transitions[index];
+  if (transition === date) return {phase:label === 'crescente' ? 'nuova' : 'piena', from:date, to:date};
+  const shift = (day, offset) => new Date(Date.parse(day) + offset * 86400000).toISOString().slice(0, 10);
+  const next = transitions[index + 1]?.[0];
+  return {phase:label, from:shift(transition, 1), to:next ? shift(next, -1) : undefined};
+}
+
+function moonPhase(date, zone) {
+  return moonPeriod(date, zone)?.phase || '';
+}
+
+function moonPeriodLabel({phase, from, to}) {
+  if (from === to) return `luna ${phase} il ${dateLabel(from)}`;
+  const end = to ? dateLabel(to) : '';
+  return `luna ${phase} dal ${dateLabel(from)}${end ? ` ${/^(8|11) /.test(end) ? 'all’' : 'al '}${end}` : ''}`;
 }
 
 function lunarRule(plant, work) {
@@ -497,12 +511,12 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
   }
   const chosenPlace = () => confirmPlace ? placeChoice.value && matches[Number(placeChoice.value)] : matches[0];
   const showMoonPreview = (place, selectedDate = '') => {
-    const phase = mode === 'gelate' || !place ? '' : moonPhase(selectedDate || dateInZone(place.timezone), place.timezone);
-    lunarPreview.hidden = !phase;
-    if (!phase) return;
+    const period = mode === 'gelate' || !place ? undefined : moonPeriod(selectedDate || dateInZone(place.timezone), place.timezone);
+    lunarPreview.hidden = !period;
+    if (!period) return;
     const rule = lunarRule(plant, work.value);
     const date = selectedDate ? dateLabel(selectedDate) : 'oggi';
-    lunarPreview.textContent = `Lunario (${date}): luna ${phase}. ${rule
+    lunarPreview.textContent = `Lunario (${date}): ${moonPeriodLabel(period)}. ${rule
       ? `La tradizione per questo lavoro indica luna ${rule.phase}.`
       : 'Per questa coltura e attività manca un’indicazione tradizionale verificata.'}`;
   };
@@ -653,7 +667,8 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
       }
       const rule = mode === 'gelate' ? undefined : lunarRule(plant, method);
       const desiredMoon = rule?.phase;
-      const phase = mode === 'gelate' ? '' : moonPhase(date, place.timezone);
+      const period = mode === 'gelate' ? undefined : moonPeriod(date, place.timezone);
+      const phase = period?.phase;
       if (phase) lunarPreview.hidden = true;
       let suitableWeather;
       let problem = '';
@@ -686,10 +701,14 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
       } else {
         messages.push('Il meteo è consultabile per oggi e i prossimi sei giorni, nel fuso della città scelta.');
       }
-      if (phase && desiredMoon) messages.push(phase === desiredMoon
-        ? `Lunario: data compatibile con la luna ${desiredMoon}, secondo la tradizione.`
-        : `Lunario: luna ${phase}. La tradizione per questo lavoro indica luna ${desiredMoon}.`);
-      else if (phase) messages.push(`Lunario: luna ${phase}. Manca una regola verificata per questa coltura e attività.`);
+      if (period) {
+        messages.push(`Lunario: ${moonPeriodLabel(period)}.`);
+        messages.push(desiredMoon
+          ? phase === desiredMoon
+            ? `Data compatibile con la luna ${desiredMoon}, secondo la tradizione.`
+            : `La tradizione per questo lavoro indica luna ${desiredMoon}.`
+          : 'Manca una regola verificata per questa coltura e attività.');
+      }
       if (problem || (phase && desiredMoon && phase !== desiredMoon)) {
         const forecastLimit = Date.parse(today) + 6 * 86400000;
         const searchLimit = desiredMoon && phase ? Date.parse(date) + 35 * 86400000 : forecastLimit;
