@@ -18,6 +18,9 @@
   <meta name="description" content="EatMeFirstの起動回数の集計方法と、集計に使う技術情報を説明します。">
 <script defer src="../../js/contatore-riservato.js" data-area="sito-pubblico"></script></head>
 <body>
-  <main class="wrap page-intro"><h1>アプリを開いた回数</h1><p>EatMeFirstは対象画面を開いた回数を集計します。CloudflareはIPアドレスを一時的に使い、日と画面ごとに異なるコードを作成します。同じ日の同じ画面では、同じアドレスを1回と数えます。以前の日のコードは定期的に削除され、日別・画面別の合計が残ります。Do Not TrackとGlobal Privacy Controlを尊重します。この集計にCookieは使用せず、在庫の内容は送信しません。</p><p><a href="index.html">EatMeFirst</a></p></main>
-<p>OrtoFirstの紹介ページでは、ページを開いた回数とアプリを開くボタンのクリックを集計します。リンクにキャンペーンコードがある場合は、TikTok、YouTube、Facebookごとに集計します。転送したリンクには元のコードが残ります。同じ種類の操作は、アドレスとキャンペーンごとに1日1回まで数えます。</p><p>公開サイト、EatMeFirstアプリ、OrtoFirstアプリの3つのエリアの訪問数を集計するため、GoatCounterも使用します。送信するのはエリア名で、正確なページのパス、リンクのパラメータ、参照元ページは送りません。GoatCounterはこの集計にCookieを使用せず、重複を避けるため、IPアドレスとブラウザー情報を最長8時間メモリに保持します。 <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a></p></body>
-</html>
+<h1>訪問数と起動回数の集計</h1>
+<p>GoatCounterを使い、公開サイトとEatMeFirst、OrtoFirstのアプリの訪問数をそれぞれ集計します。EatMeFirstの入口、メニュー、登録画面の表示回数や、OrtoFirstの紹介ページへの訪問数と「OrtoFirstを開く」のクリック数も集計します。</p>
+<p>OrtoFirstのリンクにTikTok、YouTube、Facebookのキャンペーンコードが含まれる場合、そのチャネルに集計します。転送したリンクにもコードは残ります。</p>
+<p>集計はDo Not TrackとGlobal Privacy Controlに対応しています。GoatCounterはCookieを使用せず、再訪問を識別するためにIPアドレスとブラウザ情報を最大8時間メモリに保持します。アプリに保存したデータは集計のために送信されません。 <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a></p>
+<p><a href="index.html">EatMeFirst</a></p>
+</body></html>
