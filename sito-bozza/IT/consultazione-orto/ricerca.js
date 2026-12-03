@@ -30,12 +30,15 @@ const activities = [
   ['semenzaio', 'Semina al riparo'],
   ['trapianto', 'Trapianto o messa a dimora'],
 ];
-const cabbageTransplants = new Set(['cabbage', 'cavolo-verza']);
+const placementCalendars = new Map([
+  ['cabbage', 'trapiantare'], ['cavolo-verza', 'trapiantare'], ['potato', 'piantare i tuberi'],
+]);
 const regionalReferences = {
   IT: {
     provincia: {pavia: 'Pavia', milano: 'Milano', bologna: 'Bologna'},
     regione: {lombardia: 'Milano', 'emilia romagna': 'Bologna'},
   },
+  FR: {regione: {'ile de france': 'Parigi'}},
   CA: {regione: {ontario: 'Toronto'}},
   JP: {regione: {tokyo: 'Tokyo'}},
   ZA: {regione: {'provincia del capo occidentale': 'Città del Capo'}},
@@ -53,6 +56,7 @@ const sourceActivities = {
 
 function plantActivities(plant, mode) {
   const available = new Map(activities.filter(([work]) => timingText(plant, work)));
+  if (plant.idFontePrincipale === 'potato') available.delete('diretta');
   const source = sourceActivities[plant.datiPerFonte.openplantdb?.sow_method];
   if (source) available.set(...source);
   if (plant.categoria === 'piante_da_frutto' && !available.size) available.set('trapianto', 'Messa a dimora');
@@ -290,7 +294,9 @@ async function readMeteo(endpoint, query, signal) {
 async function resolvePlaces(countryName, cityName, level = 'comune') {
   const code = countryCode(countryName);
   if (!code || cityName.trim().length < 2) return [];
-  const name = level === 'comune' ? cityName.trim() : regionalReferences[code]?.[level]?.[normalize(cityName)];
+  const enteredName = code === 'FR' && normalize(cityName) === 'paris' ? 'Parigi' : cityName.trim();
+  const name = level === 'regione' ? regionalReferences[code]?.regione?.[normalize(enteredName)]
+    : regionalReferences[code]?.[level]?.[normalize(enteredName)] ?? enteredName;
   if (!name) return [];
   const geo = await readMeteo('https://geocoding-api.open-meteo.com/v1/search',
     {name, countryCode:code, language:'it', count:'30'}, AbortSignal.timeout(10000));
@@ -301,7 +307,7 @@ async function resolvePlaces(countryName, cityName, level = 'comune') {
   if (level === 'comune') return exact.length ? exact : found.filter(result => result.feature_code !== 'PPLX');
   if (level === 'regione') return exact.filter(result => normalize(result.admin1 || '') === normalize(cityName));
   if (level === 'provincia') {
-    const province = normalize(cityName);
+    const province = normalize(enteredName);
     return exact.filter(result => normalize(result.admin2 || '').replace(/^(provincia|citta metropolitana) di /, '') === province);
   }
   return [];
@@ -444,8 +450,8 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
   const chosenPlace = () => confirmPlace ? placeChoice.value && matches[Number(placeChoice.value)] : matches[0];
   let localFrost;
   let localTomatoWindow;
-  const cabbageWindow = method => cabbageTransplants.has(plant.idFontePrincipale) && method === 'trapianto';
-  const windowFor = (today, method) => localTomatoWindow ?? localDates(plant, method, localFrost, new Date(today), cabbageWindow(method));
+  const placementWindow = method => method === 'trapianto' ? placementCalendars.get(plant.idFontePrincipale) : undefined;
+  const windowFor = (today, method) => localTomatoWindow ?? localDates(plant, method, localFrost, new Date(today), Boolean(placementWindow(method)));
   const allowDateChoice = today => {
     day.min = today;
     day.value = today;
@@ -528,8 +534,9 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1, f
     }
     allowDateChoice(today);
     day.value = new Date(Math.max(start, Date.parse(today))).toISOString().slice(0, 10);
-    initialAdvice.textContent = cabbageWindow(work.value)
-      ? `Prima data orientativa per trapiantare: ${dateLabel(day.value)}. Finestra primaverile stimata fino al ${dateLabel(new Date(end).toISOString().slice(0, 10))}. Puoi cambiare la data da controllare.`
+    const placement = placementWindow(work.value);
+    initialAdvice.textContent = placement
+      ? `Prima data orientativa per ${placement}: ${dateLabel(day.value)}. Finestra primaverile stimata fino al ${dateLabel(new Date(end).toISOString().slice(0, 10))}. Puoi cambiare la data da controllare.`
       : `Prima data orientativa: ${dateLabel(day.value)}. ${localTomatoWindow ? 'La stima si basa sulle minime notturne storiche. ' : ''}Puoi cambiare la data da controllare.`;
     button.onclick();
   };
@@ -679,9 +686,9 @@ function showPlant(plant) {
   const sunlight = lightOptions(plant).map(light => lightNames[light]);
   if (sunlight.length) add(`Esposizione indicata dalle fonti: ${sunlight.join(' o ')}.`);
   const frost = locationLevel.value === 'comune' ? frostDates[normalize(country.value)]?.[normalize(city.value)]?.date : undefined;
-  const cabbage = cabbageTransplants.has(plant.idFontePrincipale);
+  const showPlacement = placementCalendars.has(plant.idFontePrincipale);
   for (const [work, label] of plantActivities(plant)) {
-    if (cabbage && work === 'trapianto') continue;
+    if (showPlacement && work === 'trapianto') continue;
     if (plant.idFontePrincipale === 'tomato' && work === 'trapianto') {
       add(`${label}: per la prima data orientativa scegli «Previsioni per seminare o trapiantare».`);
       continue;
@@ -712,7 +719,7 @@ function showPlant(plant) {
   }
   selectedPlant = plant;
   const version = ++selectionVersion;
-  const mode = cabbage && question.value === 'scheda' ? 'meteo' : question.value;
+  const mode = showPlacement && question.value === 'scheda' ? 'meteo' : question.value;
   if (mode === 'scheda') return;
   const pending = document.createElement('p');
   if (!countryCode(country.value)) {
@@ -739,7 +746,7 @@ function showPlant(plant) {
     else pending.textContent = places.length === 1
       ? `Prima indicazione per ${city.value.trim()}, basata sui dati di ${places[0].name}. Per una stima più precisa, indica il tuo comune.`
       : 'Scegli quale comune usare come riferimento. Pianura e montagna possono avere condizioni diverse.';
-    addDateCheck(plant, places, mode, similarPlaces || places.length > 1, cabbage && mode === 'meteo' ? 'trapianto' : '');
+    addDateCheck(plant, places, mode, similarPlaces || places.length > 1, showPlacement && mode === 'meteo' ? 'trapianto' : '');
   }).catch(() => {
     if (version === selectionVersion) pending.textContent = 'Ricerca del comune: N/D. Riprova tra poco.';
   });
