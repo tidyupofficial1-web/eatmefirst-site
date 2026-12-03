@@ -191,13 +191,28 @@ function timingText(plant, work) {
   return `Riferimento ${rule.source} rispetto all’ultima gelata primaverile: ${range}.`;
 }
 
+function plantingSeason(plant, work) {
+  const source = plant.datiPerFonte.openplantdb;
+  if (!source || sourceActivities[source.sow_method]?.[0] !== work) return '';
+  return {fall:'autunno', spring:'primavera', summer:'estate', winter:'inverno'}[source.planting?.anchor] || '';
+}
+
 function localDates(plant, work, frostDate, today = new Date()) {
   if (!frostDate) return [];
   const rule = frostRule(plant, work);
   if (!rule) return [];
-  const dateRange = year => rule.offsets.map(offset => Date.parse(`${year}-${frostDate}`) + offset * 86400000);
+  const dateRange = year => {
+    const februaryEnd = new Date(Date.UTC(year, 2, 0)).getUTCDate();
+    const anchor = frostDate === '02-29' ? `02-${februaryEnd}` : frostDate;
+    return rule.offsets.map(offset => Date.parse(`${year}-${anchor}`) + offset * 86400000);
+  };
   const year = today.getUTCFullYear();
-  return dateRange(year);
+  const day = Date.UTC(year, today.getUTCMonth(), today.getUTCDate());
+  const previous = dateRange(year - 1);
+  if (previous[0] <= day && day <= previous[1]) return previous;
+  const current = dateRange(year);
+  const next = dateRange(year + 1);
+  return day > current[1] && next[0] < Date.UTC(year + 1, 0, 1) ? next : current;
 }
 
 function localWindow(plant, work, frostDate) {
@@ -385,7 +400,10 @@ function addDateCheck(plant, matches, mode, confirmPlace = matches.length > 1) {
     }
     if (!timingText(plant, work.value)) {
       localFrost = undefined;
-      initialAdvice.textContent = 'Puoi controllare le condizioni di una data. La scheda non dispone di una data di inizio verificata per questa attività.';
+      const season = plantingSeason(plant, work.value);
+      initialAdvice.textContent = season
+        ? `Stagione indicata dalla fonte: ${season}. Puoi controllare il meteo di una data scelta da te.`
+        : 'Puoi controllare le condizioni di una data. La scheda non dispone di una data di inizio verificata per questa attività.';
       allowDateChoice(today);
       return;
     }
@@ -538,7 +556,7 @@ function showPlant(plant) {
   add(plant.specie);
   const sunlight = lightOptions(plant).map(light => lightNames[light]);
   if (sunlight.length) add(`Esposizione indicata dalle fonti: ${sunlight.join(' o ')}.`);
-  const frost = frostDates[normalize(country.value)]?.[normalize(city.value)]?.date;
+  const frost = locationLevel.value === 'comune' ? frostDates[normalize(country.value)]?.[normalize(city.value)]?.date : undefined;
   for (const [work, label] of plantActivities(plant)) {
     const window = localWindow(plant, work, frost);
     const timing = timingText(plant, work);
@@ -547,12 +565,9 @@ function showPlant(plant) {
     else if (window) add(`${label}: ${window.toLowerCase()} (stima dallo storico delle gelate).`);
     else if (timing) add(`${label}. ${timing}`);
     else {
-      const source = plant.datiPerFonte.openplantdb;
-      const season = {fall:'autunno', spring:'primavera', summer:'estate', winter:'inverno'}[source?.planting?.anchor];
+      const season = plantingSeason(plant, work);
       add(`Metodo di coltivazione: ${label.toLowerCase()}.`);
-      if (season && sourceActivities[source.sow_method]?.[0] === work) {
-        add(`Stagione di riferimento secondo OpenPlantDB: ${season}.`);
-      }
+      if (season) add(`Stagione di riferimento secondo OpenPlantDB: ${season}.`);
     }
   }
   const germination = plant.datiPerFonte.gardentrack?.datiTempiOriginali?.days_to_germination;
