@@ -416,6 +416,12 @@ const seedShops = [
   {id: 'seeds-ireland', name: 'Seeds Ireland', url: 'https://seedsireland.ie/', countries: 'IE'},
   {id: 'the-seed-collection', name: 'The Seed Collection', url: 'https://www.theseedcollection.com.au/', countries: 'AU'},
   {id: 'kings-seeds', name: 'Kings Seeds', url: 'https://www.kingsseeds.co.nz/', countries: 'NZ'},
+  {id: 'verdor', name: 'Verdor', url: 'https://verdor.cl/', countries: 'CL'},
+  {id: 'mundo-huertas', name: 'Mundo Huertas', url: 'https://tienda.mundohuertas.com.ar/', countries: 'AR'},
+  {id: 'semente-rara', name: 'Semente Rara', url: 'https://www.sementerara.com.br/', countries: 'BR'},
+  {id: 'futuagro', name: 'Futuagro', url: 'https://futuagrocol.com/', countries: 'CO', categories: ['ortaggi']},
+  {id: 'latamseeds', name: 'Latamseeds', url: 'https://www.latamseeds.mx/', countries: 'MX', categories: ['ortaggi']},
+  {id: 'sementezona', name: 'SementeZona', url: 'https://sementezona.pt/', countries: 'PT'},
 ];
 const seedShopByCountry = new Map(seedShops.flatMap(shop =>
   shop.countries.split(' ').map(code => [code, shop])
