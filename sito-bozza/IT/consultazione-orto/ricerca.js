@@ -409,6 +409,13 @@ const seedShops = [
   {id: 'takii', name: 'Takii', url: 'https://shop.takii.co.jp/shop/', countries: 'JP'},
   {id: 'burpee', name: 'Burpee', url: 'https://www.burpee.com/', countries: 'US'},
   {id: 'west-coast-seeds', name: 'West Coast Seeds', url: 'https://www.westcoastseeds.com/', countries: 'CA'},
+  {id: 'samenhaus', name: 'Samenhaus', url: 'https://www.samenhaus.de/', countries: 'DE'},
+  {id: 'reinsaat', name: 'ReinSaat', url: 'https://www.reinsaat.at/shop/DE/', countries: 'AT'},
+  {id: 'zollinger-bio', name: 'Zollinger Bio', url: 'https://www.zollinger.bio/', countries: 'CH'},
+  {id: 'chiltern-seeds', name: 'Chiltern Seeds', url: 'https://www.chilternseeds.co.uk/', countries: 'GB IS'},
+  {id: 'seeds-ireland', name: 'Seeds Ireland', url: 'https://seedsireland.ie/', countries: 'IE'},
+  {id: 'the-seed-collection', name: 'The Seed Collection', url: 'https://www.theseedcollection.com.au/', countries: 'AU'},
+  {id: 'kings-seeds', name: 'Kings Seeds', url: 'https://www.kingsseeds.co.nz/', countries: 'NZ'},
 ];
 const seedShopByCountry = new Map(seedShops.flatMap(shop =>
   shop.countries.split(' ').map(code => [code, shop])
