@@ -422,6 +422,12 @@ const seedShops = [
   {id: 'futuagro', name: 'Futuagro', url: 'https://futuagrocol.com/', countries: 'CO', categories: ['ortaggi']},
   {id: 'latamseeds', name: 'Latamseeds', url: 'https://www.latamseeds.mx/', countries: 'MX', categories: ['ortaggi']},
   {id: 'sementezona', name: 'SementeZona', url: 'https://sementezona.pt/', countries: 'PT'},
+  {id: 'planeta-huerto', name: 'Planeta Huerto', url: 'https://www.planetahuerto.es/', countries: 'ES'},
+  {id: 'seednet-greece', name: 'Seednet', url: 'https://www.seednet.gr/', countries: 'GR', categories: ['ortaggi']},
+  {id: 'solhatt', name: 'Solhatt', url: 'https://solhatt.no/butikk/', countries: 'NO'},
+  {id: 'seme-semena', name: 'Seme Semena', url: 'https://www.semesemena.co.rs/', countries: 'RS', categories: ['ortaggi']},
+  {id: 'agrobee', name: 'Agro&Bee', url: 'https://agrobee.ba/', countries: 'BA', categories: ['ortaggi']},
+  {id: 'semenarna-sk', name: 'Semenarna SK', url: 'https://shop.zemjodelie.mk/prodavac/semenarna-sk/', countries: 'MK', categories: ['ortaggi', 'aromatiche', 'fiori']},
 ];
 const seedShopByCountry = new Map(seedShops.flatMap(shop =>
   shop.countries.split(' ').map(code => [code, shop])
