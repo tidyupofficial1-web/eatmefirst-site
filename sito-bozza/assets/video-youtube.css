@@ -9,6 +9,9 @@
 .video-list p { margin: .35rem 0 0; }
 .video-list time { font-size: .9rem; }
 .video-index a { text-decoration: underline; text-underline-offset: .15em; }
+.video-languages { display: flex; flex-wrap: wrap; gap: .35rem .65rem; margin-block-end: 1.25rem; }
+.video-languages a { display: inline-flex; align-items: center; min-height: 2rem; padding-inline: .5rem; border-radius: .4rem; }
+.video-languages a[aria-current="page"] { background: #eaf3e9; color: #173d30; font-weight: 700; text-decoration: none; }
 .video-topic-image { display: block; width: 100%; aspect-ratio: 16 / 8; object-fit: cover; border-radius: 1rem; }
 .video-topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; list-style: none; padding: 0; }
 .video-topics li { padding: 1rem; border: 1px solid #cbd9ce; border-radius: .75rem; }
