@@ -5,9 +5,12 @@
 .video-group { margin-block: 2rem; }
 .video-group h2, .video-group h3 { margin-bottom: .35rem; }
 .video-list { padding: 0; list-style: none; }
-.video-list li { padding: 1rem 0; border-top: 1px solid #cbd9ce; }
+.video-list > li { padding: 1rem 0; border-top: 1px solid #cbd9ce; }
 .video-list p { margin: .35rem 0 0; }
 .video-list time { font-size: .9rem; }
+.video-variants { list-style: none; padding: 0; margin: .55rem 0 0; }
+.video-variants li { padding-block: .2rem; }
+.video-variant-preferred a { font-weight: 700; }
 .video-index a { text-decoration: underline; text-underline-offset: .15em; }
 .video-languages { display: flex; flex-wrap: wrap; gap: .35rem .65rem; margin-block-end: 1.25rem; }
 .video-languages a { display: inline-flex; align-items: center; min-height: 2rem; padding-inline: .5rem; border-radius: .4rem; }
