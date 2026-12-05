@@ -1,0 +1,16 @@
+.video-index { max-width: 760px; padding-block: 1.5rem 3rem; }
+.video-intro { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.25rem; border-radius: 1rem; background: #eaf3e9; }
+.video-intro img { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; }
+.video-intro p { flex: 1 1 240px; margin: 0; }
+.video-group { margin-block: 2rem; }
+.video-group h2, .video-group h3 { margin-bottom: .35rem; }
+.video-list { padding: 0; list-style: none; }
+.video-list li { padding: 1rem 0; border-top: 1px solid #cbd9ce; }
+.video-list p { margin: .35rem 0 0; }
+.video-list time { font-size: .9rem; }
+.video-index a { text-decoration: underline; text-underline-offset: .15em; }
+.video-topic-image { display: block; width: 100%; aspect-ratio: 16 / 8; object-fit: cover; border-radius: 1rem; }
+.video-topics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; list-style: none; padding: 0; }
+.video-topics li { padding: 1rem; border: 1px solid #cbd9ce; border-radius: .75rem; }
+.video-topics h2 { font-size: 1.15rem; margin: 0; }
+.video-topics p { margin: .4rem 0 0; }
