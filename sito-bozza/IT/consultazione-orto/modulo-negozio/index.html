@@ -42,6 +42,8 @@ dialog{width:min(43rem,94%);max-height:92dvh;background:#111713;color:#f2f7f2;bo
 dialog::backdrop{background:#000b}
 dialog .actions{margin-top:1rem}
 dialog form{background:none;border:0;padding:0}
+.publication-confirmation input{width:auto;margin-right:.45rem}
+.publication-note{display:none}
 .offer{padding:.75rem;background:#203528;border-radius:.55rem;margin:1rem 0}
 .offer p{margin:.25rem 0}
 @media(max-width:780px){.layout{grid-template-columns:1fr}.preview{position:static;max-height:none;overflow:visible}}
@@ -60,6 +62,7 @@ dialog form{background:none;border:0;padding:0}
   .card figure,.offer{break-inside:avoid}
   .card a{color:#245534;background:none;padding:0;border:0;text-decoration:underline}
   .shop-domain{color:#16251a}
+  .publication-note:not([hidden]){display:block;border-top:1px solid #9db6a2;margin-top:1rem;padding-top:.7rem;break-inside:avoid}
   .card img{max-height:58mm}
   .media{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -136,17 +139,22 @@ dialog form{background:none;border:0;padding:0}
 <button type="button" class="secondary" id="show-example" aria-pressed="false">Mostra esempio</button>
 </div>
 <article class="card" id="card"></article>
+<p class="publication-note" id="publication-note" hidden></p>
 </section>
 </div>
 </main>
 <dialog id="final-view" aria-labelledby="final-title">
 <h2 id="final-title">Come apparirà su OrtoFirst</h2>
 <article class="card" id="final-card"></article>
+<form id="pdf-form">
+<p id="publication-terms">Autorizzo OrtoFirst a pubblicare sul proprio sito questa scheda, con il testo, il logo e le foto che ho fornito, gratuitamente per sei mesi dalla data di pubblicazione. Il negozio gestisce ordini e rapporti con i clienti. OrtoFirst non garantisce vendite né segnalazioni di nuovi clienti.</p>
+<label class="publication-confirmation"><input type="checkbox" id="publication-consent" required aria-describedby="publication-terms">Confermo l’autorizzazione alla pubblicazione</label>
 <div class="actions">
-<button type="button" id="print-card">Salva la scheda in PDF</button>
+<button type="submit" id="print-card">Salva la scheda in PDF</button>
 <a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=Proposta%20scheda%20negozio%20OrtoFirst">Invia per revisione</a>
-<form method="dialog"><button class="secondary">Torna alle modifiche</button></form>
+<button type="button" class="secondary" id="edit-card">Torna alle modifiche</button>
 </div>
+</form>
 <p>Allega il PDF all’email per inviarci la proposta.</p>
 </dialog>
 <script>
@@ -327,12 +335,21 @@ byId('final-preview').addEventListener('click',() => {
   showExample = false;
   draw();
   byId('final-card').replaceChildren(...Array.from(card.children, child => child.cloneNode(true)));
+  byId('publication-consent').checked = false;
+  byId('publication-note').hidden = true;
   byId('final-view').showModal();
 });
-byId('print-card').addEventListener('click',() => {
+byId('edit-card').addEventListener('click',() => byId('final-view').close());
+byId('pdf-form').addEventListener('submit',event => {
+  event.preventDefault();
+  if (!byId('publication-consent').checked) return;
   if (!validateCard()) return;
+  const note = byId('publication-note');
+  note.textContent = byId('publication-terms').textContent;
+  note.hidden = false;
   window.print();
 });
+window.addEventListener('afterprint',() => { byId('publication-note').hidden = true; });
 form.addEventListener('submit',event => {
   event.preventDefault();
   const data = validateCard();
