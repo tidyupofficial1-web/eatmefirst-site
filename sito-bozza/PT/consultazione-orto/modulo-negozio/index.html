@@ -113,9 +113,10 @@ dialog form{background:none;border:0;padding:0}
 <p>OrtoFirst · Quando semear</p>
 <h1>Prepare a página da sua loja</h1>
 <p>Preencha os dados que quiser mostrar, confira a prévia e salve o PDF para anexar à sua resposta. Os campos opcionais deixados em branco não aparecem na página.</p>
+<button type="button" class="secondary" id="show-example" aria-haspopup="dialog">Mostrar exemplo</button>
 <!-- shop-question:start -->
 <details class="shop-question">
-<summary>Faça uma pergunta</summary>
+<summary>Escreva para tirar dúvidas</summary>
 <p>Você pode escrever antes de preencher a ficha. Não é preciso criar uma conta.</p>
 <form id="shop-question-form" action="https://formspree.io/f/xvkkwkzj" method="post" data-success="Pergunta enviada. Responderemos por e-mail." data-error="Não foi possível enviar a pergunta. Tente novamente ou fale conosco por e-mail.">
 <input type="hidden" name="subject" value="OrtoFirst · Faça uma pergunta (PT)">
@@ -183,27 +184,31 @@ dialog form{background:none;border:0;padding:0}
 <input id="featureUrl" type="text" inputmode="url" placeholder="www.example.com/prodotto">
 </fieldset>
 <div class="actions">
-<button type="button" id="final-preview">Ver a página final</button>
-<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=Proposta%20de%20p%C3%A1gina%20de%20loja%20para%20OrtoFirst">Enviar para análise</a>
-<button type="submit" class="secondary">Baixar textos e fotos</button>
-<a class="button secondary" href="#anteprima">Ir para a prévia</a>
+<button type="button" id="final-preview" aria-describedby="help-final-preview">Ver a página final</button>
+<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=Proposta%20de%20p%C3%A1gina%20de%20loja%20para%20OrtoFirst" aria-describedby="help-send-review">Enviar para análise</a>
+<button type="submit" class="secondary" aria-describedby="help-download-shop">Baixar uma cópia dos textos e das imagens (opcional)</button>
+<a class="button secondary" href="#anteprima" aria-describedby="help-live-preview">Ir para a prévia</a>
 </div>
-<small>Na janela de impressão, escolha “Salvar como PDF”. “Enviar para análise” abre um e-mail ao qual você pode anexar o PDF e, se quiser, o arquivo com textos e fotos. Responderemos depois de analisar a proposta.</small>
+<div><p><strong>O que estes botões fazem</strong></p><ul>
+<li id="help-final-preview"><strong>Ver a página final.</strong> Abre a página final e mostra onde os visitantes poderão encontrá-la. Você pode voltar à edição ou autorizar a publicação e salvar um PDF.</li>
+<li id="help-send-review"><strong>Enviar para análise.</strong> Abre um e-mail endereçado ao OrtoFirst. Anexe o PDF salvo e envie pelo seu aplicativo de e-mail.</li>
+<li id="help-download-shop"><strong>Baixar uma cópia dos textos e das imagens (opcional).</strong> Salva uma cópia no seu dispositivo. Para enviar a proposta, basta anexar o PDF ao e-mail.</li>
+<li id="help-live-preview"><strong>Ir para a prévia.</strong> Leva à prévia em tempo real. Você pode voltar ao formulário e continuar editando.</li>
+</ul></div>
 <p id="status" role="status"></p>
 </form>
 <section class="preview" id="anteprima" aria-labelledby="preview-title">
 <h2 id="preview-title">Prévia da página</h2>
-<small>A prévia é atualizada enquanto você digita. Você pode editar os campos a qualquer momento.</small>
-<div class="actions" aria-label="Tipo de prévia">
-<button type="button" class="secondary" id="show-live" aria-pressed="true">Sua página</button>
-<button type="button" class="secondary" id="show-example" aria-pressed="false">Mostrar exemplo</button>
-</div>
-<aside class="search-example" id="search-preview" aria-label="Indicação nos resultados de busca"></aside>
 <article class="card" id="card"></article>
 <p class="publication-note" id="publication-note" hidden></p>
 </section>
 </div>
 </main>
+<dialog id="example-view" aria-labelledby="example-title">
+<h2 id="example-title">Exemplo de página</h2>
+<article class="card" id="example-card"></article>
+<form method="dialog"><button class="secondary">Fechar exemplo</button></form>
+</dialog>
 <dialog id="final-view" aria-labelledby="final-title">
 <h2 id="final-title">Como a página aparecerá em OrtoFirst</h2>
 <aside class="search-example" id="final-search-preview" aria-label="Indicação nos resultados de busca"></aside>
@@ -240,7 +245,6 @@ const examplePhotos = {
   1:'../../../IT/consultazione-orto/modulo-negozio/immagini-modulo/vivaio-il-girasole.webp',
   2:'../../../IT/consultazione-orto/modulo-negozio/immagini-modulo/rinvaso-basilico-vaso-terracotta.webp'
 };
-let showExample = false;
 function element(tag, value, className) {
   const part = document.createElement(tag);
   if (value) part.textContent = value;
@@ -262,22 +266,16 @@ function values() {
   return Object.fromEntries(textFields.map(id => [id,byId(id).value.trim()]));
 }
 function draw() {
-  byId('show-live').setAttribute('aria-pressed',String(!showExample));
-  byId('show-example').setAttribute('aria-pressed',String(showExample));
-  const data = showExample ? example : values();
-  const shop = data.name || 'Nome da loja';
-  const shopLink = element('a',`Encontrar manjericão na loja ${shop}`);
-  shopLink.href = '#card';
-  byId('search-preview').replaceChildren(
-    element('p','Exemplo nos resultados de busca do visitante'),
-    element('p',"Manjericão · "+(showExample ? "Itália" : 'País do visitante')),
-    shopLink
-  );
+  drawCard(card, values());
+}
+function drawCard(card, data, showExample = false, includeAppLogo = false) {
   card.replaceChildren();
-  const appLogo = element('img',null,'app-logo');
-  appLogo.src = '../../../IT/consultazione-orto/modulo-negozio/immagini-modulo/logo-ortofirst-png-responsive-375.webp';
-  appLogo.alt = 'OrtoFirst';
-  card.append(appLogo);
+  if (includeAppLogo) {
+    const appLogo = element('img',null,'app-logo');
+    appLogo.src = '../../../IT/consultazione-orto/modulo-negozio/immagini-modulo/logo-ortofirst-png-responsive-375.webp';
+    appLogo.alt = 'OrtoFirst';
+    card.append(appLogo);
+  }
   if (showExample) card.append(element('div','✿ Viveiro Girassol','sample-logo'));
   else if (images.logo) {
     const logo = element('img',null,'logo');
@@ -285,7 +283,7 @@ function draw() {
     logo.alt = data.name ? `Logotipo de ${data.name}` : 'Logotipo da loja';
     card.append(logo);
   }
-  card.append(element('h3',data.name || 'Nome da loja'));
+  if (data.name) card.append(element('h3',data.name));
   for (const key of ['address','description','products']) {
     if (data[key]) card.append(element('p',data[key]));
   }
@@ -372,11 +370,12 @@ for (const id of imageFields) {
 form.addEventListener('input', event => {
   event.target.setCustomValidity('');
   status.textContent = '';
-  if (event.target.type !== 'file') showExample = false;
   draw();
 });
-byId('show-live').addEventListener('click',() => {showExample = false;draw();});
-byId('show-example').addEventListener('click',() => {showExample = true;draw();});
+byId('show-example').addEventListener('click',() => {
+  drawCard(byId('example-card'), example, true, true);
+  byId('example-view').showModal();
+});
 function validateCard() {
   if (!form.reportValidity()) return null;
   const data = values();
@@ -401,13 +400,16 @@ function validateCard() {
   return data;
 }
 byId('final-preview').addEventListener('click',() => {
-  if (!validateCard()) return;
-  showExample = false;
-  draw();
-  byId('final-card').replaceChildren(...Array.from(card.children, child => child.cloneNode(true)));
-  const finalSearch = byId('final-search-preview');
-  finalSearch.replaceChildren(...Array.from(byId('search-preview').children, child => child.cloneNode(true)));
-  finalSearch.querySelector('a').href = '#final-card';
+  const data = validateCard();
+  if (!data) return;
+  drawCard(byId('final-card'), data, false, true);
+  const shopLink = element('a',`Encontrar manjericão na loja ${data.name}`);
+  shopLink.href = '#final-card';
+  byId('final-search-preview').replaceChildren(
+    element('p','Exemplo nos resultados de busca do visitante'),
+    element('p',"Manjericão · "+'País do visitante'),
+    shopLink
+  );
   byId('publication-consent').checked = false;
   byId('publication-note').hidden = true;
   byId('final-view').showModal();

@@ -113,9 +113,10 @@ dialog form{background:none;border:0;padding:0}
 <p>OrtoFirst · Quand semer</p>
 <h1>Préparez la fiche de votre boutique</h1>
 <p>Renseignez les informations à afficher, vérifiez l’aperçu et enregistrez le PDF à joindre à votre réponse. Les champs facultatifs laissés vides seront omis.</p>
+<button type="button" class="secondary" id="show-example" aria-haspopup="dialog">Voir un exemple</button>
 <!-- shop-question:start -->
 <details class="shop-question">
-<summary>Poser une question</summary>
+<summary>Écrivez-nous pour toute question</summary>
 <p>Écrivez-nous avant de remplir votre fiche. Aucun compte n’est nécessaire.</p>
 <form id="shop-question-form" action="https://formspree.io/f/xvkkwkzj" method="post" data-success="Question envoyée. Nous vous répondrons par e-mail." data-error="La question n’a pas été envoyée. Réessayez ou écrivez-nous par e-mail.">
 <input type="hidden" name="subject" value="OrtoFirst · Poser une question (FR)">
@@ -183,27 +184,31 @@ dialog form{background:none;border:0;padding:0}
 <input id="featureUrl" type="text" inputmode="url" placeholder="www.example.com/prodotto">
 </fieldset>
 <div class="actions">
-<button type="button" id="final-preview">Voir la fiche finale</button>
-<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=Proposition%20de%20fiche%20boutique%20pour%20OrtoFirst">Envoyer pour validation</a>
-<button type="submit" class="secondary">Télécharger les textes et les photos</button>
-<a class="button secondary" href="#anteprima">Aller à l’aperçu</a>
+<button type="button" id="final-preview" aria-describedby="help-final-preview">Voir la fiche finale</button>
+<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=Proposition%20de%20fiche%20boutique%20pour%20OrtoFirst" aria-describedby="help-send-review">Envoyer pour validation</a>
+<button type="submit" class="secondary" aria-describedby="help-download-shop">Télécharger une copie des textes et des images (facultatif)</button>
+<a class="button secondary" href="#anteprima" aria-describedby="help-live-preview">Aller à l’aperçu</a>
 </div>
-<small>Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ». « Envoyer pour validation » ouvre un e-mail auquel vous pouvez joindre le PDF et, si vous le souhaitez, le fichier de textes et de photos. Nous vous répondrons après examen de votre proposition.</small>
+<div><p><strong>À quoi servent ces boutons</strong></p><ul>
+<li id="help-final-preview"><strong>Voir la fiche finale.</strong> Ouvre la fiche finale et montre où les visiteurs pourront la trouver. Vous pouvez revenir aux modifications ou autoriser la publication et enregistrer le PDF.</li>
+<li id="help-send-review"><strong>Envoyer pour validation.</strong> Ouvre un e-mail adressé à OrtoFirst. Joignez le PDF enregistré et envoyez-le depuis votre messagerie.</li>
+<li id="help-download-shop"><strong>Télécharger une copie des textes et des images (facultatif).</strong> Enregistre une copie sur votre appareil. Pour envoyer votre proposition, il suffit de joindre le PDF à votre e-mail.</li>
+<li id="help-live-preview"><strong>Aller à l’aperçu.</strong> Affiche l’aperçu en direct. Vous pouvez revenir au formulaire pour continuer à le modifier.</li>
+</ul></div>
 <p id="status" role="status"></p>
 </form>
 <section class="preview" id="anteprima" aria-labelledby="preview-title">
 <h2 id="preview-title">Aperçu de la fiche</h2>
-<small>L’aperçu se met à jour au fil de la saisie. Vous pouvez modifier les champs à tout moment.</small>
-<div class="actions" aria-label="Type d’aperçu">
-<button type="button" class="secondary" id="show-live" aria-pressed="true">Votre fiche</button>
-<button type="button" class="secondary" id="show-example" aria-pressed="false">Voir un exemple</button>
-</div>
-<aside class="search-example" id="search-preview" aria-label="Fiche dans les résultats de recherche"></aside>
 <article class="card" id="card"></article>
 <p class="publication-note" id="publication-note" hidden></p>
 </section>
 </div>
 </main>
+<dialog id="example-view" aria-labelledby="example-title">
+<h2 id="example-title">Exemple de fiche</h2>
+<article class="card" id="example-card"></article>
+<form method="dialog"><button class="secondary">Fermer l’exemple</button></form>
+</dialog>
 <dialog id="final-view" aria-labelledby="final-title">
 <h2 id="final-title">Voici comment la fiche apparaîtra sur OrtoFirst</h2>
 <aside class="search-example" id="final-search-preview" aria-label="Fiche dans les résultats de recherche"></aside>
@@ -240,7 +245,6 @@ const examplePhotos = {
   1:'../../../IT/consultazione-orto/modulo-negozio/immagini-modulo/vivaio-il-girasole.webp',
   2:'../../../IT/consultazione-orto/modulo-negozio/immagini-modulo/rinvaso-basilico-vaso-terracotta.webp'
 };
-let showExample = false;
 function element(tag, value, className) {
   const part = document.createElement(tag);
   if (value) part.textContent = value;
@@ -262,22 +266,16 @@ function values() {
   return Object.fromEntries(textFields.map(id => [id,byId(id).value.trim()]));
 }
 function draw() {
-  byId('show-live').setAttribute('aria-pressed',String(!showExample));
-  byId('show-example').setAttribute('aria-pressed',String(showExample));
-  const data = showExample ? example : values();
-  const shop = data.name || 'Nom de la boutique';
-  const shopLink = element('a',`Trouver du basilic chez ${shop}`);
-  shopLink.href = '#card';
-  byId('search-preview').replaceChildren(
-    element('p','Exemple dans les résultats de recherche du visiteur'),
-    element('p',"Basilic · "+(showExample ? "Italie" : 'Pays du visiteur')),
-    shopLink
-  );
+  drawCard(card, values());
+}
+function drawCard(card, data, showExample = false, includeAppLogo = false) {
   card.replaceChildren();
-  const appLogo = element('img',null,'app-logo');
-  appLogo.src = '../../../IT/consultazione-orto/modulo-negozio/immagini-modulo/logo-ortofirst-png-responsive-375.webp';
-  appLogo.alt = 'OrtoFirst';
-  card.append(appLogo);
+  if (includeAppLogo) {
+    const appLogo = element('img',null,'app-logo');
+    appLogo.src = '../../../IT/consultazione-orto/modulo-negozio/immagini-modulo/logo-ortofirst-png-responsive-375.webp';
+    appLogo.alt = 'OrtoFirst';
+    card.append(appLogo);
+  }
   if (showExample) card.append(element('div','✿ Pépinière du Tournesol','sample-logo'));
   else if (images.logo) {
     const logo = element('img',null,'logo');
@@ -285,7 +283,7 @@ function draw() {
     logo.alt = data.name ? `Logo de ${data.name}` : 'Logo de la boutique';
     card.append(logo);
   }
-  card.append(element('h3',data.name || 'Nom de la boutique'));
+  if (data.name) card.append(element('h3',data.name));
   for (const key of ['address','description','products']) {
     if (data[key]) card.append(element('p',data[key]));
   }
@@ -372,11 +370,12 @@ for (const id of imageFields) {
 form.addEventListener('input', event => {
   event.target.setCustomValidity('');
   status.textContent = '';
-  if (event.target.type !== 'file') showExample = false;
   draw();
 });
-byId('show-live').addEventListener('click',() => {showExample = false;draw();});
-byId('show-example').addEventListener('click',() => {showExample = true;draw();});
+byId('show-example').addEventListener('click',() => {
+  drawCard(byId('example-card'), example, true, true);
+  byId('example-view').showModal();
+});
 function validateCard() {
   if (!form.reportValidity()) return null;
   const data = values();
@@ -401,13 +400,16 @@ function validateCard() {
   return data;
 }
 byId('final-preview').addEventListener('click',() => {
-  if (!validateCard()) return;
-  showExample = false;
-  draw();
-  byId('final-card').replaceChildren(...Array.from(card.children, child => child.cloneNode(true)));
-  const finalSearch = byId('final-search-preview');
-  finalSearch.replaceChildren(...Array.from(byId('search-preview').children, child => child.cloneNode(true)));
-  finalSearch.querySelector('a').href = '#final-card';
+  const data = validateCard();
+  if (!data) return;
+  drawCard(byId('final-card'), data, false, true);
+  const shopLink = element('a',`Trouver du basilic chez ${data.name}`);
+  shopLink.href = '#final-card';
+  byId('final-search-preview').replaceChildren(
+    element('p','Exemple dans les résultats de recherche du visiteur'),
+    element('p',"Basilic · "+'Pays du visiteur'),
+    shopLink
+  );
   byId('publication-consent').checked = false;
   byId('publication-note').hidden = true;
   byId('final-view').showModal();

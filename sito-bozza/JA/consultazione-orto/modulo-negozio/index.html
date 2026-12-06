@@ -113,9 +113,10 @@ dialog form{background:none;border:0;padding:0}
 <p>OrtoFirst · 種まきの時期</p>
 <h1>店舗紹介ページを作成</h1>
 <p>掲載したい情報を入力し、プレビューを確認して、返信メールに添付するPDFを保存してください。空欄の任意項目は表示されません。</p>
+<button type="button" class="secondary" id="show-example" aria-haspopup="dialog">記入例を見る</button>
 <!-- shop-question:start -->
 <details class="shop-question">
-<summary>質問する</summary>
+<summary>ご不明な点はお問い合わせください</summary>
 <p>店舗紹介を入力する前にお問い合わせいただけます。アカウントは不要です。</p>
 <form id="shop-question-form" action="https://formspree.io/f/xvkkwkzj" method="post" data-success="質問を送信しました。メールで返信します。" data-error="送信できませんでした。もう一度試すか、メールでお問い合わせください。">
 <input type="hidden" name="subject" value="OrtoFirst · 質問する (JA)">
@@ -183,27 +184,31 @@ dialog form{background:none;border:0;padding:0}
 <input id="featureUrl" type="text" inputmode="url" placeholder="www.example.com/prodotto">
 </fieldset>
 <div class="actions">
-<button type="button" id="final-preview">完成版を確認</button>
-<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=OrtoFirst%20%E5%BA%97%E8%88%97%E7%B4%B9%E4%BB%8B%E3%81%AE%E6%8E%B2%E8%BC%89%E7%94%B3%E8%AB%8B">確認を依頼する</a>
-<button type="submit" class="secondary">文章と写真をダウンロード</button>
-<a class="button secondary" href="#anteprima">プレビューへ</a>
+<button type="button" id="final-preview" aria-describedby="help-final-preview">完成版を確認</button>
+<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=OrtoFirst%20%E5%BA%97%E8%88%97%E7%B4%B9%E4%BB%8B%E3%81%AE%E6%8E%B2%E8%BC%89%E7%94%B3%E8%AB%8B" aria-describedby="help-send-review">確認を依頼する</a>
+<button type="submit" class="secondary" aria-describedby="help-download-shop">文章と画像のコピーをダウンロード（任意）</button>
+<a class="button secondary" href="#anteprima" aria-describedby="help-live-preview">プレビューへ</a>
 </div>
-<small>印刷画面で「PDFとして保存」を選んでください。「確認を依頼する」を選ぶとメールが開きます。PDFと、必要に応じて文章と写真のファイルを添付できます。内容を確認してから返信します。</small>
+<div><p><strong>各ボタンの使い方</strong></p><ul>
+<li id="help-final-preview"><strong>完成版を確認.</strong> 完成した店舗紹介と、閲覧者がどこから開けるかを確認できます。編集に戻ったり、掲載を許可してPDFを保存したりできます。</li>
+<li id="help-send-review"><strong>確認を依頼する.</strong> OrtoFirst宛てのメールを開きます。保存したPDFを添付し、メールアプリから送信してください。</li>
+<li id="help-download-shop"><strong>文章と画像のコピーをダウンロード（任意）.</strong> 入力した内容のコピーを端末に保存します。掲載を申し込むには、メールにPDFを添付するだけで十分です。</li>
+<li id="help-live-preview"><strong>プレビューへ.</strong> 入力内容が反映されるプレビューに移動します。フォームに戻って編集を続けられます。</li>
+</ul></div>
 <p id="status" role="status"></p>
 </form>
 <section class="preview" id="anteprima" aria-labelledby="preview-title">
 <h2 id="preview-title">店舗紹介のプレビュー</h2>
-<small>入力するたびに表示が更新されます。項目はいつでも編集できます。</small>
-<div class="actions" aria-label="プレビューの種類">
-<button type="button" class="secondary" id="show-live" aria-pressed="true">入力した店舗紹介</button>
-<button type="button" class="secondary" id="show-example" aria-pressed="false">記入例を見る</button>
-</div>
-<aside class="search-example" id="search-preview" aria-label="検索結果での表示"></aside>
 <article class="card" id="card"></article>
 <p class="publication-note" id="publication-note" hidden></p>
 </section>
 </div>
 </main>
+<dialog id="example-view" aria-labelledby="example-title">
+<h2 id="example-title">店舗紹介の例</h2>
+<article class="card" id="example-card"></article>
+<form method="dialog"><button class="secondary">例を閉じる</button></form>
+</dialog>
 <dialog id="final-view" aria-labelledby="final-title">
 <h2 id="final-title">OrtoFirst での掲載イメージ</h2>
 <aside class="search-example" id="final-search-preview" aria-label="検索結果での表示"></aside>
@@ -240,7 +245,6 @@ const examplePhotos = {
   1:'../../../IT/consultazione-orto/modulo-negozio/immagini-modulo/vivaio-il-girasole.webp',
   2:'../../../IT/consultazione-orto/modulo-negozio/immagini-modulo/rinvaso-basilico-vaso-terracotta.webp'
 };
-let showExample = false;
 function element(tag, value, className) {
   const part = document.createElement(tag);
   if (value) part.textContent = value;
@@ -262,22 +266,16 @@ function values() {
   return Object.fromEntries(textFields.map(id => [id,byId(id).value.trim()]));
 }
 function draw() {
-  byId('show-live').setAttribute('aria-pressed',String(!showExample));
-  byId('show-example').setAttribute('aria-pressed',String(showExample));
-  const data = showExample ? example : values();
-  const shop = data.name || '店舗名';
-  const shopLink = element('a',`${shop} でバジルを探す`);
-  shopLink.href = '#card';
-  byId('search-preview').replaceChildren(
-    element('p','閲覧者の検索結果での表示例'),
-    element('p',"バジル · "+(showExample ? "イタリア" : '閲覧者の国')),
-    shopLink
-  );
+  drawCard(card, values());
+}
+function drawCard(card, data, showExample = false, includeAppLogo = false) {
   card.replaceChildren();
-  const appLogo = element('img',null,'app-logo');
-  appLogo.src = '../../../IT/consultazione-orto/modulo-negozio/immagini-modulo/logo-ortofirst-png-responsive-375.webp';
-  appLogo.alt = 'OrtoFirst';
-  card.append(appLogo);
+  if (includeAppLogo) {
+    const appLogo = element('img',null,'app-logo');
+    appLogo.src = '../../../IT/consultazione-orto/modulo-negozio/immagini-modulo/logo-ortofirst-png-responsive-375.webp';
+    appLogo.alt = 'OrtoFirst';
+    card.append(appLogo);
+  }
   if (showExample) card.append(element('div','✿ ひまわり園芸店','sample-logo'));
   else if (images.logo) {
     const logo = element('img',null,'logo');
@@ -285,7 +283,7 @@ function draw() {
     logo.alt = data.name ? `${data.name} のロゴ` : '店舗のロゴ';
     card.append(logo);
   }
-  card.append(element('h3',data.name || '店舗名'));
+  if (data.name) card.append(element('h3',data.name));
   for (const key of ['address','description','products']) {
     if (data[key]) card.append(element('p',data[key]));
   }
@@ -372,11 +370,12 @@ for (const id of imageFields) {
 form.addEventListener('input', event => {
   event.target.setCustomValidity('');
   status.textContent = '';
-  if (event.target.type !== 'file') showExample = false;
   draw();
 });
-byId('show-live').addEventListener('click',() => {showExample = false;draw();});
-byId('show-example').addEventListener('click',() => {showExample = true;draw();});
+byId('show-example').addEventListener('click',() => {
+  drawCard(byId('example-card'), example, true, true);
+  byId('example-view').showModal();
+});
 function validateCard() {
   if (!form.reportValidity()) return null;
   const data = values();
@@ -401,13 +400,16 @@ function validateCard() {
   return data;
 }
 byId('final-preview').addEventListener('click',() => {
-  if (!validateCard()) return;
-  showExample = false;
-  draw();
-  byId('final-card').replaceChildren(...Array.from(card.children, child => child.cloneNode(true)));
-  const finalSearch = byId('final-search-preview');
-  finalSearch.replaceChildren(...Array.from(byId('search-preview').children, child => child.cloneNode(true)));
-  finalSearch.querySelector('a').href = '#final-card';
+  const data = validateCard();
+  if (!data) return;
+  drawCard(byId('final-card'), data, false, true);
+  const shopLink = element('a',`${data.name} でバジルを探す`);
+  shopLink.href = '#final-card';
+  byId('final-search-preview').replaceChildren(
+    element('p','閲覧者の検索結果での表示例'),
+    element('p',"バジル · "+'閲覧者の国'),
+    shopLink
+  );
   byId('publication-consent').checked = false;
   byId('publication-note').hidden = true;
   byId('final-view').showModal();
