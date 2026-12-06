@@ -15,10 +15,14 @@
 <link rel="canonical" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/JA/modulo-negozio/">
 <link rel="alternate" hreflang="x-default" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/IT/modulo-negozio/">
 <script defer src="/eatmefirst-site/js/contatore-visite.js" data-visita="eat-shop-form"></script>
+<script defer src="/eatmefirst-site/js/domanda-negozio.js"></script>
 <style>
 .languages{display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin-block:0 1rem}
 .languages a[aria-current=page]{font-weight:750}
 [dir=rtl] #website,[dir=rtl] #featureUrl,.shop-domain{direction:ltr;unicode-bidi:isolate}
+.shop-question{margin-block:1rem}
+.shop-question summary{width:fit-content;color:#244e31;font-weight:700;cursor:pointer}
+.shop-question [role=status]:empty{display:none}
 
 *{box-sizing:border-box}
 body{margin:0;background:#f3f5ed;color:#213526;font:1rem/1.55 system-ui,sans-serif}
@@ -100,6 +104,27 @@ dialog form{background:none;border:0;padding:0}
 <p>EatMeFirst · 暮らしと食品ストック</p>
 <h1>店舗紹介ページを作成</h1>
 <p>掲載したい情報を入力し、プレビューを確認して、返信メールに添付するPDFを保存してください。空欄の任意項目は表示されません。</p>
+<!-- shop-question:start -->
+<details class="shop-question">
+<summary>質問する</summary>
+<p>店舗紹介を入力する前にお問い合わせいただけます。アカウントは不要です。</p>
+<form id="shop-question-form" action="https://formspree.io/f/xvkkwkzj" method="post" data-success="質問を送信しました。メールで返信します。" data-error="送信できませんでした。もう一度試すか、メールでお問い合わせください。">
+<input type="hidden" name="subject" value="EatMeFirst · 質問する (JA)">
+<input type="hidden" name="lingua" value="JA">
+<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
+<label for="question-email">返信先メールアドレス</label>
+<input id="question-email" type="email" name="email" autocomplete="email" maxlength="254" dir="ltr" required>
+<label for="question-message">ご質問</label>
+<textarea id="question-message" name="message" rows="4" maxlength="2000" dir="auto" required></textarea>
+<p><small>Formspree がご質問とメールアドレスを当方に転送し、そのアドレスに返信します。 <a href="https://formspree.io/legal/privacy-policy/">Formspree のプライバシーポリシー</a></small></p>
+<div class="actions">
+<button type="submit">質問を送信</button>
+<a href="mailto:eatmefirst.contatti@gmail.com?subject=EatMeFirst%20%C2%B7%20%E8%B3%AA%E5%95%8F%E3%81%99%E3%82%8B%20%28JA%29">メールで問い合わせる</a>
+</div>
+<p role="status" id="shop-question-status"></p>
+</form>
+</details>
+<!-- shop-question:end -->
 </header>
 <div class="layout">
 <form id="shop-form">

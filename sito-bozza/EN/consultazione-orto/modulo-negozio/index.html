@@ -15,10 +15,14 @@
 <link rel="canonical" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/EN/consultazione-orto/modulo-negozio/">
 <link rel="alternate" hreflang="x-default" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/IT/consultazione-orto/modulo-negozio/">
 <script defer src="/eatmefirst-site/js/contatore-visite.js" data-visita="orto-shop-form"></script>
+<script defer src="/eatmefirst-site/js/domanda-negozio.js"></script>
 <style>
 .languages{display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin-block:0 1rem}
 .languages a[aria-current=page]{font-weight:750}
 [dir=rtl] #website,[dir=rtl] #featureUrl,.shop-domain{direction:ltr;unicode-bidi:isolate}
+.shop-question{margin-block:1rem}
+.shop-question summary{width:fit-content;color:#244e31;font-weight:700;cursor:pointer}
+.shop-question [role=status]:empty{display:none}
 
 *{box-sizing:border-box}
 body{margin:0;background:#f3f5ed;color:#213526;font:1rem/1.55 system-ui,sans-serif}
@@ -100,6 +104,27 @@ dialog form{background:none;border:0;padding:0}
 <p>OrtoFirst · When to sow</p>
 <h1>Prepare your shop listing</h1>
 <p>Enter the details you want to display, check the preview and save a PDF to attach to your reply. Empty optional fields will be omitted.</p>
+<!-- shop-question:start -->
+<details class="shop-question">
+<summary>Ask a question</summary>
+<p>You can contact us before filling in the listing. No account is needed.</p>
+<form id="shop-question-form" action="https://formspree.io/f/xvkkwkzj" method="post" data-success="Question sent. We’ll reply by email." data-error="Your question wasn’t sent. Please try again or email us.">
+<input type="hidden" name="subject" value="OrtoFirst · Ask a question (EN)">
+<input type="hidden" name="lingua" value="EN">
+<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
+<label for="question-email">Email address for our reply</label>
+<input id="question-email" type="email" name="email" autocomplete="email" maxlength="254" dir="ltr" required>
+<label for="question-message">Your question</label>
+<textarea id="question-message" name="message" rows="4" maxlength="2000" dir="auto" required></textarea>
+<p><small>Formspree forwards your question and email address to us so we can reply. <a href="https://formspree.io/legal/privacy-policy/">Formspree privacy policy</a></small></p>
+<div class="actions">
+<button type="submit">Send your question</button>
+<a href="mailto:eatmefirst.contatti@gmail.com?subject=OrtoFirst%20%C2%B7%20Ask%20a%20question%20%28EN%29">Email us</a>
+</div>
+<p role="status" id="shop-question-status"></p>
+</form>
+</details>
+<!-- shop-question:end -->
 </header>
 <div class="layout">
 <form id="shop-form">

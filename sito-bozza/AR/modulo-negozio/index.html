@@ -15,10 +15,14 @@
 <link rel="canonical" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/AR/modulo-negozio/">
 <link rel="alternate" hreflang="x-default" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/IT/modulo-negozio/">
 <script defer src="/eatmefirst-site/js/contatore-visite.js" data-visita="eat-shop-form"></script>
+<script defer src="/eatmefirst-site/js/domanda-negozio.js"></script>
 <style>
 .languages{display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin-block:0 1rem}
 .languages a[aria-current=page]{font-weight:750}
 [dir=rtl] #website,[dir=rtl] #featureUrl,.shop-domain{direction:ltr;unicode-bidi:isolate}
+.shop-question{margin-block:1rem}
+.shop-question summary{width:fit-content;color:#244e31;font-weight:700;cursor:pointer}
+.shop-question [role=status]:empty{display:none}
 
 *{box-sizing:border-box}
 body{margin:0;background:#f3f5ed;color:#213526;font:1rem/1.55 system-ui,sans-serif}
@@ -100,6 +104,27 @@ dialog form{background:none;border:0;padding:0}
 <p>EatMeFirst · المنزل ومخزون المؤن</p>
 <h1>أعدّ صفحة متجرك</h1>
 <p>أدخل المعلومات التي تريد عرضها، وراجع المعاينة، واحفظ ملف PDF لإرفاقه بردّك. تُخفى الحقول الاختيارية التي تتركها فارغة.</p>
+<!-- shop-question:start -->
+<details class="shop-question">
+<summary>اطرح سؤالًا</summary>
+<p>يمكنك مراسلتنا قبل تعبئة صفحة متجرك. لا تحتاج إلى حساب.</p>
+<form id="shop-question-form" action="https://formspree.io/f/xvkkwkzj" method="post" data-success="تم إرسال السؤال. سنرد عبر البريد الإلكتروني." data-error="لم يُرسل السؤال. حاول مجددًا أو راسلنا عبر البريد الإلكتروني.">
+<input type="hidden" name="subject" value="EatMeFirst · اطرح سؤالًا (AR)">
+<input type="hidden" name="lingua" value="AR">
+<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
+<label for="question-email">بريدك الإلكتروني لتلقي الرد</label>
+<input id="question-email" type="email" name="email" autocomplete="email" maxlength="254" dir="ltr" required>
+<label for="question-message">سؤالك</label>
+<textarea id="question-message" name="message" rows="4" maxlength="2000" dir="auto" required></textarea>
+<p><small>ترسل Formspree سؤالك وعنوان بريدك الإلكتروني إلينا لكي نتمكن من الرد عليك. <a href="https://formspree.io/legal/privacy-policy/">سياسة خصوصية Formspree</a></small></p>
+<div class="actions">
+<button type="submit">إرسال السؤال</button>
+<a href="mailto:eatmefirst.contatti@gmail.com?subject=EatMeFirst%20%C2%B7%20%D8%A7%D8%B7%D8%B1%D8%AD%20%D8%B3%D8%A4%D8%A7%D9%84%D9%8B%D8%A7%20%28AR%29">راسلنا عبر البريد الإلكتروني</a>
+</div>
+<p role="status" id="shop-question-status"></p>
+</form>
+</details>
+<!-- shop-question:end -->
 </header>
 <div class="layout">
 <form id="shop-form">

@@ -15,10 +15,14 @@
 <link rel="canonical" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/PT/modulo-negozio/">
 <link rel="alternate" hreflang="x-default" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/IT/modulo-negozio/">
 <script defer src="/eatmefirst-site/js/contatore-visite.js" data-visita="eat-shop-form"></script>
+<script defer src="/eatmefirst-site/js/domanda-negozio.js"></script>
 <style>
 .languages{display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin-block:0 1rem}
 .languages a[aria-current=page]{font-weight:750}
 [dir=rtl] #website,[dir=rtl] #featureUrl,.shop-domain{direction:ltr;unicode-bidi:isolate}
+.shop-question{margin-block:1rem}
+.shop-question summary{width:fit-content;color:#244e31;font-weight:700;cursor:pointer}
+.shop-question [role=status]:empty{display:none}
 
 *{box-sizing:border-box}
 body{margin:0;background:#f3f5ed;color:#213526;font:1rem/1.55 system-ui,sans-serif}
@@ -100,6 +104,27 @@ dialog form{background:none;border:0;padding:0}
 <p>EatMeFirst · Casa e despensa</p>
 <h1>Prepare a página da sua loja</h1>
 <p>Preencha os dados que quiser mostrar, confira a prévia e salve o PDF para anexar à sua resposta. Os campos opcionais deixados em branco não aparecem na página.</p>
+<!-- shop-question:start -->
+<details class="shop-question">
+<summary>Faça uma pergunta</summary>
+<p>Você pode escrever antes de preencher a ficha. Não é preciso criar uma conta.</p>
+<form id="shop-question-form" action="https://formspree.io/f/xvkkwkzj" method="post" data-success="Pergunta enviada. Responderemos por e-mail." data-error="Não foi possível enviar a pergunta. Tente novamente ou fale conosco por e-mail.">
+<input type="hidden" name="subject" value="EatMeFirst · Faça uma pergunta (PT)">
+<input type="hidden" name="lingua" value="PT">
+<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" hidden>
+<label for="question-email">E-mail para receber a resposta</label>
+<input id="question-email" type="email" name="email" autocomplete="email" maxlength="254" dir="ltr" required>
+<label for="question-message">Sua pergunta</label>
+<textarea id="question-message" name="message" rows="4" maxlength="2000" dir="auto" required></textarea>
+<p><small>O Formspree encaminha sua pergunta e seu e-mail para que possamos responder. <a href="https://formspree.io/legal/privacy-policy/">Política de privacidade do Formspree</a></small></p>
+<div class="actions">
+<button type="submit">Enviar pergunta</button>
+<a href="mailto:eatmefirst.contatti@gmail.com?subject=EatMeFirst%20%C2%B7%20Fa%C3%A7a%20uma%20pergunta%20%28PT%29">Escreva por e-mail</a>
+</div>
+<p role="status" id="shop-question-status"></p>
+</form>
+</details>
+<!-- shop-question:end -->
 </header>
 <div class="layout">
 <form id="shop-form">
