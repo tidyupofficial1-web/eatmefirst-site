@@ -1,0 +1,28 @@
+.shop-offer {
+    margin: 0 0 20px;
+    padding: clamp(16px, 4vw, 24px);
+    border: 2px solid #b39753;
+    border-radius: 12px;
+    background: #fff5dc;
+    color: #242d23;
+    line-height: 1.5;
+}
+.shop-offer p { margin: 0 0 10px; }
+.shop-offer strong { font-size: 1.2rem; }
+.shop-offer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 4px 14px;
+    border-radius: 8px;
+    background: #254c37;
+    color: #fff;
+    font-weight: bold;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .shop-offer a { animation: shop-offer-background 1.8s steps(1, end) 5; }
+}
+@keyframes shop-offer-background {
+    0%, 100% { background-color: #254c37; color: #fff; }
+    50% { background-color: #f7d96c; color: #242d23; }
+}
