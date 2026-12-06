@@ -113,9 +113,10 @@ dialog form{background:none;border:0;padding:0}
 <p>EatMeFirst · Home and pantry</p>
 <h1>Prepare your shop listing</h1>
 <p>Enter the details you want to display, check the preview and save a PDF to attach to your reply. Empty optional fields will be omitted.</p>
+<button type="button" class="secondary" id="show-example" aria-haspopup="dialog">Show example</button>
 <!-- shop-question:start -->
 <details class="shop-question">
-<summary>Ask a question</summary>
+<summary>Contact us with questions</summary>
 <p>You can contact us before filling in the listing. No account is needed.</p>
 <form id="shop-question-form" action="https://formspree.io/f/xvkkwkzj" method="post" data-success="Question sent. We’ll reply by email." data-error="Your question wasn’t sent. Please try again or email us.">
 <input type="hidden" name="subject" value="EatMeFirst · Ask a question (EN)">
@@ -183,27 +184,31 @@ dialog form{background:none;border:0;padding:0}
 <input id="featureUrl" type="text" inputmode="url" placeholder="www.example.com/prodotto">
 </fieldset>
 <div class="actions">
-<button type="button" id="final-preview">View final listing</button>
-<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=Shop%20listing%20proposal%20for%20EatMeFirst">Send for review</a>
-<button type="submit" class="secondary">Download text and photos</button>
-<a class="button secondary" href="#anteprima">Go to preview</a>
+<button type="button" id="final-preview" aria-describedby="help-final-preview">View final listing</button>
+<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=Shop%20listing%20proposal%20for%20EatMeFirst" aria-describedby="help-send-review">Send for review</a>
+<button type="submit" class="secondary" aria-describedby="help-download-shop">Download a copy of the text and images (optional)</button>
+<a class="button secondary" href="#anteprima" aria-describedby="help-live-preview">Go to preview</a>
 </div>
-<small>Choose “Save as PDF” in the print dialog. “Send for review” opens an email where you can attach the PDF and, if you wish, the text and image file. We will reply after reviewing your proposal.</small>
+<div><p><strong>What these buttons do</strong></p><ul>
+<li id="help-final-preview"><strong>View final listing.</strong> Opens the finished listing and shows where visitors can find it. From there you can return to editing or authorize publication and save a PDF.</li>
+<li id="help-send-review"><strong>Send for review.</strong> Opens an email addressed to EatMeFirst. Attach your saved PDF and send it from your email app.</li>
+<li id="help-download-shop"><strong>Download a copy of the text and images (optional).</strong> Saves a copy to your device. To submit your listing, just attach the PDF to your email.</li>
+<li id="help-live-preview"><strong>Go to preview.</strong> Takes you to the live preview. You can return to the form and keep editing.</li>
+</ul></div>
 <p id="status" role="status"></p>
 </form>
 <section class="preview" id="anteprima" aria-labelledby="preview-title">
 <h2 id="preview-title">Listing preview</h2>
-<small>The preview updates as you type. You can edit any field at any time.</small>
-<div class="actions" aria-label="Preview mode">
-<button type="button" class="secondary" id="show-live" aria-pressed="true">Your listing</button>
-<button type="button" class="secondary" id="show-example" aria-pressed="false">Show example</button>
-</div>
-<aside class="search-example" id="search-preview" aria-label="Listing in search results"></aside>
 <article class="card" id="card"></article>
 <p class="publication-note" id="publication-note" hidden></p>
 </section>
 </div>
 </main>
+<dialog id="example-view" aria-labelledby="example-title">
+<h2 id="example-title">Example listing</h2>
+<article class="card" id="example-card"></article>
+<form method="dialog"><button class="secondary">Close example</button></form>
+</dialog>
 <dialog id="final-view" aria-labelledby="final-title">
 <h2 id="final-title">How it will appear on EatMeFirst</h2>
 <aside class="search-example" id="final-search-preview" aria-label="Listing in search results"></aside>
@@ -232,7 +237,7 @@ const pendingImages = new Set();
 const example = {
   name:'The Soap House (example)', address:'Via della Fonte 12, Italy',
   description:'We offer cleaning products, laundry detergents and soaps for personal care. Refills are available for selected products.',
-  products:"Cleaning products, household care, personal care…", scope:'Domestic', countries:'Italy. Shop collection by appointment.',
+  products:"Cleaning products, household care, personal care…", scope:'Domestic', countries:'We ship throughout Italy. In-store pickup by appointment.',
   caption1:'Laundry detergent refill.', caption2:'Checking household supplies before shopping.',
   feature:'Laundry detergent refill'
 };
@@ -240,7 +245,6 @@ const examplePhotos = {
   1:'../../assets/detersivo-lavatrice-ricarica.webp',
   2:'../../assets/controllare-scorte-dispensa-lista-spesa-png-responsive-640.webp'
 };
-let showExample = false;
 function element(tag, value, className) {
   const part = document.createElement(tag);
   if (value) part.textContent = value;
@@ -262,22 +266,16 @@ function values() {
   return Object.fromEntries(textFields.map(id => [id,byId(id).value.trim()]));
 }
 function draw() {
-  byId('show-live').setAttribute('aria-pressed',String(!showExample));
-  byId('show-example').setAttribute('aria-pressed',String(showExample));
-  const data = showExample ? example : values();
-  const shop = data.name || 'Shop name';
-  const shopLink = element('a',`Explore products from ${shop}`);
-  shopLink.href = '#card';
-  byId('search-preview').replaceChildren(
-    element('p','Example listing shown to visitors'),
-    element('p',"Home and personal care · "+(showExample ? "Italy" : 'Visitor’s country')),
-    shopLink
-  );
+  drawCard(card, values());
+}
+function drawCard(card, data, showExample = false, includeAppLogo = false) {
   card.replaceChildren();
-  const appLogo = element('img',null,'app-logo');
-  appLogo.src = '../../assets/logo-png-responsive-320.webp';
-  appLogo.alt = 'EatMeFirst';
-  card.append(appLogo);
+  if (includeAppLogo) {
+    const appLogo = element('img',null,'app-logo');
+    appLogo.src = '../../assets/logo-png-responsive-320.webp';
+    appLogo.alt = 'EatMeFirst';
+    card.append(appLogo);
+  }
   if (showExample) card.append(element('div','✿ The Soap House','sample-logo'));
   else if (images.logo) {
     const logo = element('img',null,'logo');
@@ -285,7 +283,7 @@ function draw() {
     logo.alt = data.name ? `${data.name} logo` : 'Shop logo';
     card.append(logo);
   }
-  card.append(element('h3',data.name || 'Shop name'));
+  if (data.name) card.append(element('h3',data.name));
   for (const key of ['address','description','products']) {
     if (data[key]) card.append(element('p',data[key]));
   }
@@ -372,11 +370,12 @@ for (const id of imageFields) {
 form.addEventListener('input', event => {
   event.target.setCustomValidity('');
   status.textContent = '';
-  if (event.target.type !== 'file') showExample = false;
   draw();
 });
-byId('show-live').addEventListener('click',() => {showExample = false;draw();});
-byId('show-example').addEventListener('click',() => {showExample = true;draw();});
+byId('show-example').addEventListener('click',() => {
+  drawCard(byId('example-card'), example, true, true);
+  byId('example-view').showModal();
+});
 function validateCard() {
   if (!form.reportValidity()) return null;
   const data = values();
@@ -401,13 +400,16 @@ function validateCard() {
   return data;
 }
 byId('final-preview').addEventListener('click',() => {
-  if (!validateCard()) return;
-  showExample = false;
-  draw();
-  byId('final-card').replaceChildren(...Array.from(card.children, child => child.cloneNode(true)));
-  const finalSearch = byId('final-search-preview');
-  finalSearch.replaceChildren(...Array.from(byId('search-preview').children, child => child.cloneNode(true)));
-  finalSearch.querySelector('a').href = '#final-card';
+  const data = validateCard();
+  if (!data) return;
+  drawCard(byId('final-card'), data, false, true);
+  const shopLink = element('a',`Explore products from ${data.name}`);
+  shopLink.href = '#final-card';
+  byId('final-search-preview').replaceChildren(
+    element('p','Example listing shown to visitors'),
+    element('p',"Home and personal care · "+'Visitor’s country'),
+    shopLink
+  );
   byId('publication-consent').checked = false;
   byId('publication-note').hidden = true;
   byId('final-view').showModal();

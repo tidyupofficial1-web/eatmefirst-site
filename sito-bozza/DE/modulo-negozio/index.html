@@ -113,9 +113,10 @@ dialog form{background:none;border:0;padding:0}
 <p>EatMeFirst · Haushalt und Vorräte</p>
 <h1>Erstellen Sie Ihren Shop-Eintrag</h1>
 <p>Geben Sie die gewünschten Informationen ein, prüfen Sie die Vorschau und speichern Sie ein PDF für Ihre Antwort. Leere optionale Felder werden ausgeblendet.</p>
+<button type="button" class="secondary" id="show-example" aria-haspopup="dialog">Beispiel anzeigen</button>
 <!-- shop-question:start -->
 <details class="shop-question">
-<summary>Eine Frage stellen</summary>
+<summary>Schreiben Sie uns bei Fragen</summary>
 <p>Sie können uns vor dem Ausfüllen des Eintrags schreiben. Ein Konto ist nicht erforderlich.</p>
 <form id="shop-question-form" action="https://formspree.io/f/xvkkwkzj" method="post" data-success="Frage gesendet. Wir antworten per E-Mail." data-error="Ihre Frage wurde nicht gesendet. Versuchen Sie es erneut oder schreiben Sie uns per E-Mail.">
 <input type="hidden" name="subject" value="EatMeFirst · Eine Frage stellen (DE)">
@@ -183,27 +184,31 @@ dialog form{background:none;border:0;padding:0}
 <input id="featureUrl" type="text" inputmode="url" placeholder="www.example.com/prodotto">
 </fieldset>
 <div class="actions">
-<button type="button" id="final-preview">Fertigen Eintrag ansehen</button>
-<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=Vorschlag%20f%C3%BCr%20einen%20Shop-Eintrag%20auf%20EatMeFirst">Zur Prüfung senden</a>
-<button type="submit" class="secondary">Texte und Fotos herunterladen</button>
-<a class="button secondary" href="#anteprima">Zur Vorschau</a>
+<button type="button" id="final-preview" aria-describedby="help-final-preview">Fertigen Eintrag ansehen</button>
+<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=Vorschlag%20f%C3%BCr%20einen%20Shop-Eintrag%20auf%20EatMeFirst" aria-describedby="help-send-review">Zur Prüfung senden</a>
+<button type="submit" class="secondary" aria-describedby="help-download-shop">Kopie der Texte und Bilder herunterladen (optional)</button>
+<a class="button secondary" href="#anteprima" aria-describedby="help-live-preview">Zur Vorschau</a>
 </div>
-<small>Wählen Sie im Druckdialog „Als PDF speichern“. „Zur Prüfung senden“ öffnet eine E-Mail, an die Sie das PDF und auf Wunsch die Datei mit Texten und Fotos anhängen können. Nach der Prüfung melden wir uns bei Ihnen.</small>
+<div><p><strong>Was diese Schaltflächen tun</strong></p><ul>
+<li id="help-final-preview"><strong>Fertigen Eintrag ansehen.</strong> Öffnet den fertigen Eintrag und zeigt, wo Besucher ihn finden. Sie können zurück zur Bearbeitung oder die Veröffentlichung erlauben und ein PDF speichern.</li>
+<li id="help-send-review"><strong>Zur Prüfung senden.</strong> Öffnet eine E-Mail an EatMeFirst. Hängen Sie das gespeicherte PDF an und senden Sie die Nachricht über Ihr E-Mail-Programm.</li>
+<li id="help-download-shop"><strong>Kopie der Texte und Bilder herunterladen (optional).</strong> Speichert eine Kopie auf Ihrem Gerät. Für die Einreichung genügt es, das PDF an die E-Mail anzuhängen.</li>
+<li id="help-live-preview"><strong>Zur Vorschau.</strong> Führt zur Live-Vorschau. Sie können jederzeit zum Formular zurückkehren und weiterarbeiten.</li>
+</ul></div>
 <p id="status" role="status"></p>
 </form>
 <section class="preview" id="anteprima" aria-labelledby="preview-title">
 <h2 id="preview-title">Vorschau des Eintrags</h2>
-<small>Die Vorschau aktualisiert sich beim Schreiben. Sie können alle Felder jederzeit ändern.</small>
-<div class="actions" aria-label="Vorschauart">
-<button type="button" class="secondary" id="show-live" aria-pressed="true">Ihr Eintrag</button>
-<button type="button" class="secondary" id="show-example" aria-pressed="false">Beispiel anzeigen</button>
-</div>
-<aside class="search-example" id="search-preview" aria-label="Eintrag in der Suche"></aside>
 <article class="card" id="card"></article>
 <p class="publication-note" id="publication-note" hidden></p>
 </section>
 </div>
 </main>
+<dialog id="example-view" aria-labelledby="example-title">
+<h2 id="example-title">Beispieleintrag</h2>
+<article class="card" id="example-card"></article>
+<form method="dialog"><button class="secondary">Beispiel schließen</button></form>
+</dialog>
 <dialog id="final-view" aria-labelledby="final-title">
 <h2 id="final-title">So erscheint der Eintrag auf EatMeFirst</h2>
 <aside class="search-example" id="final-search-preview" aria-label="Eintrag in der Suche"></aside>
@@ -232,7 +237,7 @@ const pendingImages = new Set();
 const example = {
   name:'Haus der Seife (Beispiel)', address:'Via della Fonte 12, Italien',
   description:'Wir bieten Reinigungsmittel, Waschmittel und Seifen für die Körperpflege an. Für ausgewählte Produkte gibt es Nachfüllpackungen.',
-  products:"Reinigungsmittel, Haushaltsbedarf, Körperpflege…", scope:'Inland', countries:'Italien. Abholung im Geschäft nach Vereinbarung.',
+  products:"Reinigungsmittel, Haushaltsbedarf, Körperpflege…", scope:'Inland', countries:'Versand in ganz Italien. Abholung im Geschäft nach Vereinbarung.',
   caption1:'Waschmittel in der Nachfüllpackung.', caption2:'Haushaltsvorräte vor dem Einkauf prüfen.',
   feature:'Waschmittel-Nachfüllpackung'
 };
@@ -240,7 +245,6 @@ const examplePhotos = {
   1:'../../assets/detersivo-lavatrice-ricarica.webp',
   2:'../../assets/controllare-scorte-dispensa-lista-spesa-png-responsive-640.webp'
 };
-let showExample = false;
 function element(tag, value, className) {
   const part = document.createElement(tag);
   if (value) part.textContent = value;
@@ -262,22 +266,16 @@ function values() {
   return Object.fromEntries(textFields.map(id => [id,byId(id).value.trim()]));
 }
 function draw() {
-  byId('show-live').setAttribute('aria-pressed',String(!showExample));
-  byId('show-example').setAttribute('aria-pressed',String(showExample));
-  const data = showExample ? example : values();
-  const shop = data.name || 'Name des Geschäfts';
-  const shopLink = element('a',`Produkte von ${shop} entdecken`);
-  shopLink.href = '#card';
-  byId('search-preview').replaceChildren(
-    element('p','So wird der Eintrag Besuchern angezeigt'),
-    element('p',"Haushalt und Körperpflege · "+(showExample ? "Italien" : 'Land des Besuchers')),
-    shopLink
-  );
+  drawCard(card, values());
+}
+function drawCard(card, data, showExample = false, includeAppLogo = false) {
   card.replaceChildren();
-  const appLogo = element('img',null,'app-logo');
-  appLogo.src = '../../assets/logo-png-responsive-320.webp';
-  appLogo.alt = 'EatMeFirst';
-  card.append(appLogo);
+  if (includeAppLogo) {
+    const appLogo = element('img',null,'app-logo');
+    appLogo.src = '../../assets/logo-png-responsive-320.webp';
+    appLogo.alt = 'EatMeFirst';
+    card.append(appLogo);
+  }
   if (showExample) card.append(element('div','✿ Haus der Seife','sample-logo'));
   else if (images.logo) {
     const logo = element('img',null,'logo');
@@ -285,7 +283,7 @@ function draw() {
     logo.alt = data.name ? `Logo von ${data.name}` : 'Logo des Geschäfts';
     card.append(logo);
   }
-  card.append(element('h3',data.name || 'Name des Geschäfts'));
+  if (data.name) card.append(element('h3',data.name));
   for (const key of ['address','description','products']) {
     if (data[key]) card.append(element('p',data[key]));
   }
@@ -372,11 +370,12 @@ for (const id of imageFields) {
 form.addEventListener('input', event => {
   event.target.setCustomValidity('');
   status.textContent = '';
-  if (event.target.type !== 'file') showExample = false;
   draw();
 });
-byId('show-live').addEventListener('click',() => {showExample = false;draw();});
-byId('show-example').addEventListener('click',() => {showExample = true;draw();});
+byId('show-example').addEventListener('click',() => {
+  drawCard(byId('example-card'), example, true, true);
+  byId('example-view').showModal();
+});
 function validateCard() {
   if (!form.reportValidity()) return null;
   const data = values();
@@ -401,13 +400,16 @@ function validateCard() {
   return data;
 }
 byId('final-preview').addEventListener('click',() => {
-  if (!validateCard()) return;
-  showExample = false;
-  draw();
-  byId('final-card').replaceChildren(...Array.from(card.children, child => child.cloneNode(true)));
-  const finalSearch = byId('final-search-preview');
-  finalSearch.replaceChildren(...Array.from(byId('search-preview').children, child => child.cloneNode(true)));
-  finalSearch.querySelector('a').href = '#final-card';
+  const data = validateCard();
+  if (!data) return;
+  drawCard(byId('final-card'), data, false, true);
+  const shopLink = element('a',`Produkte von ${data.name} entdecken`);
+  shopLink.href = '#final-card';
+  byId('final-search-preview').replaceChildren(
+    element('p','So wird der Eintrag Besuchern angezeigt'),
+    element('p',"Haushalt und Körperpflege · "+'Land des Besuchers'),
+    shopLink
+  );
   byId('publication-consent').checked = false;
   byId('publication-note').hidden = true;
   byId('final-view').showModal();

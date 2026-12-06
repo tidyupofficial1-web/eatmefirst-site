@@ -113,9 +113,10 @@ dialog form{background:none;border:0;padding:0}
 <p>EatMeFirst · Hogar y despensa</p>
 <h1>Prepara la ficha de tu tienda</h1>
 <p>Introduce los datos que quieras mostrar, revisa la vista previa y guarda el PDF para adjuntarlo a tu respuesta. Los campos opcionales vacíos se omiten.</p>
+<button type="button" class="secondary" id="show-example" aria-haspopup="dialog">Mostrar un ejemplo</button>
 <!-- shop-question:start -->
 <details class="shop-question">
-<summary>Haz una pregunta</summary>
+<summary>Escríbenos si tienes dudas</summary>
 <p>Puedes escribirnos antes de rellenar la ficha. No necesitas una cuenta.</p>
 <form id="shop-question-form" action="https://formspree.io/f/xvkkwkzj" method="post" data-success="Pregunta enviada. Te responderemos por correo electrónico." data-error="No se ha enviado la pregunta. Inténtalo de nuevo o escríbenos por correo.">
 <input type="hidden" name="subject" value="EatMeFirst · Haz una pregunta (ES)">
@@ -183,27 +184,31 @@ dialog form{background:none;border:0;padding:0}
 <input id="featureUrl" type="text" inputmode="url" placeholder="www.example.com/prodotto">
 </fieldset>
 <div class="actions">
-<button type="button" id="final-preview">Ver la ficha final</button>
-<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=Propuesta%20de%20ficha%20de%20tienda%20para%20EatMeFirst">Enviar para revisión</a>
-<button type="submit" class="secondary">Descargar textos y fotos</button>
-<a class="button secondary" href="#anteprima">Ir a la vista previa</a>
+<button type="button" id="final-preview" aria-describedby="help-final-preview">Ver la ficha final</button>
+<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=Propuesta%20de%20ficha%20de%20tienda%20para%20EatMeFirst" aria-describedby="help-send-review">Enviar para revisión</a>
+<button type="submit" class="secondary" aria-describedby="help-download-shop">Descargar una copia de los textos y las imágenes (opcional)</button>
+<a class="button secondary" href="#anteprima" aria-describedby="help-live-preview">Ir a la vista previa</a>
 </div>
-<small>En la ventana de impresión, elige «Guardar como PDF». «Enviar para revisión» abre un correo al que puedes adjuntar el PDF y, si quieres, el archivo con textos y fotos. Te responderemos después de revisar la propuesta.</small>
+<div><p><strong>Para qué sirven estos botones</strong></p><ul>
+<li id="help-final-preview"><strong>Ver la ficha final.</strong> Abre la ficha final y muestra dónde la verá el público. Puedes volver a editarla o autorizar la publicación y guardar un PDF.</li>
+<li id="help-send-review"><strong>Enviar para revisión.</strong> Abre un correo dirigido a EatMeFirst. Adjunta el PDF guardado y envíalo desde tu aplicación de correo.</li>
+<li id="help-download-shop"><strong>Descargar una copia de los textos y las imágenes (opcional).</strong> Guarda una copia en tu dispositivo. Para enviar la propuesta basta con adjuntar el PDF al correo.</li>
+<li id="help-live-preview"><strong>Ir a la vista previa.</strong> Te lleva a la vista previa en directo. Puedes volver al formulario y seguir editándolo.</li>
+</ul></div>
 <p id="status" role="status"></p>
 </form>
 <section class="preview" id="anteprima" aria-labelledby="preview-title">
 <h2 id="preview-title">Vista previa de la ficha</h2>
-<small>Se actualiza mientras escribes. Puedes modificar los campos en cualquier momento.</small>
-<div class="actions" aria-label="Tipo de vista previa">
-<button type="button" class="secondary" id="show-live" aria-pressed="true">Tu ficha</button>
-<button type="button" class="secondary" id="show-example" aria-pressed="false">Mostrar un ejemplo</button>
-</div>
-<aside class="search-example" id="search-preview" aria-label="Ficha en los resultados de búsqueda"></aside>
 <article class="card" id="card"></article>
 <p class="publication-note" id="publication-note" hidden></p>
 </section>
 </div>
 </main>
+<dialog id="example-view" aria-labelledby="example-title">
+<h2 id="example-title">Ejemplo de ficha</h2>
+<article class="card" id="example-card"></article>
+<form method="dialog"><button class="secondary">Cerrar el ejemplo</button></form>
+</dialog>
 <dialog id="final-view" aria-labelledby="final-title">
 <h2 id="final-title">Así se verá en EatMeFirst</h2>
 <aside class="search-example" id="final-search-preview" aria-label="Ficha en los resultados de búsqueda"></aside>
@@ -232,7 +237,7 @@ const pendingImages = new Set();
 const example = {
   name:'Casa del Jabón (ejemplo)', address:'Via della Fonte 12, Italia',
   description:'Ofrecemos productos de limpieza, detergentes para la ropa y jabones para la higiene personal. Algunos productos también están disponibles en recarga.',
-  products:"Detergentes, cuidado del hogar, higiene personal…", scope:'Nacional', countries:'Italia. Recogida en la tienda con cita previa.',
+  products:"Detergentes, cuidado del hogar, higiene personal…", scope:'Nacional', countries:'Envíos a toda Italia. Recogida en tienda con cita previa.',
   caption1:'Detergente para lavadora en formato recarga.', caption2:'Revisión de las reservas de casa antes de hacer la compra.',
   feature:'Recarga de detergente para lavadora'
 };
@@ -240,7 +245,6 @@ const examplePhotos = {
   1:'../../assets/detersivo-lavatrice-ricarica.webp',
   2:'../../assets/controllare-scorte-dispensa-lista-spesa-png-responsive-640.webp'
 };
-let showExample = false;
 function element(tag, value, className) {
   const part = document.createElement(tag);
   if (value) part.textContent = value;
@@ -262,22 +266,16 @@ function values() {
   return Object.fromEntries(textFields.map(id => [id,byId(id).value.trim()]));
 }
 function draw() {
-  byId('show-live').setAttribute('aria-pressed',String(!showExample));
-  byId('show-example').setAttribute('aria-pressed',String(showExample));
-  const data = showExample ? example : values();
-  const shop = data.name || 'Nombre de la tienda';
-  const shopLink = element('a',`Descubrir los productos de ${shop}`);
-  shopLink.href = '#card';
-  byId('search-preview').replaceChildren(
-    element('p','Ejemplo de ficha que verá el visitante'),
-    element('p',"Hogar e higiene · "+(showExample ? "Italia" : 'País del visitante')),
-    shopLink
-  );
+  drawCard(card, values());
+}
+function drawCard(card, data, showExample = false, includeAppLogo = false) {
   card.replaceChildren();
-  const appLogo = element('img',null,'app-logo');
-  appLogo.src = '../../assets/logo-png-responsive-320.webp';
-  appLogo.alt = 'EatMeFirst';
-  card.append(appLogo);
+  if (includeAppLogo) {
+    const appLogo = element('img',null,'app-logo');
+    appLogo.src = '../../assets/logo-png-responsive-320.webp';
+    appLogo.alt = 'EatMeFirst';
+    card.append(appLogo);
+  }
   if (showExample) card.append(element('div','✿ Casa del Jabón','sample-logo'));
   else if (images.logo) {
     const logo = element('img',null,'logo');
@@ -285,7 +283,7 @@ function draw() {
     logo.alt = data.name ? `Logotipo de ${data.name}` : 'Logotipo de la tienda';
     card.append(logo);
   }
-  card.append(element('h3',data.name || 'Nombre de la tienda'));
+  if (data.name) card.append(element('h3',data.name));
   for (const key of ['address','description','products']) {
     if (data[key]) card.append(element('p',data[key]));
   }
@@ -372,11 +370,12 @@ for (const id of imageFields) {
 form.addEventListener('input', event => {
   event.target.setCustomValidity('');
   status.textContent = '';
-  if (event.target.type !== 'file') showExample = false;
   draw();
 });
-byId('show-live').addEventListener('click',() => {showExample = false;draw();});
-byId('show-example').addEventListener('click',() => {showExample = true;draw();});
+byId('show-example').addEventListener('click',() => {
+  drawCard(byId('example-card'), example, true, true);
+  byId('example-view').showModal();
+});
 function validateCard() {
   if (!form.reportValidity()) return null;
   const data = values();
@@ -401,13 +400,16 @@ function validateCard() {
   return data;
 }
 byId('final-preview').addEventListener('click',() => {
-  if (!validateCard()) return;
-  showExample = false;
-  draw();
-  byId('final-card').replaceChildren(...Array.from(card.children, child => child.cloneNode(true)));
-  const finalSearch = byId('final-search-preview');
-  finalSearch.replaceChildren(...Array.from(byId('search-preview').children, child => child.cloneNode(true)));
-  finalSearch.querySelector('a').href = '#final-card';
+  const data = validateCard();
+  if (!data) return;
+  drawCard(byId('final-card'), data, false, true);
+  const shopLink = element('a',`Descubrir los productos de ${data.name}`);
+  shopLink.href = '#final-card';
+  byId('final-search-preview').replaceChildren(
+    element('p','Ejemplo de ficha que verá el visitante'),
+    element('p',"Hogar e higiene · "+'País del visitante'),
+    shopLink
+  );
   byId('publication-consent').checked = false;
   byId('publication-note').hidden = true;
   byId('final-view').showModal();

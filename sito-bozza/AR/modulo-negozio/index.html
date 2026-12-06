@@ -113,9 +113,10 @@ dialog form{background:none;border:0;padding:0}
 <p>EatMeFirst · المنزل ومخزون المؤن</p>
 <h1>أعدّ صفحة متجرك</h1>
 <p>أدخل المعلومات التي تريد عرضها، وراجع المعاينة، واحفظ ملف PDF لإرفاقه بردّك. تُخفى الحقول الاختيارية التي تتركها فارغة.</p>
+<button type="button" class="secondary" id="show-example" aria-haspopup="dialog">عرض مثال</button>
 <!-- shop-question:start -->
 <details class="shop-question">
-<summary>اطرح سؤالًا</summary>
+<summary>راسلنا للاستفسار</summary>
 <p>يمكنك مراسلتنا قبل تعبئة صفحة متجرك. لا تحتاج إلى حساب.</p>
 <form id="shop-question-form" action="https://formspree.io/f/xvkkwkzj" method="post" data-success="تم إرسال السؤال. سنرد عبر البريد الإلكتروني." data-error="لم يُرسل السؤال. حاول مجددًا أو راسلنا عبر البريد الإلكتروني.">
 <input type="hidden" name="subject" value="EatMeFirst · اطرح سؤالًا (AR)">
@@ -183,27 +184,31 @@ dialog form{background:none;border:0;padding:0}
 <input id="featureUrl" type="text" inputmode="url" placeholder="www.example.com/prodotto">
 </fieldset>
 <div class="actions">
-<button type="button" id="final-preview">معاينة الصفحة النهائية</button>
-<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=%D9%85%D9%82%D8%AA%D8%B1%D8%AD%20%D8%B5%D9%81%D8%AD%D8%A9%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%B9%D9%84%D9%89%20EatMeFirst">إرسال للمراجعة</a>
-<button type="submit" class="secondary">تنزيل النصوص والصور</button>
-<a class="button secondary" href="#anteprima">الانتقال إلى المعاينة</a>
+<button type="button" id="final-preview" aria-describedby="help-final-preview">معاينة الصفحة النهائية</button>
+<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=%D9%85%D9%82%D8%AA%D8%B1%D8%AD%20%D8%B5%D9%81%D8%AD%D8%A9%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%B9%D9%84%D9%89%20EatMeFirst" aria-describedby="help-send-review">إرسال للمراجعة</a>
+<button type="submit" class="secondary" aria-describedby="help-download-shop">تنزيل نسخة من النصوص والصور (اختياري)</button>
+<a class="button secondary" href="#anteprima" aria-describedby="help-live-preview">الانتقال إلى المعاينة</a>
 </div>
-<small>اختر «حفظ بصيغة PDF» في نافذة الطباعة. يفتح زر «إرسال للمراجعة» رسالة يمكنك إرفاق ملف PDF بها، وإضافة ملف النصوص والصور إن رغبت. سنردّ بعد مراجعة مقترحك.</small>
+<div><p><strong>وظيفة كل زر</strong></p><ul>
+<li id="help-final-preview"><strong>معاينة الصفحة النهائية.</strong> يفتح صفحة المتجر النهائية ويوضح أين سيجدها الزوار. يمكنك العودة للتعديل أو الموافقة على النشر وحفظ ملف PDF.</li>
+<li id="help-send-review"><strong>إرسال للمراجعة.</strong> يفتح رسالة بريد إلكتروني موجّهة إلى EatMeFirst. أرفق ملف PDF الذي حفظته وأرسل الرسالة من تطبيق البريد.</li>
+<li id="help-download-shop"><strong>تنزيل نسخة من النصوص والصور (اختياري).</strong> يحفظ نسخة على جهازك. لإرسال طلبك، يكفي إرفاق ملف PDF برسالة البريد الإلكتروني.</li>
+<li id="help-live-preview"><strong>الانتقال إلى المعاينة.</strong> ينقلك إلى المعاينة المباشرة. يمكنك العودة إلى النموذج ومتابعة التعديل.</li>
+</ul></div>
 <p id="status" role="status"></p>
 </form>
 <section class="preview" id="anteprima" aria-labelledby="preview-title">
 <h2 id="preview-title">معاينة صفحة المتجر</h2>
-<small>تتحدث المعاينة أثناء الكتابة. يمكنك تعديل الحقول في أي وقت.</small>
-<div class="actions" aria-label="نوع المعاينة">
-<button type="button" class="secondary" id="show-live" aria-pressed="true">صفحة متجرك</button>
-<button type="button" class="secondary" id="show-example" aria-pressed="false">عرض مثال</button>
-</div>
-<aside class="search-example" id="search-preview" aria-label="صفحة المتجر في نتائج البحث"></aside>
 <article class="card" id="card"></article>
 <p class="publication-note" id="publication-note" hidden></p>
 </section>
 </div>
 </main>
+<dialog id="example-view" aria-labelledby="example-title">
+<h2 id="example-title">مثال على صفحة متجر</h2>
+<article class="card" id="example-card"></article>
+<form method="dialog"><button class="secondary">إغلاق المثال</button></form>
+</dialog>
 <dialog id="final-view" aria-labelledby="final-title">
 <h2 id="final-title">هكذا ستظهر الصفحة على EatMeFirst</h2>
 <aside class="search-example" id="final-search-preview" aria-label="صفحة المتجر في نتائج البحث"></aside>
@@ -232,7 +237,7 @@ const pendingImages = new Set();
 const example = {
   name:'بيت الصابون (مثال)', address:'Via della Fonte 12, إيطاليا',
   description:'نقدم مستلزمات التنظيف ومنظفات الغسيل وصابون العناية الشخصية. تتوفر بعض المنتجات أيضًا في عبوات إعادة التعبئة.',
-  products:"منظفات، مستلزمات منزلية، منتجات العناية الشخصية…", scope:'داخل البلد', countries:'إيطاليا. الاستلام من المتجر بموعد مسبق.',
+  products:"منظفات، مستلزمات منزلية، منتجات العناية الشخصية…", scope:'داخل البلد', countries:'نشحن إلى جميع أنحاء إيطاليا. الاستلام من المتجر بموعد مسبق.',
   caption1:'عبوة إعادة تعبئة لمنظف الغسيل.', caption2:'مراجعة مستلزمات المنزل قبل التسوق.',
   feature:'عبوة إعادة تعبئة لمنظف الغسيل'
 };
@@ -240,7 +245,6 @@ const examplePhotos = {
   1:'../../assets/detersivo-lavatrice-ricarica.webp',
   2:'../../assets/controllare-scorte-dispensa-lista-spesa-png-responsive-640.webp'
 };
-let showExample = false;
 function element(tag, value, className) {
   const part = document.createElement(tag);
   if (value) part.textContent = value;
@@ -262,22 +266,16 @@ function values() {
   return Object.fromEntries(textFields.map(id => [id,byId(id).value.trim()]));
 }
 function draw() {
-  byId('show-live').setAttribute('aria-pressed',String(!showExample));
-  byId('show-example').setAttribute('aria-pressed',String(showExample));
-  const data = showExample ? example : values();
-  const shop = data.name || 'اسم المتجر';
-  const shopLink = element('a',`تعرّف على منتجات ${shop}`);
-  shopLink.href = '#card';
-  byId('search-preview').replaceChildren(
-    element('p','مثال على الصفحة التي يراها الزائر'),
-    element('p',"المنزل والعناية الشخصية · "+(showExample ? "إيطاليا" : 'بلد الزائر')),
-    shopLink
-  );
+  drawCard(card, values());
+}
+function drawCard(card, data, showExample = false, includeAppLogo = false) {
   card.replaceChildren();
-  const appLogo = element('img',null,'app-logo');
-  appLogo.src = '../../assets/logo-png-responsive-320.webp';
-  appLogo.alt = 'EatMeFirst';
-  card.append(appLogo);
+  if (includeAppLogo) {
+    const appLogo = element('img',null,'app-logo');
+    appLogo.src = '../../assets/logo-png-responsive-320.webp';
+    appLogo.alt = 'EatMeFirst';
+    card.append(appLogo);
+  }
   if (showExample) card.append(element('div','✿ بيت الصابون','sample-logo'));
   else if (images.logo) {
     const logo = element('img',null,'logo');
@@ -285,7 +283,7 @@ function draw() {
     logo.alt = data.name ? `شعار ${data.name}` : 'شعار المتجر';
     card.append(logo);
   }
-  card.append(element('h3',data.name || 'اسم المتجر'));
+  if (data.name) card.append(element('h3',data.name));
   for (const key of ['address','description','products']) {
     if (data[key]) card.append(element('p',data[key]));
   }
@@ -372,11 +370,12 @@ for (const id of imageFields) {
 form.addEventListener('input', event => {
   event.target.setCustomValidity('');
   status.textContent = '';
-  if (event.target.type !== 'file') showExample = false;
   draw();
 });
-byId('show-live').addEventListener('click',() => {showExample = false;draw();});
-byId('show-example').addEventListener('click',() => {showExample = true;draw();});
+byId('show-example').addEventListener('click',() => {
+  drawCard(byId('example-card'), example, true, true);
+  byId('example-view').showModal();
+});
 function validateCard() {
   if (!form.reportValidity()) return null;
   const data = values();
@@ -401,13 +400,16 @@ function validateCard() {
   return data;
 }
 byId('final-preview').addEventListener('click',() => {
-  if (!validateCard()) return;
-  showExample = false;
-  draw();
-  byId('final-card').replaceChildren(...Array.from(card.children, child => child.cloneNode(true)));
-  const finalSearch = byId('final-search-preview');
-  finalSearch.replaceChildren(...Array.from(byId('search-preview').children, child => child.cloneNode(true)));
-  finalSearch.querySelector('a').href = '#final-card';
+  const data = validateCard();
+  if (!data) return;
+  drawCard(byId('final-card'), data, false, true);
+  const shopLink = element('a',`تعرّف على منتجات ${data.name}`);
+  shopLink.href = '#final-card';
+  byId('final-search-preview').replaceChildren(
+    element('p','مثال على الصفحة التي يراها الزائر'),
+    element('p',"المنزل والعناية الشخصية · "+'بلد الزائر'),
+    shopLink
+  );
   byId('publication-consent').checked = false;
   byId('publication-note').hidden = true;
   byId('final-view').showModal();
