@@ -89,6 +89,15 @@ dialog form{background:none;border:0;padding:0}
   .media{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
+
+<style class="shop-field-help">
+.shop-field-label{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
+.shop-field-label details{display:contents}
+.shop-field-label summary{display:inline-grid;place-items:center;min-inline-size:2rem;min-block-size:2rem;border:1px solid #769481;border-radius:50%;color:#214d31;background:#f2f8ef;font-weight:800;cursor:pointer;list-style:none}
+.shop-field-label summary::-webkit-details-marker{display:none}
+.shop-field-label summary:focus-visible{outline:2px solid #245e38;outline-offset:3px}
+.shop-field-label p{flex-basis:100%;margin:0 0 .35rem;padding:.5rem .65rem;background:#edf5e9;color:#23372a;border-radius:.35rem}
+</style>
 </head>
 <body>
 <main>
@@ -137,7 +146,7 @@ dialog form{background:none;border:0;padding:0}
 <small id="website-note">https:// を省略して入力できます。</small>
 <label for="address">公開住所、または市区町村と国</label>
 <input id="address" maxlength="120">
-<label for="description">店舗の紹介</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="description">店舗の紹介</label><details><summary aria-label="入力のヒント 店舗の紹介">?</summary><p>販売している商品と、お店ならではの特徴を書いてください。</p></details></div><!-- shop-field-help:end -->
 <textarea id="description" maxlength="900"></textarea>
 <label for="products">商品カテゴリー</label>
 <input id="products" maxlength="180" placeholder="洗剤、家庭用品、衛生用品など">
@@ -149,21 +158,21 @@ dialog form{background:none;border:0;padding:0}
 <option value="">必要に応じて選択してください</option>
 <option>国内</option><option>大陸内</option><option>世界各地</option><option>一部の国</option>
 </select>
-<label for="countries">配送先の国と例外</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="countries">配送先の国と例外</label><details><summary aria-label="入力のヒント 配送先の国と例外">?</summary><p>配送地域と対象外の地域を書いてください。例：イタリア本土のみ。</p></details></div><!-- shop-field-help:end -->
 <textarea id="countries" maxlength="350" placeholder="例：ポルトガルとスペイン。詰め替え商品はポルトガル国内のみ配送します。"></textarea>
 </fieldset>
 <fieldset>
 <legend>ロゴと写真</legend>
 <small>JPG、PNG、WebPの各ファイルは最大2 MBです。ロゴのほかに写真を2枚まで追加できます。</small>
-<label for="logo">ロゴ</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="logo">ロゴ</label><details><summary aria-label="入力のヒント ロゴ">?</summary><p>小さく表示しても読みやすい公式ロゴを選んでください。JPG、PNG、WebP形式で2 MBまで。</p></details></div><!-- shop-field-help:end -->
 <input id="logo" type="file" accept="image/jpeg,image/png,image/webp">
 <div class="row">
 <div><label for="photo1">1枚目の写真</label><input id="photo1" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div><label for="caption1">1枚目の説明</label><input id="caption1" maxlength="180"></div>
+<div><!-- shop-field-help:start --><div class="shop-field-label"><label for="caption1">1枚目の説明</label><details><summary aria-label="入力のヒント 1枚目の説明">?</summary><p>写真に写っているものを短く説明してください。</p></details></div><!-- shop-field-help:end --><input id="caption1" maxlength="180"></div>
 </div>
 <div class="row">
 <div><label for="photo2">2枚目の写真</label><input id="photo2" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div><label for="caption2">2枚目の説明</label><input id="caption2" maxlength="180"></div>
+<div><!-- shop-field-help:start --><div class="shop-field-label"><label for="caption2">2枚目の説明</label><details><summary aria-label="入力のヒント 2枚目の説明">?</summary><p>写真に写っているものを短く説明してください。</p></details></div><!-- shop-field-help:end --><input id="caption2" maxlength="180"></div>
 </div>
 </fieldset>
 <fieldset>

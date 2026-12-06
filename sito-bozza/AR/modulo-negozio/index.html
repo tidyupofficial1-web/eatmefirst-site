@@ -89,6 +89,15 @@ dialog form{background:none;border:0;padding:0}
   .media{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
+
+<style class="shop-field-help">
+.shop-field-label{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
+.shop-field-label details{display:contents}
+.shop-field-label summary{display:inline-grid;place-items:center;min-inline-size:2rem;min-block-size:2rem;border:1px solid #769481;border-radius:50%;color:#214d31;background:#f2f8ef;font-weight:800;cursor:pointer;list-style:none}
+.shop-field-label summary::-webkit-details-marker{display:none}
+.shop-field-label summary:focus-visible{outline:2px solid #245e38;outline-offset:3px}
+.shop-field-label p{flex-basis:100%;margin:0 0 .35rem;padding:.5rem .65rem;background:#edf5e9;color:#23372a;border-radius:.35rem}
+</style>
 </head>
 <body>
 <main>
@@ -137,7 +146,7 @@ dialog form{background:none;border:0;padding:0}
 <small id="website-note">يمكنك كتابة العنوان من دون https://.</small>
 <label for="address">العنوان العام أو المدينة والبلد</label>
 <input id="address" maxlength="120">
-<label for="description">وصف المتجر</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="description">وصف المتجر</label><details><summary aria-label="مساعدة بشأن وصف المتجر">?</summary><p>اذكر ما تبيعه وما يميّز متجرك.</p></details></div><!-- shop-field-help:end -->
 <textarea id="description" maxlength="900"></textarea>
 <label for="products">فئات المنتجات</label>
 <input id="products" maxlength="180" placeholder="منظفات، مستلزمات منزلية، منتجات العناية الشخصية…">
@@ -149,21 +158,21 @@ dialog form{background:none;border:0;padding:0}
 <option value="">اختر نطاقًا إن أردت تحديده</option>
 <option>داخل البلد</option><option>داخل القارة</option><option>عالمي</option><option>بلدان محددة</option>
 </select>
-<label for="countries">بلدان الشحن وأي استثناءات</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="countries">بلدان الشحن وأي استثناءات</label><details><summary aria-label="مساعدة بشأن بلدان الشحن وأي استثناءات">?</summary><p>اذكر مناطق التوصيل وأي استثناءات. مثال: البر الرئيسي الإيطالي فقط.</p></details></div><!-- shop-field-help:end -->
 <textarea id="countries" maxlength="350" placeholder="مثلًا: البرتغال وإسبانيا. تُشحن عبوات إعادة التعبئة داخل البرتغال فقط."></textarea>
 </fieldset>
 <fieldset>
 <legend>الشعار والصور</legend>
 <small>يُقبل JPG أو PNG أو WebP بحد أقصى 2 ميغابايت لكل ملف. يمكنك إضافة صورتين إلى جانب الشعار.</small>
-<label for="logo">الشعار</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="logo">الشعار</label><details><summary aria-label="مساعدة بشأن الشعار">?</summary><p>أضف شعار متجرك الرسمي وتأكد من وضوحه بالحجم الصغير. الصيغ JPG أو PNG أو WebP، بحد أقصى 2 ميغابايت.</p></details></div><!-- shop-field-help:end -->
 <input id="logo" type="file" accept="image/jpeg,image/png,image/webp">
 <div class="row">
 <div><label for="photo1">الصورة الأولى</label><input id="photo1" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div><label for="caption1">وصف الصورة الأولى</label><input id="caption1" maxlength="180"></div>
+<div><!-- shop-field-help:start --><div class="shop-field-label"><label for="caption1">وصف الصورة الأولى</label><details><summary aria-label="مساعدة بشأن وصف الصورة الأولى">?</summary><p>صِف بإيجاز ما يظهر في الصورة.</p></details></div><!-- shop-field-help:end --><input id="caption1" maxlength="180"></div>
 </div>
 <div class="row">
 <div><label for="photo2">الصورة الثانية</label><input id="photo2" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div><label for="caption2">وصف الصورة الثانية</label><input id="caption2" maxlength="180"></div>
+<div><!-- shop-field-help:start --><div class="shop-field-label"><label for="caption2">وصف الصورة الثانية</label><details><summary aria-label="مساعدة بشأن وصف الصورة الثانية">?</summary><p>صِف بإيجاز ما يظهر في الصورة.</p></details></div><!-- shop-field-help:end --><input id="caption2" maxlength="180"></div>
 </div>
 </fieldset>
 <fieldset>

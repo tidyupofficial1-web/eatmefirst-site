@@ -89,6 +89,15 @@ dialog form{background:none;border:0;padding:0}
   .media{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
+
+<style class="shop-field-help">
+.shop-field-label{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
+.shop-field-label details{display:contents}
+.shop-field-label summary{display:inline-grid;place-items:center;min-inline-size:2rem;min-block-size:2rem;border:1px solid #769481;border-radius:50%;color:#214d31;background:#f2f8ef;font-weight:800;cursor:pointer;list-style:none}
+.shop-field-label summary::-webkit-details-marker{display:none}
+.shop-field-label summary:focus-visible{outline:2px solid #245e38;outline-offset:3px}
+.shop-field-label p{flex-basis:100%;margin:0 0 .35rem;padding:.5rem .65rem;background:#edf5e9;color:#23372a;border-radius:.35rem}
+</style>
 </head>
 <body>
 <main>
@@ -137,7 +146,7 @@ dialog form{background:none;border:0;padding:0}
 <small id="website-note">Vous pouvez saisir l’adresse sans https://.</small>
 <label for="address">Adresse publique ou ville et pays</label>
 <input id="address" maxlength="120">
-<label for="description">Description de la boutique</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="description">Description de la boutique</label><details><summary aria-label="Aide pour Description de la boutique">?</summary><p>Indiquez ce que vous vendez et ce qui distingue votre boutique.</p></details></div><!-- shop-field-help:end -->
 <textarea id="description" maxlength="900"></textarea>
 <label for="products">Catégories de produits</label>
 <input id="products" maxlength="180" placeholder="Produits d’entretien, soin de la maison, hygiène personnelle…">
@@ -149,21 +158,21 @@ dialog form{background:none;border:0;padding:0}
 <option value="">Sélectionnez une zone si vous souhaitez la préciser</option>
 <option>Nationale</option><option>Continentale</option><option>Mondiale</option><option>Pays sélectionnés</option>
 </select>
-<label for="countries">Pays desservis et éventuelles exceptions</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="countries">Pays desservis et éventuelles exceptions</label><details><summary aria-label="Aide pour Pays desservis et éventuelles exceptions">?</summary><p>Précisez vos zones de livraison et les exceptions. Exemple : Italie continentale uniquement.</p></details></div><!-- shop-field-help:end -->
 <textarea id="countries" maxlength="350" placeholder="Par exemple, Portugal et Espagne. Les recharges sont livrées uniquement au Portugal."></textarea>
 </fieldset>
 <fieldset>
 <legend>Logo et photos</legend>
 <small>JPG, PNG ou WebP, 2 Mo maximum par fichier. Vous pouvez ajouter deux photos en plus du logo.</small>
-<label for="logo">Logo</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="logo">Logo</label><details><summary aria-label="Aide pour Logo">?</summary><p>Ajoutez votre logo officiel, lisible même en petit. Formats JPG, PNG ou WebP, 2 Mo maximum.</p></details></div><!-- shop-field-help:end -->
 <input id="logo" type="file" accept="image/jpeg,image/png,image/webp">
 <div class="row">
 <div><label for="photo1">Première photo</label><input id="photo1" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div><label for="caption1">Légende de la première photo</label><input id="caption1" maxlength="180"></div>
+<div><!-- shop-field-help:start --><div class="shop-field-label"><label for="caption1">Légende de la première photo</label><details><summary aria-label="Aide pour Légende de la première photo">?</summary><p>Décrivez brièvement ce que montre la photo.</p></details></div><!-- shop-field-help:end --><input id="caption1" maxlength="180"></div>
 </div>
 <div class="row">
 <div><label for="photo2">Deuxième photo</label><input id="photo2" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div><label for="caption2">Légende de la deuxième photo</label><input id="caption2" maxlength="180"></div>
+<div><!-- shop-field-help:start --><div class="shop-field-label"><label for="caption2">Légende de la deuxième photo</label><details><summary aria-label="Aide pour Légende de la deuxième photo">?</summary><p>Décrivez brièvement ce que montre la photo.</p></details></div><!-- shop-field-help:end --><input id="caption2" maxlength="180"></div>
 </div>
 </fieldset>
 <fieldset>

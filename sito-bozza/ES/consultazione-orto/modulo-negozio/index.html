@@ -89,6 +89,15 @@ dialog form{background:none;border:0;padding:0}
   .media{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
+
+<style class="shop-field-help">
+.shop-field-label{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
+.shop-field-label details{display:contents}
+.shop-field-label summary{display:inline-grid;place-items:center;min-inline-size:2rem;min-block-size:2rem;border:1px solid #769481;border-radius:50%;color:#214d31;background:#f2f8ef;font-weight:800;cursor:pointer;list-style:none}
+.shop-field-label summary::-webkit-details-marker{display:none}
+.shop-field-label summary:focus-visible{outline:2px solid #245e38;outline-offset:3px}
+.shop-field-label p{flex-basis:100%;margin:0 0 .35rem;padding:.5rem .65rem;background:#edf5e9;color:#23372a;border-radius:.35rem}
+</style>
 </head>
 <body>
 <main>
@@ -137,7 +146,7 @@ dialog form{background:none;border:0;padding:0}
 <small id="website-note">Puedes escribir la dirección sin https://.</small>
 <label for="address">Dirección pública o ciudad y país</label>
 <input id="address" maxlength="120">
-<label for="description">Descripción de la tienda</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="description">Descripción de la tienda</label><details><summary aria-label="Ayuda para Descripción de la tienda">?</summary><p>Explica qué vendes y qué distingue a tu tienda.</p></details></div><!-- shop-field-help:end -->
 <textarea id="description" maxlength="900"></textarea>
 <label for="products">Categorías de productos</label>
 <input id="products" maxlength="180" placeholder="Semillas, bulbos, plantones, sustratos…">
@@ -149,21 +158,21 @@ dialog form{background:none;border:0;padding:0}
 <option value="">Selecciona una zona si quieres indicarla</option>
 <option>Nacional</option><option>Continental</option><option>Mundial</option><option>Países seleccionados</option>
 </select>
-<label for="countries">Países a los que envías y posibles excepciones</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="countries">Países a los que envías y posibles excepciones</label><details><summary aria-label="Ayuda para Países a los que envías y posibles excepciones">?</summary><p>Indica dónde entregas y las excepciones. Por ejemplo, solo Italia peninsular.</p></details></div><!-- shop-field-help:end -->
 <textarea id="countries" maxlength="350" placeholder="Por ejemplo, Portugal y España. Algunas plantas solo se envían a Portugal."></textarea>
 </fieldset>
 <fieldset>
 <legend>Logotipo y fotos</legend>
 <small>JPG, PNG o WebP, con un máximo de 2 MB por archivo. Puedes añadir hasta dos fotos además del logotipo.</small>
-<label for="logo">Logotipo</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="logo">Logotipo</label><details><summary aria-label="Ayuda para Logotipo">?</summary><p>Sube tu logotipo oficial, legible incluso en pequeño. JPG, PNG o WebP, hasta 2 MB.</p></details></div><!-- shop-field-help:end -->
 <input id="logo" type="file" accept="image/jpeg,image/png,image/webp">
 <div class="row">
 <div><label for="photo1">Primera foto</label><input id="photo1" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div><label for="caption1">Pie de la primera foto</label><input id="caption1" maxlength="180"></div>
+<div><!-- shop-field-help:start --><div class="shop-field-label"><label for="caption1">Pie de la primera foto</label><details><summary aria-label="Ayuda para Pie de la primera foto">?</summary><p>Describe brevemente lo que se ve en la foto.</p></details></div><!-- shop-field-help:end --><input id="caption1" maxlength="180"></div>
 </div>
 <div class="row">
 <div><label for="photo2">Segunda foto</label><input id="photo2" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div><label for="caption2">Pie de la segunda foto</label><input id="caption2" maxlength="180"></div>
+<div><!-- shop-field-help:start --><div class="shop-field-label"><label for="caption2">Pie de la segunda foto</label><details><summary aria-label="Ayuda para Pie de la segunda foto">?</summary><p>Describe brevemente lo que se ve en la foto.</p></details></div><!-- shop-field-help:end --><input id="caption2" maxlength="180"></div>
 </div>
 </fieldset>
 <fieldset>

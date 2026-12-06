@@ -89,6 +89,15 @@ dialog form{background:none;border:0;padding:0}
   .media{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
+
+<style class="shop-field-help">
+.shop-field-label{display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
+.shop-field-label details{display:contents}
+.shop-field-label summary{display:inline-grid;place-items:center;min-inline-size:2rem;min-block-size:2rem;border:1px solid #769481;border-radius:50%;color:#214d31;background:#f2f8ef;font-weight:800;cursor:pointer;list-style:none}
+.shop-field-label summary::-webkit-details-marker{display:none}
+.shop-field-label summary:focus-visible{outline:2px solid #245e38;outline-offset:3px}
+.shop-field-label p{flex-basis:100%;margin:0 0 .35rem;padding:.5rem .65rem;background:#edf5e9;color:#23372a;border-radius:.35rem}
+</style>
 </head>
 <body>
 <main>
@@ -137,7 +146,7 @@ dialog form{background:none;border:0;padding:0}
 <small id="website-note">You can enter it without https://.</small>
 <label for="address">Public address or city and country</label>
 <input id="address" maxlength="120">
-<label for="description">Shop description</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="description">Shop description</label><details><summary aria-label="Help with Shop description">?</summary><p>Say what you sell and what makes your shop distinctive.</p></details></div><!-- shop-field-help:end -->
 <textarea id="description" maxlength="900"></textarea>
 <label for="products">Product categories</label>
 <input id="products" maxlength="180" placeholder="Seeds, bulbs, seedlings, potting mixes…">
@@ -149,21 +158,21 @@ dialog form{background:none;border:0;padding:0}
 <option value="">Select an area if you want to specify one</option>
 <option>Domestic</option><option>Across the continent</option><option>Worldwide</option><option>Selected countries</option>
 </select>
-<label for="countries">Countries served and any exceptions</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="countries">Countries served and any exceptions</label><details><summary aria-label="Help with Countries served and any exceptions">?</summary><p>List where you deliver and any exceptions. For example, mainland Italy only.</p></details></div><!-- shop-field-help:end -->
 <textarea id="countries" maxlength="350" placeholder="For example, Portugal and Spain. Some plants ship only within Portugal."></textarea>
 </fieldset>
 <fieldset>
 <legend>Logo and photos</legend>
 <small>JPG, PNG or WebP, up to 2 MB per file. You can add up to two photos in addition to the logo.</small>
-<label for="logo">Logo</label>
+<!-- shop-field-help:start --><div class="shop-field-label"><label for="logo">Logo</label><details><summary aria-label="Help with Logo">?</summary><p>Upload your official logo in JPG, PNG or WebP, up to 2 MB. Make sure it is readable at a small size.</p></details></div><!-- shop-field-help:end -->
 <input id="logo" type="file" accept="image/jpeg,image/png,image/webp">
 <div class="row">
 <div><label for="photo1">First photo</label><input id="photo1" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div><label for="caption1">First photo caption</label><input id="caption1" maxlength="180"></div>
+<div><!-- shop-field-help:start --><div class="shop-field-label"><label for="caption1">First photo caption</label><details><summary aria-label="Help with First photo caption">?</summary><p>Briefly describe what the photo shows.</p></details></div><!-- shop-field-help:end --><input id="caption1" maxlength="180"></div>
 </div>
 <div class="row">
 <div><label for="photo2">Second photo</label><input id="photo2" type="file" accept="image/jpeg,image/png,image/webp"></div>
-<div><label for="caption2">Second photo caption</label><input id="caption2" maxlength="180"></div>
+<div><!-- shop-field-help:start --><div class="shop-field-label"><label for="caption2">Second photo caption</label><details><summary aria-label="Help with Second photo caption">?</summary><p>Briefly describe what the photo shows.</p></details></div><!-- shop-field-help:end --><input id="caption2" maxlength="180"></div>
 </div>
 </fieldset>
 <fieldset>
