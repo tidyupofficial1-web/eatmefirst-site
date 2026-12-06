@@ -12,6 +12,22 @@
         fetch(url, {mode:'no-cors', credentials:'omit', referrerPolicy:'no-referrer', keepalive:true}).catch(() => {});
     }
 
+    const shopForms = {
+        'eat-shop-form': ['eatmefirst', 'Apertura modulo negozio EatMeFirst'],
+        'orto-shop-form': ['ortofirst', 'Apertura modulo negozio OrtoFirst']
+    };
+    if (Object.hasOwn(shopForms, event)) {
+        const [site, title] = shopForms[event];
+        const currentForm = location.pathname.replace(/\/index\.html$/, '/').split('/').slice(4).join('/');
+        if (document.referrer) {
+            const previous = new URL(document.referrer);
+            const previousForm = previous.pathname.replace(/\/index\.html$/, '/').split('/').slice(4).join('/');
+            if (previous.origin === location.origin && previousForm === currentForm) return;
+        }
+        count(site, event, title);
+        return;
+    }
+
     if (event === 'orto') {
         const params = new URLSearchParams(location.search);
         const channels = new Set(['tiktok', 'youtube', 'facebook']);
