@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>店舗紹介ページを作成 | EatMeFirst</title>
+<link rel="alternate" hreflang="it" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/IT/modulo-negozio/">
+<link rel="alternate" hreflang="en" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/EN/modulo-negozio/">
+<link rel="alternate" hreflang="fr" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/FR/modulo-negozio/">
+<link rel="alternate" hreflang="de" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/DE/modulo-negozio/">
+<link rel="alternate" hreflang="es" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/ES/modulo-negozio/">
+<link rel="alternate" hreflang="ja" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/JA/modulo-negozio/">
+<link rel="alternate" hreflang="ar" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/AR/modulo-negozio/">
+<link rel="alternate" hreflang="pt-BR" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/PT/modulo-negozio/">
+<link rel="canonical" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/JA/modulo-negozio/">
+<link rel="alternate" hreflang="x-default" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/IT/modulo-negozio/">
+<style>
+.languages{display:flex;flex-wrap:wrap;gap:.45rem 1rem;margin-block:0 1rem}
+.languages a[aria-current=page]{font-weight:750}
+[dir=rtl] #website,[dir=rtl] #featureUrl,.shop-domain{direction:ltr;unicode-bidi:isolate}
+
+
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5ed;color:#213526;font:1rem/1.55 system-ui,sans-serif}
+main{width:min(74rem,94%);margin:2rem auto}
+h1,h2,h3{line-height:1.2}
+h1{font-size:clamp(1.7rem,4vw,2.4rem)}
+h2{font-size:1.35rem}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:1.25rem;align-items:start}
+form,.preview{background:#fff;border:1px solid #d6dfd0;border-radius:1rem;padding:clamp(1rem,3vw,1.5rem)}
+fieldset{margin:0 0 1.15rem;padding:0;border:0}
+legend{font-size:1.12rem;font-weight:700;margin-bottom:.6rem}
+label{display:block;font-weight:650;margin:.65rem 0 .2rem}
+small{display:block;color:#43594a}
+.counter{font-variant-numeric:tabular-nums;font-weight:400}
+input,textarea,select{width:100%;min-width:0;font:inherit;color:inherit;border:1px solid #8da597;border-radius:.45rem;padding:.45rem .55rem;background:white}
+textarea{min-height:5rem;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+button,.button{font:inherit;font-weight:650;padding:.55rem .85rem;color:white;background:#245534;border:1px solid #245534;border-radius:.45rem;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary{color:#245534;background:white}
+button:focus-visible,a:focus-visible{outline:2px solid #245534;outline-offset:3px}
+.preview{position:sticky;top:.75rem;max-height:calc(100dvh - 1.5rem);overflow:auto;background:#111713;color:#f2f7f2;border-color:#263e30}
+.preview small{color:#c6d9ca}
+.preview button[aria-pressed="true"]{background:#c9ebbd;color:#16251a;border-color:#c9ebbd}
+.app-logo{display:block;width:8rem;height:auto;margin:0 auto 1rem}
+.actions{display:flex;flex-wrap:wrap;gap:.55rem}
+.card{margin-top:1rem;padding-top:1rem;border-top:1px solid #d6dfd0;overflow-wrap:anywhere}
+.card p,.card figcaption{white-space:pre-wrap}
+.card h3{margin:.5rem 0}
+.card img{display:block;max-width:100%;max-height:17rem;object-fit:contain}
+.card .logo{max-width:8rem;margin-bottom:.7rem}
+.shop-domain{margin:.35rem 0 0;color:#c6d9ca}
+.card figure{margin:.7rem 0 0}
+.media{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.sample-logo{display:inline-block;background:#f7d473;color:#292311;border:2px solid #fff0a9;border-radius:.65rem;padding:.45rem .75rem;margin:.5rem 0;font-weight:800;letter-spacing:.03em}
+dialog{width:min(43rem,94%);max-height:92dvh;background:#111713;color:#f2f7f2;border:1px solid #567a5d;border-radius:1rem;padding:clamp(1rem,4vw,2rem)}
+dialog::backdrop{background:#000b}
+dialog .actions{margin-top:1rem}
+dialog form{background:none;border:0;padding:0}
+.publication-confirmation input{width:auto;margin-right:.45rem}
+.publication-note{display:none}
+.offer{padding:.75rem;background:#203528;border-radius:.55rem;margin:1rem 0}
+.offer p{margin:.25rem 0}
+.search-example{border:1px solid #809c90;border-radius:.65rem;padding:.75rem;margin:.75rem 0;color:#e4efe5}
+.search-example a{color:inherit;font-weight:650}
+.search-example p{margin:.25rem 0}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.preview{position:static;max-height:none;overflow:visible}}
+@media(max-width:460px){.row,.media{grid-template-columns:1fr}}
+@page{size:A4;margin:16mm}
+@media print{
+  body{background:white;color:#16251a}
+  main,.layout{display:block;width:auto;margin:0}
+  main>header,form,.preview>h2,.preview>.actions,.search-example,dialog{display:none!important}
+  dialog::backdrop{display:none}
+  .preview{position:static;padding:0;border:0;max-height:none;overflow:visible;color:#16251a;background:white}
+  .preview>small{display:none}
+  .offer{background:#edf3e6}
+  .card{margin:0;padding:0;border:0}
+  .card::before{content:"EatMeFirst · 暮らしと食品ストック";display:block;margin-bottom:1rem;font-weight:650}
+  .card figure,.offer{break-inside:avoid}
+  .card a{color:#245534;background:none;padding:0;border:0;text-decoration:underline}
+  .shop-domain{color:#16251a}
+  .publication-note:not([hidden]){display:block;border-top:1px solid #9db6a2;margin-top:1rem;padding-top:.7rem;break-inside:avoid}
+  .card img{max-height:58mm}
+  .media{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<nav class="languages"><a href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/IT/modulo-negozio/" lang="it" hreflang="it">Italiano</a>
+<a href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/EN/modulo-negozio/" lang="en" hreflang="en">English</a>
+<a href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/FR/modulo-negozio/" lang="fr" hreflang="fr">Français</a>
+<a href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/DE/modulo-negozio/" lang="de" hreflang="de">Deutsch</a>
+<a href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/ES/modulo-negozio/" lang="es" hreflang="es">Español</a>
+<a href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/JA/modulo-negozio/" lang="ja" hreflang="ja" aria-current="page">日本語</a>
+<a href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/AR/modulo-negozio/" lang="ar" hreflang="ar">العربية</a>
+<a href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/PT/modulo-negozio/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a></nav>
+<p>EatMeFirst · 暮らしと食品ストック</p>
+<h1>店舗紹介ページを作成</h1>
+<p>掲載したい情報を入力し、プレビューを確認して、返信メールに添付するPDFを保存してください。空欄の任意項目は表示されません。</p>
+</header>
+<div class="layout">
+<form id="shop-form">
+<fieldset>
+<legend>店舗情報</legend>
+<label for="name">店舗名（必須）</label>
+<input id="name" maxlength="70" required>
+<label for="website">ウェブサイトまたはオンラインカタログ（必須）</label>
+<input id="website" type="text" inputmode="url" autocomplete="url" required placeholder="www.example.com" aria-describedby="website-note">
+<small id="website-note">https:// を省略して入力できます。</small>
+<label for="address">公開住所、または市区町村と国</label>
+<input id="address" maxlength="120">
+<label for="description">店舗の紹介</label>
+<textarea id="description" maxlength="900"></textarea>
+<label for="products">商品カテゴリー</label>
+<input id="products" maxlength="180" placeholder="洗剤、家庭用品、衛生用品など">
+</fieldset>
+<fieldset>
+<legend>配送</legend>
+<label for="scope">配送地域</label>
+<select id="scope">
+<option value="">必要に応じて選択してください</option>
+<option>国内</option><option>大陸内</option><option>世界各地</option><option>一部の国</option>
+</select>
+<label for="countries">配送先の国と例外</label>
+<textarea id="countries" maxlength="350" placeholder="例：ポルトガルとスペイン。詰め替え商品はポルトガル国内のみ配送します。"></textarea>
+</fieldset>
+<fieldset>
+<legend>ロゴと写真</legend>
+<small>JPG、PNG、WebPの各ファイルは最大2 MBです。ロゴのほかに写真を2枚まで追加できます。</small>
+<label for="logo">ロゴ</label>
+<input id="logo" type="file" accept="image/jpeg,image/png,image/webp">
+<div class="row">
+<div><label for="photo1">1枚目の写真</label><input id="photo1" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div><label for="caption1">1枚目の説明</label><input id="caption1" maxlength="180"></div>
+</div>
+<div class="row">
+<div><label for="photo2">2枚目の写真</label><input id="photo2" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div><label for="caption2">2枚目の説明</label><input id="caption2" maxlength="180"></div>
+</div>
+</fieldset>
+<fieldset>
+<legend>おすすめ商品（任意）</legend>
+<label for="feature">おすすめ商品や特売品</label>
+<input id="feature" maxlength="120">
+<label for="featureUrl">商品へのリンク</label>
+<input id="featureUrl" type="text" inputmode="url" placeholder="www.example.com/prodotto">
+</fieldset>
+<div class="actions">
+<button type="button" id="final-preview">完成版を確認</button>
+<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=EatMeFirst%20%E5%BA%97%E8%88%97%E7%B4%B9%E4%BB%8B%E3%81%AE%E6%8E%B2%E8%BC%89%E7%94%B3%E8%AB%8B">確認を依頼する</a>
+<button type="submit" class="secondary">文章と写真をダウンロード</button>
+<a class="button secondary" href="#anteprima">プレビューへ</a>
+</div>
+<small>印刷画面で「PDFとして保存」を選んでください。「確認を依頼する」を選ぶとメールが開きます。PDFと、必要に応じて文章と写真のファイルを添付できます。内容を確認してから返信します。</small>
+<p id="status" role="status"></p>
+</form>
+<section class="preview" id="anteprima" aria-labelledby="preview-title">
+<h2 id="preview-title">店舗紹介のプレビュー</h2>
+<small>入力するたびに表示が更新されます。項目はいつでも編集できます。</small>
+<div class="actions" aria-label="プレビューの種類">
+<button type="button" class="secondary" id="show-live" aria-pressed="true">入力した店舗紹介</button>
+<button type="button" class="secondary" id="show-example" aria-pressed="false">記入例を見る</button>
+</div>
+<aside class="search-example" id="search-preview" aria-label="検索結果での表示"></aside>
+<article class="card" id="card"></article>
+<p class="publication-note" id="publication-note" hidden></p>
+</section>
+</div>
+</main>
+<dialog id="final-view" aria-labelledby="final-title">
+<h2 id="final-title">EatMeFirst での掲載イメージ</h2>
+<aside class="search-example" id="final-search-preview" aria-label="検索結果での表示"></aside>
+<article class="card" id="final-card"></article>
+<form id="pdf-form">
+<p id="publication-terms">私が提供した文章、ロゴ、写真を含むこの店舗紹介を、掲載日から6か月間、EatMeFirst のウェブサイトに無料で掲載することを許可します。注文対応とお客様とのやり取りは店舗が行います。EatMeFirst は売上や新規顧客の紹介を保証しません。</p>
+<label class="publication-confirmation"><input type="checkbox" id="publication-consent" required aria-describedby="publication-terms">掲載を許可します</label>
+<div class="actions">
+<button type="submit" id="print-card">店舗紹介をPDFで保存</button>
+<a class="button secondary" href="mailto:eatmefirst.contatti@gmail.com?subject=EatMeFirst%20%E5%BA%97%E8%88%97%E7%B4%B9%E4%BB%8B%E3%81%AE%E6%8E%B2%E8%BC%89%E7%94%B3%E8%AB%8B">確認を依頼する</a>
+<button type="button" class="secondary" id="edit-card">編集に戻る</button>
+</div>
+</form>
+<p>PDFをメールに添付して掲載案をお送りください。</p>
+</dialog>
+<script>
+'use strict';
+const form = document.querySelector('#shop-form');
+const card = document.querySelector('#card');
+const status = document.querySelector('#status');
+const byId = id => document.getElementById(id);
+const textFields = ['name','website','address','description','products','scope','countries','caption1','caption2','feature','featureUrl'];
+const imageFields = ['logo','photo1','photo2'];
+const images = {};
+const pendingImages = new Set();
+const example = {
+  name:'せっけんの家 (記入例)', address:'Via della Fonte 12, イタリア',
+  description:'掃除用品、洗濯洗剤、身体用せっけんを販売しています。一部の商品には詰め替え用もあります。',
+  products:"洗剤、家庭用品、衛生用品など", scope:'国内', countries:'イタリア。予約のうえ店舗で受け取れます。',
+  caption1:'詰め替え用の洗濯洗剤。', caption2:'買い物前に家のストックを確認。',
+  feature:'詰め替え用洗濯洗剤'
+};
+const examplePhotos = {
+  1:'../../assets/detersivo-lavatrice-ricarica.webp',
+  2:'../../assets/controllare-scorte-dispensa-lista-spesa-png-responsive-640.webp'
+};
+let showExample = false;
+function element(tag, value, className) {
+  const part = document.createElement(tag);
+  if (value) part.textContent = value;
+  if (className) part.className = className;
+  return part;
+}
+function publicUrl(value) {
+  try {
+    const text = value.trim();
+    if (!text || /\s/.test(text)) return '';
+    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : 'https://' + text);
+    return ['https:','http:'].includes(url.protocol) && /\.[a-z0-9-]+\.?$/i.test(url.hostname) &&
+      !url.username && !url.password ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+function values() {
+  return Object.fromEntries(textFields.map(id => [id,byId(id).value.trim()]));
+}
+function draw() {
+  byId('show-live').setAttribute('aria-pressed',String(!showExample));
+  byId('show-example').setAttribute('aria-pressed',String(showExample));
+  const data = showExample ? example : values();
+  const shop = data.name || '店舗名';
+  const shopLink = element('a',`${shop} の商品を見る`);
+  shopLink.href = '#card';
+  byId('search-preview').replaceChildren(
+    element('p','閲覧者に表示される紹介の例'),
+    element('p',"家庭用品と衛生用品 · "+(showExample ? "イタリア" : '閲覧者の国')),
+    shopLink
+  );
+  card.replaceChildren();
+  const appLogo = element('img',null,'app-logo');
+  appLogo.src = '../../assets/logo-png-responsive-320.webp';
+  appLogo.alt = 'EatMeFirst';
+  card.append(appLogo);
+  if (showExample) card.append(element('div','✿ せっけんの家','sample-logo'));
+  else if (images.logo) {
+    const logo = element('img',null,'logo');
+    logo.src = images.logo.data;
+    logo.alt = data.name ? `${data.name} のロゴ` : '店舗のロゴ';
+    card.append(logo);
+  }
+  card.append(element('h3',data.name || '店舗名'));
+  for (const key of ['address','description','products']) {
+    if (data[key]) card.append(element('p',data[key]));
+  }
+  if (data.scope || data.countries) {
+    card.append(element('h3','配送'));
+    if (data.scope) card.append(element('p',data.scope));
+    if (data.countries) card.append(element('p',data.countries));
+  }
+  const media = element('div',null,'media');
+  for (const number of [1,2]) {
+    const photo = showExample ? examplePhotos[number] : images['photo'+number]?.data;
+    if (!photo) continue;
+    const caption = data['caption'+number];
+    const figure = element('figure');
+    const img = element('img');
+    img.src = photo;
+    img.alt = caption ? '' : `店舗の写真 ${number}`;
+    figure.append(img);
+    if (caption) figure.append(element('figcaption',caption));
+    media.append(figure);
+  }
+  if (media.childElementCount) card.append(media);
+  if (data.feature) {
+    const offer = element('section',null,'offer');
+    offer.append(element('h3','おすすめ商品'),element('p',data.feature));
+    const link = publicUrl(data.featureUrl);
+    if (link) {
+      const product = element('a','商品を見る','button');
+      product.href = link;
+      offer.append(product);
+    }
+    card.append(offer);
+  }
+  const link = publicUrl(data.website);
+  if (link) {
+    const button = element('a','店舗サイトへ','button');
+    button.href = link;
+    button.target = '_blank';
+    button.rel = 'noopener noreferrer';
+    const domain = element('p',new URL(link).hostname,'shop-domain');
+    card.append(button,domain);
+  } else if (showExample) card.append(element('span','店舗サイトへ','button'));
+}
+for (const input of form.querySelectorAll('[maxlength]')) {
+  const counter = element('span',null,'counter');
+  input.labels[0].append(counter);
+  const updateCount = () => { counter.textContent = ' ('+input.value.length+'/'+input.maxLength+ " 文字)"; };
+  input.addEventListener('input',updateCount);
+  updateCount();
+}
+for (const id of imageFields) {
+  const input = byId(id);
+  input.addEventListener('change',async () => {
+    const file = input.files[0];
+    delete images[id];
+    input.setCustomValidity('');
+    if (!file) return draw();
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 2_000_000) {
+      input.value = '';
+      status.textContent = '2 MB以下のJPG、PNG、WebPファイルを選んでください。';
+      draw();
+      return;
+    }
+    pendingImages.add(id);
+    try {
+      const data = await new Promise((resolve,reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      if (input.files[0] === file) images[id] = {name:file.name,data};
+    } catch {
+      if (input.files[0] === file) {
+        input.value = '';
+        status.textContent = '画像を読み込めませんでした。ファイルを選び直してください。';
+      }
+    } finally {
+      if (!input.files[0] || input.files[0] === file) pendingImages.delete(id);
+      draw();
+    }
+  });
+}
+form.addEventListener('input', event => {
+  event.target.setCustomValidity('');
+  status.textContent = '';
+  if (event.target.type !== 'file') showExample = false;
+  draw();
+});
+byId('show-live').addEventListener('click',() => {showExample = false;draw();});
+byId('show-example').addEventListener('click',() => {showExample = true;draw();});
+function validateCard() {
+  if (!form.reportValidity()) return null;
+  const data = values();
+  for (const id of ['website','featureUrl']) {
+    if (data[id] && !publicUrl(data[id])) {
+      byId(id).setCustomValidity('www.example.com のような有効なウェブアドレスを入力してください。');
+      byId(id).reportValidity();
+      return;
+    }
+  }
+  if (pendingImages.size) {
+    status.textContent = '写真の読み込みが終わってから、もう一度お試しください。';
+    return;
+  }
+  if (!data.name) {
+    byId('name').setCustomValidity('店舗名を入力してください。');
+    byId('name').reportValidity();
+    return;
+  }
+  data.website = publicUrl(data.website);
+  if (data.featureUrl) data.featureUrl = publicUrl(data.featureUrl);
+  return data;
+}
+byId('final-preview').addEventListener('click',() => {
+  if (!validateCard()) return;
+  showExample = false;
+  draw();
+  byId('final-card').replaceChildren(...Array.from(card.children, child => child.cloneNode(true)));
+  const finalSearch = byId('final-search-preview');
+  finalSearch.replaceChildren(...Array.from(byId('search-preview').children, child => child.cloneNode(true)));
+  finalSearch.querySelector('a').href = '#final-card';
+  byId('publication-consent').checked = false;
+  byId('publication-note').hidden = true;
+  byId('final-view').showModal();
+});
+byId('edit-card').addEventListener('click',() => byId('final-view').close());
+byId('pdf-form').addEventListener('submit',event => {
+  event.preventDefault();
+  if (!byId('publication-consent').checked) return;
+  if (!validateCard()) return;
+  const note = byId('publication-note');
+  note.textContent = byId('publication-terms').textContent;
+  note.hidden = false;
+  window.print();
+});
+window.addEventListener('afterprint',() => { byId('publication-note').hidden = true; });
+form.addEventListener('submit',event => {
+  event.preventDefault();
+  const data = validateCard();
+  if (!data) return;
+  for (const number of [1,2]) {
+    if (!images['photo'+number]) delete data['caption'+number];
+  }
+  if (!data.feature) delete data.featureUrl;
+  const fields = Object.fromEntries(Object.entries(data).filter(([,value]) => value));
+  const payload = JSON.stringify({format:'eatmefirst-scheda-negozio',version:1,fields,images},null,2);
+  const url = URL.createObjectURL(new Blob([payload],{type:'application/json'}));
+  const download = element('a');
+  const slug = data.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  download.href = url;
+  download.download = 'scheda-eatmefirst-'+(slug || 'negozio')+'.json';
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+  status.textContent = 'ファイルの準備ができました。EatMeFirst への返信に添付してください。';
+});
+draw();
+</script>
+</body>
+</html>
