@@ -25,6 +25,14 @@
             if (previous.origin === location.origin && previousForm === currentForm) return;
         }
         count(site, event, title);
+        const language = document.documentElement.lang.toLowerCase();
+        const languageLabels = {
+            it: 'Italiano', en: 'Inglese', fr: 'Francese', de: 'Tedesco',
+            es: 'Spagnolo', ja: 'Giapponese', ar: 'Arabo', 'pt-br': 'Portoghese (Brasile)'
+        };
+        if (Object.hasOwn(languageLabels, language)) {
+            count(site, `${event}-${language}`, `${title} · ${languageLabels[language]}`);
+        }
         return;
     }
 
