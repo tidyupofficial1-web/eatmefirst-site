@@ -46,13 +46,16 @@ dialog form{background:none;border:0;padding:0}
 .publication-note{display:none}
 .offer{padding:.75rem;background:#203528;border-radius:.55rem;margin:1rem 0}
 .offer p{margin:.25rem 0}
+.search-example{border:1px solid #809c90;border-radius:.65rem;padding:.75rem;margin:.75rem 0;color:#e4efe5}
+.search-example a{color:inherit;font-weight:650}
+.search-example p{margin:.25rem 0}
 @media(max-width:780px){.layout{grid-template-columns:1fr}.preview{position:static;max-height:none;overflow:visible}}
 @media(max-width:460px){.row,.media{grid-template-columns:1fr}}
 @page{size:A4;margin:16mm}
 @media print{
   body{background:white;color:#16251a}
   main,.layout{display:block;width:auto;margin:0}
-  main>header,form,.preview>h2,.preview>.actions,dialog{display:none!important}
+  main>header,form,.preview>h2,.preview>.actions,.search-example,dialog{display:none!important}
   dialog::backdrop{display:none}
   .preview{position:static;padding:0;border:0;max-height:none;overflow:visible;color:#16251a;background:white}
   .preview>small{display:none}
@@ -138,6 +141,7 @@ dialog form{background:none;border:0;padding:0}
 <button type="button" class="secondary" id="show-live" aria-pressed="true">La tua scheda</button>
 <button type="button" class="secondary" id="show-example" aria-pressed="false">Mostra esempio</button>
 </div>
+<aside class="search-example" id="search-preview" aria-label="Segnalazione nella ricerca"></aside>
 <article class="card" id="card"></article>
 <p class="publication-note" id="publication-note" hidden></p>
 </section>
@@ -145,6 +149,7 @@ dialog form{background:none;border:0;padding:0}
 </main>
 <dialog id="final-view" aria-labelledby="final-title">
 <h2 id="final-title">Come apparirà su OrtoFirst</h2>
+<aside class="search-example" id="final-search-preview" aria-label="Segnalazione nella ricerca"></aside>
 <article class="card" id="final-card"></article>
 <form id="pdf-form">
 <p id="publication-terms">Autorizzo OrtoFirst a pubblicare sul proprio sito questa scheda, con il testo, il logo e le foto che ho fornito, gratuitamente per sei mesi dalla data di pubblicazione. Il negozio gestisce ordini e rapporti con i clienti. OrtoFirst non garantisce vendite né segnalazioni di nuovi clienti.</p>
@@ -203,6 +208,14 @@ function draw() {
   byId('show-live').setAttribute('aria-pressed',String(!showExample));
   byId('show-example').setAttribute('aria-pressed',String(showExample));
   const data = showExample ? example : values();
+  const shop = data.name || 'Nome del negozio';
+  const shopLink = element('a','Cerca basilico su '+shop);
+  shopLink.href = '#card';
+  byId('search-preview').replaceChildren(
+    element('p','Esempio nella ricerca del visitatore'),
+    element('p','Basilico · '+(showExample ? 'Italia' : 'Paese del visitatore')),
+    shopLink
+  );
   card.replaceChildren();
   const appLogo = element('img',null,'app-logo');
   appLogo.src = 'immagini-modulo/logo-ortofirst-png-responsive-375.webp';
@@ -335,6 +348,9 @@ byId('final-preview').addEventListener('click',() => {
   showExample = false;
   draw();
   byId('final-card').replaceChildren(...Array.from(card.children, child => child.cloneNode(true)));
+  const finalSearch = byId('final-search-preview');
+  finalSearch.replaceChildren(...Array.from(byId('search-preview').children, child => child.cloneNode(true)));
+  finalSearch.querySelector('a').href = '#final-card';
   byId('publication-consent').checked = false;
   byId('publication-note').hidden = true;
   byId('final-view').showModal();
