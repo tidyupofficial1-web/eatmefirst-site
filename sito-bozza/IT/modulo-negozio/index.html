@@ -113,9 +113,10 @@ dialog form{background:none;border:0;padding:0}
 <p>EatMeFirst · Casa e dispensa</p>
 <h1>Prepara la tua scheda negozio</h1>
 <p>Compila i dati che vuoi mostrare, guarda l’anteprima e salva il PDF da allegare alla nostra email. I campi facoltativi lasciati vuoti vengono omessi dalla scheda.</p>
+<button type="button" class="secondary" id="show-example" aria-haspopup="dialog">Mostra esempio</button>
 <!-- shop-question:start -->
 <details class="shop-question">
-<summary>Fai una domanda</summary>
+<summary>Scrivi per chiarimenti</summary>
 <p>Puoi scriverci prima di compilare la scheda. Non serve un account.</p>
 <form id="shop-question-form" action="https://formspree.io/f/xvkkwkzj" method="post" data-success="Domanda inviata. Ti risponderemo via email." data-error="La domanda non è stata inviata. Riprova o scrivici via email.">
 <input type="hidden" name="subject" value="EatMeFirst · Fai una domanda (IT)">
@@ -201,17 +202,16 @@ dialog form{background:none;border:0;padding:0}
 </form>
 <section class="preview" id="anteprima" aria-labelledby="preview-title">
 <h2 id="preview-title">Anteprima della scheda</h2>
-<small>Si aggiorna mentre scrivi. Puoi cambiare i campi in qualsiasi momento.</small>
-<div class="actions" aria-label="Tipo di anteprima">
-<button type="button" class="secondary" id="show-live" aria-pressed="true">La tua scheda</button>
-<button type="button" class="secondary" id="show-example" aria-pressed="false">Mostra esempio</button>
-</div>
-<aside class="search-example" id="search-preview" aria-label="Segnalazione nella ricerca"></aside>
 <article class="card" id="card"></article>
 <p class="publication-note" id="publication-note" hidden></p>
 </section>
 </div>
 </main>
+<dialog id="example-view" aria-labelledby="example-title">
+<h2 id="example-title">Esempio di scheda</h2>
+<article class="card" id="example-card"></article>
+<form method="dialog"><button class="secondary">Chiudi esempio</button></form>
+</dialog>
 <dialog id="final-view" aria-labelledby="final-title">
 <h2 id="final-title">Come apparirà su EatMeFirst</h2>
 <aside class="search-example" id="final-search-preview" aria-label="Segnalazione nella ricerca"></aside>
@@ -248,7 +248,6 @@ const examplePhotos = {
   1:'../../assets/detersivo-lavatrice-ricarica.webp',
   2:'../../assets/controllare-scorte-dispensa-lista-spesa-png-responsive-640.webp'
 };
-let showExample = false;
 function element(tag, value, className) {
   const part = document.createElement(tag);
   if (value) part.textContent = value;
@@ -270,22 +269,16 @@ function values() {
   return Object.fromEntries(textFields.map(id => [id,byId(id).value.trim()]));
 }
 function draw() {
-  byId('show-live').setAttribute('aria-pressed',String(!showExample));
-  byId('show-example').setAttribute('aria-pressed',String(showExample));
-  const data = showExample ? example : values();
-  const shop = data.name || 'Nome del negozio';
-  const shopLink = element('a','Scopri i prodotti di '+shop);
-  shopLink.href = '#card';
-  byId('search-preview').replaceChildren(
-    element('p','Esempio della segnalazione per il visitatore'),
-    element('p','Casa e igiene · '+(showExample ? 'Italia' : 'Paese del visitatore')),
-    shopLink
-  );
+  drawCard(card, values());
+}
+function drawCard(card, data, showExample = false, includeAppLogo = false) {
   card.replaceChildren();
-  const appLogo = element('img',null,'app-logo');
-  appLogo.src = '../../assets/logo-png-responsive-320.webp';
-  appLogo.alt = 'EatMeFirst';
-  card.append(appLogo);
+  if (includeAppLogo) {
+    const appLogo = element('img',null,'app-logo');
+    appLogo.src = '../../assets/logo-png-responsive-320.webp';
+    appLogo.alt = 'EatMeFirst';
+    card.append(appLogo);
+  }
   if (showExample) card.append(element('div','✿ Casa del Sapone','sample-logo'));
   else if (images.logo) {
     const logo = element('img',null,'logo');
@@ -293,7 +286,7 @@ function draw() {
     logo.alt = data.name ? 'Logo di ' + data.name : 'Logo del negozio';
     card.append(logo);
   }
-  card.append(element('h3',data.name || 'Nome del negozio'));
+  if (data.name) card.append(element('h3',data.name));
   for (const key of ['address','description','products']) {
     if (data[key]) card.append(element('p',data[key]));
   }
@@ -380,11 +373,12 @@ for (const id of imageFields) {
 form.addEventListener('input', event => {
   event.target.setCustomValidity('');
   status.textContent = '';
-  if (event.target.type !== 'file') showExample = false;
   draw();
 });
-byId('show-live').addEventListener('click',() => {showExample = false;draw();});
-byId('show-example').addEventListener('click',() => {showExample = true;draw();});
+byId('show-example').addEventListener('click',() => {
+  drawCard(byId('example-card'), example, true, true);
+  byId('example-view').showModal();
+});
 function validateCard() {
   if (!form.reportValidity()) return null;
   const data = values();
@@ -409,13 +403,16 @@ function validateCard() {
   return data;
 }
 byId('final-preview').addEventListener('click',() => {
-  if (!validateCard()) return;
-  showExample = false;
-  draw();
-  byId('final-card').replaceChildren(...Array.from(card.children, child => child.cloneNode(true)));
-  const finalSearch = byId('final-search-preview');
-  finalSearch.replaceChildren(...Array.from(byId('search-preview').children, child => child.cloneNode(true)));
-  finalSearch.querySelector('a').href = '#final-card';
+  const data = validateCard();
+  if (!data) return;
+  drawCard(byId('final-card'), data, false, true);
+  const shopLink = element('a','Scopri i prodotti di '+data.name);
+  shopLink.href = '#final-card';
+  byId('final-search-preview').replaceChildren(
+    element('p','Esempio della segnalazione per il visitatore'),
+    element('p','Casa e igiene · Paese del visitatore'),
+    shopLink
+  );
   byId('publication-consent').checked = false;
   byId('publication-note').hidden = true;
   byId('final-view').showModal();
