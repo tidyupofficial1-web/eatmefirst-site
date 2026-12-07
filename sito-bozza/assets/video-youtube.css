@@ -8,6 +8,17 @@
 .video-list > li { padding: 1rem 0; border-top: 1px solid #cbd9ce; }
 .video-list p { margin: .35rem 0 0; }
 .video-list time { font-size: .9rem; }
+.story-episodes { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.story-episodes > li { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem; align-items: center; padding: .85rem; border: 1px solid #cbd9ce; border-radius: 1rem; }
+.story-thumbnail { position: relative; display: block; border-radius: .65rem; overflow: hidden; }
+.story-thumbnail img { display: block; width: 100%; height: auto; }
+.story-thumbnail span { position: absolute; inset: auto auto .6rem .6rem; padding: .25rem .6rem; border-radius: .4rem; background: #102620; color: #fff; }
+.story-episode-copy h3 { margin: 0 0 .4rem; }
+.story-episode-copy p { margin: 0 0 .7rem; }
+.story-episode-links { display: flex; flex-wrap: wrap; gap: .35rem 1rem; }
+@media (max-width: 580px) {
+  .story-episodes > li { grid-template-columns: 1fr; }
+}
 .video-variants { list-style: none; padding: 0; margin: .55rem 0 0; }
 .video-variants li { padding-block: .2rem; }
 .video-variant-preferred a { font-weight: 700; }
