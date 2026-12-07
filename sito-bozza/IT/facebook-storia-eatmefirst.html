@@ -18,7 +18,17 @@
   <link rel="alternate" hreflang="pt-BR" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/PT/facebook-storia-eatmefirst.html">
   <link rel="alternate" hreflang="x-default" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/EN/facebook-storia-eatmefirst.html">
   <link rel="stylesheet" href="../assets/site.css">
-  <link rel="stylesheet" href="../assets/video-youtube.css?v=story-compact-1">
+  <link rel="stylesheet" href="../assets/video-youtube.css">
+  <style>
+    .story-episodes { list-style: none; padding: 0; display: grid; gap: .55rem; }
+    .story-episodes > li { --thumbnail-width: 80px; display: grid; grid-template-columns: var(--thumbnail-width) minmax(0, 1fr); align-items: start; gap: .75rem; padding: .65rem; border: 1px solid #cbd9ce; border-radius: .65rem; }
+    .story-episodes img.story-thumbnail { display: block; width: var(--thumbnail-width); height: auto; aspect-ratio: 16 / 9; object-fit: contain; border-radius: .35rem; }
+    .story-episode-copy h3 { margin: 0 0 .25rem; font-size: 1rem; line-height: 1.25; }
+    .story-episode-copy p { margin: 0; font-size: .9rem; line-height: 1.4; }
+    .story-episode-links { display: flex; flex-wrap: wrap; gap: 0 .85rem; font-size: .875rem; }
+    .story-episode-links a { display: inline-flex; align-items: center; min-height: 2rem; }
+    @media (max-width: 480px) { .story-episodes > li { --thumbnail-width: 64px; } }
+  </style>
 </head>
 <body>
   <a class="skip" href="#contenuto">Vai al contenuto</a>
@@ -45,7 +55,7 @@
       <h2 id="puntate">Le puntate</h2>
       <ol class="story-episodes" role="list">
         <li id="puntata-1">
-          <img class="story-thumbnail" src="../assets/facebook/leftover-groceries-episode-1.webp" width="640" height="360" alt="Eva davanti al frigorifero" loading="lazy">
+          <img class="story-thumbnail" src="../assets/facebook/leftover-groceries-episode-1.webp" width="80" height="45" alt="Eva davanti al frigorifero" loading="lazy">
           <div class="story-episode-copy">
             <h3>Puntata 1 · La spesa rimasta in frigo</h3>
             <p>Eva e Max dimenticano la spesa in frigo. Da quel pasticcio nasce EatMeFirst.</p>

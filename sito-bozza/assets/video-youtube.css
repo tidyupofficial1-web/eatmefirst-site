@@ -8,13 +8,6 @@
 .video-list > li { padding: 1rem 0; border-top: 1px solid #cbd9ce; }
 .video-list p { margin: .35rem 0 0; }
 .video-list time { font-size: .9rem; }
-.story-episodes { list-style: none; padding: 0; display: grid; gap: .55rem; }
-.story-episodes > li { display: grid; grid-template-columns: clamp(3.75rem, 17vw, 7rem) minmax(0, 1fr); gap: .75rem; align-items: start; padding: .7rem; border: 1px solid #cbd9ce; border-radius: .75rem; }
-.story-thumbnail { display: block; width: 100%; height: auto; border-radius: .35rem; }
-.story-episode-copy h3 { margin: 0 0 .25rem; font-size: 1.05rem; line-height: 1.25; }
-.story-episode-copy p { margin: 0; font-size: .925rem; line-height: 1.4; }
-.story-episode-links { display: flex; flex-wrap: wrap; gap: 0 .85rem; font-size: .875rem; }
-.story-episode-links a { display: inline-flex; align-items: center; min-height: 2rem; }
 .video-variants { list-style: none; padding: 0; margin: .55rem 0 0; }
 .video-variants li { padding-block: .2rem; }
 .video-variant-preferred a { font-weight: 700; }
