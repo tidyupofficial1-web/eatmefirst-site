@@ -19,6 +19,16 @@
   <link rel="alternate" hreflang="x-default" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/EN/facebook-storia-eatmefirst.html">
   <link rel="stylesheet" href="../assets/site.css">
   <link rel="stylesheet" href="../assets/video-youtube.css">
+  <style>
+    .story-episodes { list-style: none; padding: 0; display: grid; gap: .55rem; }
+    .story-episodes > li { --thumbnail-width: 80px; display: grid; grid-template-columns: var(--thumbnail-width) minmax(0, 1fr); align-items: start; gap: .75rem; padding: .65rem; border: 1px solid #cbd9ce; border-radius: .65rem; }
+    .story-episodes img.story-thumbnail { display: block; width: var(--thumbnail-width); height: auto; aspect-ratio: 16 / 9; object-fit: contain; border-radius: .35rem; }
+    .story-episode-copy h3 { margin: 0 0 .25rem; font-size: 1rem; line-height: 1.25; }
+    .story-episode-copy p { margin: 0; font-size: .9rem; line-height: 1.4; }
+    .story-episode-links { display: flex; flex-wrap: wrap; gap: 0 .85rem; font-size: .875rem; }
+    .story-episode-links a { display: inline-flex; align-items: center; min-height: 2rem; }
+    @media (max-width: 480px) { .story-episodes > li { --thumbnail-width: 64px; } }
+  </style>
 </head>
 <body>
   <a class="skip" href="#contenuto">Zum Inhalt</a>
@@ -43,11 +53,28 @@
     <p>Eva erzählt, wie sie mit Leo darüber sprach, einem Freund der Familie und Programmierer, und wie aus einer Kaffeepause die ersten Versuche entstanden. Es wird Zweifel, Fehler und Diskussionen darüber geben, was das Programm können soll. Auch den Moment, als einer noch eine Funktion wollte und ein anderer fragte, wozu sie die überhaupt brauchen.</p>
     <section class="video-group" aria-labelledby="puntate">
       <h2 id="puntate">Die Folgen</h2>
-      <ol class="video-list" role="list">
+      <ol class="story-episodes" role="list">
         <li id="puntata-1">
-          <h3>Folge 1 · Warum wir diese Seite eröffnet haben</h3>
-          <p><time datetime="2026-12-05">5. Dezember 2026</time> · <a href="https://www.facebook.com/61596153166622/posts/122117987451538438">Die Folge auf Facebook lesen</a></p>
-          <p>Eva erzählt von einer Woche, in der Max und sie oft außer Haus gegessen haben. Zwischen einer Einladung bei ihrer Mutter und einem Firmenessen blieb der Einkauf im Kühlschrank, und manches wurde schlecht. Mit diesem kleinen Chaos beginnt die Geschichte von EatMeFirst. Eva erzählt auch, warum sie die Geschichte auf Facebook teilen wollte, und bittet etwas verlegen alle, die sich darin wiedererkennen, der Seite zu folgen.</p>
+          <img class="story-thumbnail" src="../assets/facebook/leftover-groceries-episode-1.webp" width="80" height="45" alt="Eva vor dem Kühlschrank" loading="lazy">
+          <div class="story-episode-copy">
+            <h3>Folge 1 · Warum wir diese Seite eröffnet haben</h3>
+            <p>Eva erzählt von einer Woche, in der Max und sie oft außer Haus gegessen haben. Zwischen einer Einladung bei ihrer Mutter und einem Firmenessen blieb der Einkauf im Kühlschrank, und manches wurde schlecht. Mit diesem kleinen Chaos beginnt die Geschichte von EatMeFirst. Eva erzählt auch, warum sie die Geschichte auf Facebook teilen wollte, und bittet etwas verlegen alle, die sich darin wiedererkennen, der Seite zu folgen.</p>
+            <div class="story-episode-links">
+              <a href="https://www.youtube.com/watch?v=6-X5HMErFDE">Auf YouTube ansehen</a>
+              <a hreflang="it" href="https://www.facebook.com/61596153166622/posts/122117987451538438">Die Folge auf Facebook lesen</a>
+            </div>
+          </div>
+        </li>
+        <li id="puntata-2">
+          <img class="story-thumbnail" src="../assets/facebook/coffee-break-episode-2.webp" width="80" height="45" alt="Eva und Leo unterhalten sich an der Kaffeemaschine" loading="lazy">
+          <div class="story-episode-copy">
+            <h3>Folge 2 · Alles begann bei einer Kaffeepause</h3>
+            <p>In einer Kaffeepause erzählt Eva Leo von den vergessenen Einkäufen im Kühlschrank. Aus dem Gespräch entsteht die Idee für EatMeFirst.</p>
+            <div class="story-episode-links">
+              <a href="https://www.youtube.com/watch?v=zobU6I23Ses">Auf YouTube ansehen</a>
+              <a href="https://www.facebook.com/permalink.php?story_fbid=pfbid02Xv2C2NvpUkCTzMb5BNNx7vZkMAhyRUqgtafdbwNcf31UCjD3ecGTqUGdBYAH2Xe1l&amp;id=61596153166622" hreflang="it">Auf Facebook lesen (Italienisch)</a>
+            </div>
+          </div>
         </li>
       </ol>
     </section>
