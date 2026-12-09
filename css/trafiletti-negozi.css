@@ -1,0 +1,32 @@
+[data-trafiletto]:not(:empty) {
+    display: grid;
+    gap: 1rem;
+    width: min(100% - 2rem, 42rem);
+    margin: 2rem auto;
+}
+
+.trafiletto-negozio {
+    box-sizing: border-box;
+    padding: clamp(.85rem, 3vw, 1.4rem);
+    border: 1px solid #f1cf80;
+    border-radius: .65rem;
+    background: linear-gradient(145deg, #edca77, #ddb359);
+    color: #18170f;
+    box-shadow: inset 0 0 0 4px #a9772229, 0 0 24px #dca64233;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.trafiletto-negozio h2 {
+    margin: 0;
+    padding: .65rem .8rem;
+    border-radius: .8rem;
+    background: #23231c;
+    color: #b6ec8a;
+    font: 700 clamp(1.15rem, 4vw, 1.65rem)/1.2 Georgia, serif;
+}
+
+.trafiletto-negozio p { margin: .75rem 0; color: inherit; }
+.trafiletto-negozio strong { color: #114424; }
+.trafiletto-negozio a { color: #123b81; font-weight: 700; text-decoration: underline; }
+main:has([data-trafiletto="orto"] .trafiletto-negozio) .negozio-sementi { display: none; }
