@@ -104,6 +104,7 @@
     <p>تبدأ الأشهر الستة من أول انضمام إلى إحدى المجموعتين. ويمكن تجديد العرض إذا رأى الطرفان أن الاستمرار مناسب.</p>
     <p>أرسل رابط متجرك برسالة خاصة. نرسل لك مسودة ونعدّلها حسب طلبك ثم ننشرها بعد موافقتك. يمكنك طلب تعديلها أو إزالتها في أي وقت.</p>
   </section>
+  <p id="showcase-only">Il gruppo è una vetrina: pubblichiamo le presentazioni dei siti e gli annunci settimanali dei prodotti. Per domande o chiarimenti, scrivi in privato all’amministratore.</p>
   <figure>
     <img src="assets/dispensa-orliva-esempio.png" alt="Dispensa Orliva" width="960" height="1160">
     <figcaption id="caption">Dispensa Orliva · Esempio con marchio inventato.</figcaption>
@@ -124,6 +125,16 @@
   };
   const sections = document.querySelectorAll('main > section');
   const links = document.querySelectorAll('nav a');
+  const showcaseOnly = {
+    it: 'Il gruppo è una vetrina: pubblichiamo le presentazioni dei siti e gli annunci settimanali dei prodotti. Per domande o chiarimenti, scrivi in privato all’amministratore.',
+    en: 'This group is a showcase for shop introductions and weekly product announcements. Send any questions to the admin privately.',
+    fr: 'Le groupe est une vitrine pour présenter votre boutique et publier vos annonces de produits hebdomadaires. Pour toute question, écrivez à l’administrateur en privé.',
+    de: 'Die Gruppe ist ein Schaufenster für Shopvorstellungen und wöchentliche Produktbeiträge. Fragen könnt ihr dem Admin privat schicken.',
+    es: 'El grupo es un escaparate para presentar tiendas y publicar anuncios de productos semanales. Envía tus preguntas al administrador por privado.',
+    'pt-br': 'O grupo é uma vitrine para apresentar lojas e divulgar produtos semanalmente. Envie suas dúvidas à administração por mensagem privada.',
+    ja: 'このグループでは、店舗紹介と週1回の商品紹介を掲載します。質問は管理者へプライベートメッセージでお送りください。',
+    ar: 'المجموعة واجهة للتعريف بالمتاجر ونشر إعلانات المنتجات الأسبوعية. للاستفسار، راسل المشرف على الخاص.',
+  };
   function showLanguage() {
     const requested = location.hash.slice(1).toLowerCase();
     const language = Object.hasOwn(messages, requested) ? requested : 'it';
@@ -134,6 +145,9 @@
       else link.removeAttribute('aria-current');
     }
     document.documentElement.lang = active.lang;
+    const format = document.getElementById('showcase-only');
+    format.textContent = showcaseOnly[language];
+    format.dir = active.dir || 'ltr';
     document.getElementById('caption').textContent = 'Dispensa Orliva · ' + messages[language][0];
     document.getElementById('contact').textContent = messages[language][1];
   }
