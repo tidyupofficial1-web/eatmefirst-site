@@ -19,6 +19,16 @@
   <link rel="alternate" hreflang="x-default" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/EN/facebook-storia-eatmefirst.html">
   <link rel="stylesheet" href="../assets/site.css">
   <link rel="stylesheet" href="../assets/video-youtube.css">
+  <style>
+    .story-episodes { list-style: none; padding: 0; display: grid; gap: .55rem; }
+    .story-episodes > li { --thumbnail-width: 80px; display: grid; grid-template-columns: var(--thumbnail-width) minmax(0, 1fr); align-items: start; gap: .75rem; padding: .65rem; border: 1px solid #cbd9ce; border-radius: .65rem; }
+    .story-episodes img.story-thumbnail { display: block; width: var(--thumbnail-width); height: auto; aspect-ratio: 16 / 9; object-fit: contain; border-radius: .35rem; }
+    .story-episode-copy h3 { margin: 0 0 .25rem; font-size: 1rem; line-height: 1.25; }
+    .story-episode-copy p { margin: 0; font-size: .9rem; line-height: 1.4; }
+    .story-episode-links { display: flex; flex-wrap: wrap; gap: 0 .85rem; font-size: .875rem; }
+    .story-episode-links a { display: inline-flex; align-items: center; min-height: 2rem; }
+    @media (max-width: 480px) { .story-episodes > li { --thumbnail-width: 64px; } }
+  </style>
 </head>
 <body>
   <a class="skip" href="#contenuto">Ir para o conteúdo</a>
@@ -43,13 +53,31 @@
     <p>A Eva conta como falou disso com o Leo, programador e amigo da família, e como uma pausa para o café levou aos primeiros testes. Vai ter dúvida, erro e discussão sobre o que o programa precisava fazer. Até o dia em que alguém quis acrescentar uma função e outra pessoa perguntou por que precisava de mais uma.</p>
     <section class="video-group" aria-labelledby="puntate">
       <h2 id="puntate">Os episódios</h2>
-      <ol class="video-list" role="list">
+      <ol class="story-episodes" role="list">
         <li id="puntata-1">
-          <h3>Episódio 1 · Por que abrimos esta página</h3>
-          <p><time datetime="2026-12-05">5 de dezembro de 2026</time> · <a href="https://www.facebook.com/61596153166622/posts/122117987451538438">Leia o episódio no Facebook</a></p>
-          <p>A Eva conta como foi uma semana em que ela e Max comeram fora várias vezes. Entre um convite da mãe dela e um jantar de trabalho, as compras ficaram na geladeira e alguns produtos venceram. A história do EatMeFirst começa nessa confusão. A Eva também explica por que decidiu contá-la no Facebook e, meio sem jeito, pede a quem se identifica que siga a página.</p>
+          <img class="story-thumbnail" src="../assets/facebook/leftover-groceries-episode-1.webp" width="80" height="45" alt="Eva em frente à geladeira" loading="lazy">
+          <div class="story-episode-copy">
+            <h3>Episódio 1 · As compras esquecidas na geladeira</h3>
+            <p>A Eva conta como foi uma semana em que ela e Max comeram fora várias vezes. Entre um convite da mãe dela e um jantar de trabalho, as compras ficaram na geladeira e alguns produtos venceram. A história do EatMeFirst começa nessa confusão. A Eva também explica por que decidiu contá-la no Facebook e, meio sem jeito, pede a quem se identifica que siga a página.</p>
+            <div class="story-episode-links">
+              <a href="https://www.youtube.com/watch?v=o0cnPDmu_Js">Assistir no YouTube</a>
+              <a href="https://www.facebook.com/61596153166622/posts/122117987451538438" hreflang="it">Ler no Facebook (em italiano)</a>
+            </div>
+          </div>
+        </li>
+        <li id="puntata-2">
+          <img class="story-thumbnail" src="../assets/facebook/coffee-break-episode-2.webp" width="80" height="45" alt="Eva e Leo conversam ao lado da cafeteira" loading="lazy">
+          <div class="story-episode-copy">
+            <h3>Episódio 2 · Tudo começou numa pausa para o café</h3>
+            <p>Numa pausa para o café, Eva conta ao Leo sobre as compras que ficaram na geladeira. Dessa conversa nasce a ideia do EatMeFirst.</p>
+            <div class="story-episode-links">
+              <a href="https://www.youtube.com/watch?v=E-5_G96gbmc">Assistir no YouTube</a>
+              <a href="https://www.facebook.com/permalink.php?story_fbid=pfbid02Xv2C2NvpUkCTzMb5BNNx7vZkMAhyRUqgtafdbwNcf31UCjD3ecGTqUGdBYAH2Xe1l&amp;id=61596153166622" hreflang="it">Ler no Facebook (em italiano)</a>
+            </div>
+          </div>
         </li>
       </ol>
+      <p><a href="https://www.youtube.com/playlist?list=PLOHnWOCtaViE">Assistir à série no YouTube</a></p>
     </section>
     <p><a href="facebook-diario.html">Ler também o diário com os outros posts</a></p>
   </main>
