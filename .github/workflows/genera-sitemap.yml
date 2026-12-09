@@ -1,0 +1,45 @@
+name: Genera sitemap pubblica
+
+on:
+  push:
+    branches: [genera-sitemap-pubblica]
+    paths: [.github/workflows/genera-sitemap.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Genera il file dalle pagine pubbliche
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from xml.etree import ElementTree as ET
+
+          base = 'https://tidyupofficial1-web.github.io/eatmefirst-site/'
+          namespace = 'http://www.sitemaps.org/schemas/sitemap/0.9'
+          languages = ('IT', 'EN', 'FR', 'DE', 'ES', 'PT', 'JA', 'AR')
+          public_pages = ('index.html', 'ortofirst.html', 'guide-eatmefirst.html', 'guida-ortofirst.html')
+          paths = [Path('sito-bozza', language, page) for language in languages for page in public_pages]
+          for path in paths:
+              if not path.is_file():
+                  raise SystemExit(f'Pagina pubblica mancante: {path}')
+          ET.register_namespace('', namespace)
+          root = ET.Element(f'{{{namespace}}}urlset')
+          for address in [base] + [base + path.as_posix() for path in paths]:
+              item = ET.SubElement(root, f'{{{namespace}}}url')
+              ET.SubElement(item, f'{{{namespace}}}loc').text = address
+          ET.indent(root)
+          ET.ElementTree(root).write('sitemap-pubblica.xml', encoding='utf-8', xml_declaration=True)
+          PY
+      - name: Salva la sitemap generata sul ramo di lavoro
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- sitemap-pubblica.xml
+          git diff --cached --check
+          git commit -m "Genera sitemap pubblica da GitHub Actions"
+          git push origin HEAD:refs/heads/genera-sitemap-pubblica
