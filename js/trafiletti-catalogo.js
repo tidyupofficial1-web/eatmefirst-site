@@ -1,5 +1,6 @@
 // [Paese, funzione, lingua, ID, negozio, titolo, commento o scadenza, link, località, etichetta, offerta e categoria facoltative]
 window.trafilettiCatalogo = [
+    ["IT", "spesa", "it", "loison-pasticceria", "Loison Pasticceri dal 1938", "Panettoni, biscotti e dolci artigianali", "", "https://shop.loison.com/", null, null, null, "pastry"],
     ['FR', 'carico', 'fr-FR', 'palais-ichi-mug-fr-20270101', 'Palais des Thés', 'Mug isotherme et matcha Ichi (30 g)', 'Jusqu’au 1ᵉʳ janvier 2027', 'https://www.palaisdesthes.com/fr/duo-matcha-mug.html', null, 'Voir le duo en boutique', {price: 33.50, currency: 'EUR', expiresAt: '2027-01-02T00:00:00+01:00'}, 'tea'],
     ["IT","carico","it","valserena-parmigiano","Caseificio Valserena","Parmigiano Reggiano di sola Bruna","","https://valserena.com/products/parmigiano-reggiano-24-mesi-solo-di-bruna%C2%AE-valserena",null,"Date un’occhiata al Parmigiano sul sito del caseificio",null,"dairy"],
     ["IT","semina","it","ingegnoli-principe-borghese","Fratelli Ingegnoli","Un pomodoro da tenere per l’inverno","Ci ha incuriosito il Principe Borghese. È un pomodoro piccolo con la punta, da provare sia in salsa sia essiccato.","https://www.ingegnoli.it/ita/sementi/sementi-da-orto/pomodori/pomodoro-principe-borghese.html","Milano","Date un’occhiata ai semi sul sito di Ingegnoli"],
