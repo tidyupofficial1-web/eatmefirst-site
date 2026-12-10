@@ -8,9 +8,9 @@
         fr: 'Découvrir la boutique', de: 'Zum Onlineshop',
         es: 'Echa un vistazo a la tienda', sv: 'Ta en titt i webbutiken'
     };
-    for (const [market, slot, language, id, shop, title, text, url, place, label, offer] of window.trafilettiCatalogo || []) {
+    for (const [market, slot, language, id, shop, title, text, url, place, label, offer, category] of window.trafilettiCatalogo || []) {
         const application = slot === 'semina' || slot === 'orto-agenda' ? 'orto' : 'eat';
-        (catalogs[application][market] ||= []).push({slot, language, id, shop, title, text, url, place, label: label || labels[language.split('-')[0]], offer});
+        (catalogs[application][market] ||= []).push({slot, language, id, shop, title, text, url, place, label: label || labels[language.split('-')[0]], offer, category});
     }
 
     const mount = document.querySelector('[data-trafiletto]');
@@ -45,23 +45,31 @@
         return {it: 'IT', fr: 'FR', de: 'DE', es: 'ES', sv: 'SE', ja: 'JP'}[preferences[0]?.split('-')[0]] || '';
     }
 
-    function recommendedShop(marketCode) {
-        const regional = (catalogs[area]?.[marketCode] || []).filter(shop => !shop.offer || Date.now() < Date.parse(shop.offer.expiresAt));
-        const direct = regional.filter(shop => (shop.slot || (area === 'orto' ? 'semina' : 'carico')) === slot);
-        const candidates = slot === 'semina' || !direct.length ? regional : direct;
+    function pickShop(candidates, key) {
         if (!candidates.length) return null;
         const browserLanguage = preferences[0]?.split('-')[0];
         const translated = candidates.filter(shop => shop.language.split('-')[0] === browserLanguage);
-        const matching = translated.length ? translated : candidates;
-        const offers = matching.filter(shop => shop.offer);
-        const choices = offers.length ? offers : matching;
-        const key = 'trafiletto:' + area + ':' + slot + ':' + marketCode;
+        const choices = translated.length ? translated : candidates;
         let saved = sessionPicks.get(key);
         try { saved ||= sessionStorage.getItem(key); } catch (_) {}
         const shop = choices.find(item => item.id === saved) || choices[Math.floor(Math.random() * choices.length)];
         sessionPicks.set(key, shop.id);
         try { sessionStorage.setItem(key, shop.id); } catch (_) {}
         return shop;
+    }
+
+    function recommendedShops(marketCode) {
+        const regional = catalogs[area]?.[marketCode] || [];
+        const key = 'trafiletto:' + area + ':' + slot + ':' + marketCode;
+        const offers = area === 'eat' && slot === 'carico'
+            ? regional.filter(shop => shop.offer && Date.now() < Date.parse(shop.offer.expiresAt))
+            : [];
+        const offer = pickShop(offers, key + ':offerta');
+        const editorial = regional.filter(shop => !shop.offer &&
+            (!offer || (shop.category && offer.category && shop.category !== offer.category && shop.shop !== offer.shop)));
+        const direct = editorial.filter(shop => shop.slot === slot);
+        const candidates = slot === 'semina' || !direct.length ? editorial : direct;
+        return [offer, pickShop(candidates, key)].filter(Boolean);
     }
 
     function market() {
@@ -97,8 +105,10 @@
         observer?.disconnect();
         visible.clear();
         mount.replaceChildren();
-        const shop = recommendedShop(next);
-        if (!shop) return;
+        for (const shop of recommendedShops(next)) appendCard(shop);
+    }
+
+    function appendCard(shop) {
         const card = document.createElement('article');
         card.className = 'trafiletto-negozio';
         card.dataset.shop = shop.id;
@@ -121,7 +131,9 @@
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
         link.addEventListener('click', () => count('clic', shop.id));
-        card.append(heading, description, source, link);
+        card.append(heading);
+        if (description.textContent) card.append(description);
+        card.append(source, link);
         mount.append(card);
         observer?.observe(card);
     }
