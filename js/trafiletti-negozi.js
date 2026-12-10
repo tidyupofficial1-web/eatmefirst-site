@@ -1,56 +1,24 @@
 (() => {
     'use strict';
 
-    const catalogs = {
-        eat: {
-            IT: [{
-                id: 'valserena-parmigiano', language: 'it',
-                title: 'Un Parmigiano da provare anche a scaglie',
-                shop: 'Caseificio Valserena', place: 'Gainago di Torrile (PR)',
-                text: 'Ci ha incuriosito questo Parmigiano Reggiano oltre 24 mesi fatto con latte di vacche di razza Bruna. Noi lo proveremmo a scaglie con qualche fetta di pera.',
-                label: 'Date un’occhiata al Parmigiano sul sito del caseificio',
-                url: 'https://valserena.com/products/parmigiano-reggiano-24-mesi-solo-di-bruna%C2%AE-valserena'
-            }]
-        },
-        orto: {
-            IT: [{
-                id: 'ingegnoli-principe-borghese', language: 'it',
-                title: 'Un pomodoro da tenere per l’inverno',
-                shop: 'Fratelli Ingegnoli', place: 'Milano',
-                text: 'Ci ha incuriosito il Principe Borghese. È un pomodoro piccolo con la punta, da provare sia in salsa sia essiccato.',
-                label: 'Date un’occhiata ai semi sul sito di Ingegnoli',
-                url: 'https://www.ingegnoli.it/ita/sementi/sementi-da-orto/pomodori/pomodoro-principe-borghese.html'
-            }],
-            SE: [{
-                id: 'runabergs-dina', language: 'sv',
-                title: 'En orange tomat att prova i odlingen',
-                shop: 'Runåbergs Fröer', place: 'Hjälteby',
-                text: 'Vi fastnade för Dina, en tidig orange tomat. Den gjorde oss nyfikna på att prova en annan färg bland sommarens tomater.',
-                label: 'Ta en titt på fröna hos Runåbergs Fröer',
-                url: 'https://www.runabergsfroer.se/?p=671'
-            }],
-            JP: [{
-                id: 'takii-orange-chika', language: 'ja',
-                title: '菜園にもう一色、オレンジのミニトマト',
-                shop: 'タキイ種苗', place: '京都市',
-                text: '気になったのは、鮮やかなオレンジ色のミニトマト「オレンジ千果」。赤い品種と一緒に育てて、食べ比べてみたくなりました。',
-                label: 'タキイのサイトで種を見る',
-                url: 'https://shop.takii.co.jp/shop/g/gC0000000382/'
-            }],
-            US: [{
-                id: 'baker-creek-black-cherry', language: 'en-US',
-                title: 'A cherry tomato with a different look',
-                shop: 'Baker Creek Heirloom Seeds', place: 'Mansfield, MO',
-                text: 'The dusky colour of Black Cherry caught our eye. We’d try it alongside a red cherry tomato to see how they compare straight from the vine.',
-                label: 'Take a look at the Black Cherry seeds',
-                url: 'https://www.rareseeds.com/products/tomato-black-cherry'
-            }]
-        }
+    const catalogs = {eat: {}, orto: {}};
+
+    const labels = {
+        it: 'Date un’occhiata al negozio', en: 'Take a look at the shop',
+        fr: 'Découvrir la boutique', de: 'Zum Onlineshop',
+        es: 'Echa un vistazo a la tienda', sv: 'Ta en titt i webbutiken'
     };
+    for (const [market, slot, language, id, shop, title, text, url, place, label, offer] of window.trafilettiCatalogo || []) {
+        const application = slot === 'semina' || slot === 'orto-agenda' ? 'orto' : 'eat';
+        (catalogs[application][market] ||= []).push({slot, language, id, shop, title, text, url, place, label: label || labels[language.split('-')[0]], offer});
+    }
 
     const mount = document.querySelector('[data-trafiletto]');
     if (!mount) return;
     const area = mount.dataset.trafiletto;
+    const slot = mount.dataset.funzione || (area === 'orto' ? 'semina' : 'carico');
+    const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
+    const sessionPicks = new Map();
     const country = area === 'orto' ? document.querySelector('#paese') : null;
     let countryEdited = false;
     const seen = new Set();
@@ -66,7 +34,7 @@
         : null;
 
     function browserMarket() {
-        for (const language of navigator.languages?.length ? navigator.languages : [navigator.language]) {
+        for (const language of preferences) {
             try {
                 const region = new Intl.Locale(language).region;
                 if (/^[A-Z]{2}$/.test(region || '')) return region;
@@ -74,14 +42,34 @@
                 continue;
             }
         }
-        return '';
+        return {it: 'IT', fr: 'FR', de: 'DE', es: 'ES', sv: 'SE', ja: 'JP'}[preferences[0]?.split('-')[0]] || '';
+    }
+
+    function recommendedShop(marketCode) {
+        const regional = (catalogs[area]?.[marketCode] || []).filter(shop => !shop.offer || Date.now() < Date.parse(shop.offer.expiresAt));
+        const direct = regional.filter(shop => (shop.slot || (area === 'orto' ? 'semina' : 'carico')) === slot);
+        const candidates = slot === 'semina' || !direct.length ? regional : direct;
+        if (!candidates.length) return null;
+        const browserLanguage = preferences[0]?.split('-')[0];
+        const translated = candidates.filter(shop => shop.language.split('-')[0] === browserLanguage);
+        const matching = translated.length ? translated : candidates;
+        const offers = matching.filter(shop => shop.offer);
+        const choices = offers.length ? offers : matching;
+        const key = 'trafiletto:' + area + ':' + slot + ':' + marketCode;
+        let saved = sessionPicks.get(key);
+        try { saved ||= sessionStorage.getItem(key); } catch (_) {}
+        const shop = choices.find(item => item.id === saved) || choices[Math.floor(Math.random() * choices.length)];
+        sessionPicks.set(key, shop.id);
+        try { sessionStorage.setItem(key, shop.id); } catch (_) {}
+        return shop;
     }
 
     function market() {
         const selected = country?.value.trim();
         if (!selected) return countryEdited ? '' : browserMarket();
         if (selected.toLowerCase() === 'sverige') return 'SE';
-        return window.countryCode?.(selected);
+        if (window.countryCode) return window.countryCode(selected);
+        return /^[a-z]{2}$/i.test(selected) ? selected.toUpperCase() : undefined;
     }
 
     function count(type, id) {
@@ -109,30 +97,33 @@
         observer?.disconnect();
         visible.clear();
         mount.replaceChildren();
-        for (const shop of catalogs[area]?.[next] || []) {
-            const card = document.createElement('article');
-            card.className = 'trafiletto-negozio';
-            card.dataset.shop = shop.id;
-            card.lang = shop.language;
-            card.dir = 'auto';
-            const heading = document.createElement('h2');
-            heading.textContent = shop.title;
-            const description = document.createElement('p');
-            description.textContent = shop.text;
-            const source = document.createElement('p');
-            const name = document.createElement('strong');
-            name.textContent = shop.shop;
-            source.append(name, ' · ' + shop.place);
-            const link = document.createElement('a');
-            link.textContent = shop.label;
-            link.href = shop.url;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.addEventListener('click', () => count('clic', shop.id));
-            card.append(heading, description, source, link);
-            mount.append(card);
-            observer?.observe(card);
-        }
+        const shop = recommendedShop(next);
+        if (!shop) return;
+        const card = document.createElement('article');
+        card.className = 'trafiletto-negozio';
+        card.dataset.shop = shop.id;
+        card.lang = shop.language;
+        card.dir = 'auto';
+        const heading = document.createElement('h2');
+        heading.textContent = shop.title;
+        const description = document.createElement('p');
+        description.textContent = shop.offer
+            ? new Intl.NumberFormat(shop.language, {style: 'currency', currency: shop.offer.currency}).format(shop.offer.price) + ' · ' + shop.text
+            : shop.text;
+        const source = document.createElement('p');
+        const name = document.createElement('strong');
+        name.textContent = shop.shop;
+        source.append(name);
+        if (shop.place) source.append(' · ' + shop.place);
+        const link = document.createElement('a');
+        link.textContent = shop.label;
+        link.href = shop.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.addEventListener('click', () => count('clic', shop.id));
+        card.append(heading, description, source, link);
+        mount.append(card);
+        observer?.observe(card);
     }
 
     function updateCountry() {
