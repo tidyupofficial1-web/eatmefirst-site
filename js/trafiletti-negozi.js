@@ -6,11 +6,12 @@
     const labels = {
         it: 'Date un’occhiata al negozio', en: 'Take a look at the shop',
         fr: 'Découvrir la boutique', de: 'Zum Onlineshop',
-        es: 'Echa un vistazo a la tienda', sv: 'Ta en titt i webbutiken'
+        es: 'Echa un vistazo a la tienda', sv: 'Ta en titt i webbutiken',
+        'pt-PT': 'Ver a loja', 'pt-BR': 'Visite a loja'
     };
     for (const [market, slot, language, id, shop, title, text, url, place, label, offer, category] of window.trafilettiCatalogo || []) {
         const application = slot === 'semina' || slot === 'orto-agenda' ? 'orto' : 'eat';
-        (catalogs[application][market] ||= []).push({slot, language, id, shop, title, text, url, place, label: label || labels[language.split('-')[0]], offer, category});
+        (catalogs[application][market] ||= []).push({slot, language, id, shop, title, text, url, place, label: label || labels[language] || labels[language.split('-')[0]], offer, category});
     }
 
     const mount = document.querySelector('[data-trafiletto]');
