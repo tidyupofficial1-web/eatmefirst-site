@@ -106,6 +106,28 @@
         observer?.disconnect();
         visible.clear();
         mount.replaceChildren();
+        // Approved language editions, independent of the browser country.
+        const teaser = mount.dataset.minnelea;
+        if (area === 'eat' && slot === 'carico' && teaser && Date.now() < Date.parse('2027-06-13T00:00:00+02:00')) {
+            const lang = document.documentElement.lang.split('-')[0].toLowerCase();
+            const card = document.createElement('article');
+            card.className = 'trafiletto-negozio';
+            card.dataset.shop = 'minnelea-' + lang;
+            card.lang = lang;
+            const source = document.createElement('strong');
+            source.textContent = mount.dataset.disclosure;
+            const link = document.createElement('a');
+            link.textContent = teaser;
+            link.href = '../../sito-bozza/negozi/' + lang.toUpperCase() + '/minnelea.html';
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.addEventListener('click', () => count('clic', card.dataset.shop));
+            const p = document.createElement('p');
+            p.append(link);
+            card.append(source, p);
+            mount.append(card);
+            observer?.observe(card);
+        }
         for (const shop of recommendedShops(next)) appendCard(shop);
     }
 
