@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://tidyupofficial1-web.github.io/eatmefirst-site/sitemap.xml
+Sitemap: https://tidyupofficial1-web.github.io/eatmefirst-site/sitemap-lingue.xml
