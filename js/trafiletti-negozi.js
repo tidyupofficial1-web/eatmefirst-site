@@ -106,6 +106,15 @@
         observer?.disconnect();
         visible.clear();
         mount.replaceChildren();
+        if (mount.dataset.farmText && document.documentElement.lang.split('-')[0] === 'it' &&
+            Date.now() < Date.parse('2027-06-15T00:00:00+02:00')) {
+            appendCard({
+                id: 'farmzillo-it-' + slot, language: 'it', shop: 'Farmzillo',
+                title: mount.dataset.farmTitle, text: mount.dataset.farmText,
+                place: 'Spazio gratuito · Italia', label: 'Scopri il progetto →',
+                url: 'https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/IT/farmzillo.html'
+            });
+        }
         // Approved language editions, independent of the browser country.
         const teaser = mount.dataset.minnelea;
         if (area === 'eat' && slot === 'carico' && teaser && Date.now() < Date.parse('2027-06-13T00:00:00+02:00')) {
