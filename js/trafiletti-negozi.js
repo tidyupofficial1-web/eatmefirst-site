@@ -137,6 +137,17 @@
             mount.append(card);
             observer?.observe(card);
         }
+        const ad = mount.dataset;
+        if (area === 'eat' && ad.lekkerMarkets?.split(' ').includes(next) &&
+            Date.now() < Date.parse('2027-06-15T00:00:00+02:00')) {
+            const language = document.documentElement.lang.split('-')[0].toLowerCase();
+            appendCard({
+                id: 'lekkerhoning-' + language + '-' + slot, language, shop: 'Lekkerhoning',
+                title: ad.lekkerTitle, text: ad.lekkerText, place: ad.lekkerLabel,
+                label: ad.lekkerLink + ' →',
+                url: '../../sito-bozza/negozi/' + language.toUpperCase() + '/lekkerhoning.html#' + ad.lekkerSection
+            });
+        }
         for (const shop of recommendedShops(next)) appendCard(shop);
     }
 
