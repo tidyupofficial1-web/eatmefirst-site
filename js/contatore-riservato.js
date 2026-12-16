@@ -10,6 +10,7 @@
         navigator.doNotTrack === '1' || navigator.globalPrivacyControl === true) return;
 
     const isOrto = area === 'app-ortofirst';
+    const nutural = area === 'sito-pubblico' && location.pathname === '/eatmefirst-site/sito-bozza/negozi/IT/nutural-world.html';
     const isConsultation = area === 'consultazione-orto';
     const channels = new Set(['facebook', 'youtube', 'email-circoli']);
     const params = new URLSearchParams(location.search);
@@ -29,8 +30,8 @@
             ? 'https://ortofirst.goatcounter.com/count'
             : 'https://eatmefirst.goatcounter.com/count';
         script.dataset.goatcounterSettings = JSON.stringify({
-            path: isOrto ? '/menu' : '/' + area,
-            title: isOrto ? 'Menu OrtoFirst' : isConsultation ? 'Ricerca OrtoFirst' : area,
+            path: nutural ? location.pathname : isOrto ? '/menu' : '/' + area,
+            title: nutural ? 'Nutural World IT' : isOrto ? 'Menu OrtoFirst' : isConsultation ? 'Ricerca OrtoFirst' : area,
             referrer,
             no_session: isChannelTest,
             no_events: true

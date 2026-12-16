@@ -115,6 +115,16 @@
                 url: 'https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/IT/farmzillo.html'
             });
         }
+        if (area === 'eat' && slot === 'scarico' && document.documentElement.lang.split('-')[0] === 'it' &&
+            Date.now() < Date.parse('2027-06-16T00:00:00+02:00')) {
+            appendCard({
+                id: 'nutural-world-it-scarico', language: 'it', shop: 'Nutural World',
+                title: 'Due fette di pane di ieri e una pera matura?',
+                text: 'Tosta il pane, spalma un velo di burro di pistacchio croccante Nutural World e aggiungi qualche fettina di pera. Una colazione per due, senza sprecare nulla.',
+                place: 'Spazio gratuito · Italia', label: 'Scopri la ricetta e il prodotto →',
+                url: '../../sito-bozza/negozi/IT/nutural-world.html'
+            });
+        }
         // Approved language editions, independent of the browser country.
         const teaser = mount.dataset.minnelea;
         if (area === 'eat' && slot === 'carico' && teaser && Date.now() < Date.parse('2027-06-13T00:00:00+02:00')) {
