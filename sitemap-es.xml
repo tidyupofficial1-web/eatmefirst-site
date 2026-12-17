@@ -1059,5 +1059,15 @@
     <xhtml:link rel="alternate" hreflang="ja" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/JA/video-youtube.html" />
     <xhtml:link rel="alternate" hreflang="ar" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/AR/video-youtube.html" />
   </url>
-<url><loc>https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/ES/minnelea.html</loc><xhtml:link rel="alternate" hreflang="it" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/IT/minnelea.html"/><xhtml:link rel="alternate" hreflang="de" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/DE/minnelea.html"/><xhtml:link rel="alternate" hreflang="es" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/ES/minnelea.html"/><xhtml:link rel="alternate" hreflang="fr" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/FR/minnelea.html"/><xhtml:link rel="alternate" hreflang="en" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/EN/minnelea.html"/></url>
+  <url>
+    <loc>https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/ES/minnelea.html</loc>
+    <xhtml:link rel="alternate" hreflang="it" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/IT/minnelea.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/DE/minnelea.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/ES/minnelea.html" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/FR/minnelea.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/EN/minnelea.html" />
+  </url>
+  <url>
+    <loc>https://tidyupofficial1-web.github.io/eatmefirst-site/sito-bozza/negozi/ES/semillas-las-huertas.html</loc>
+  </url>
 </urlset>
