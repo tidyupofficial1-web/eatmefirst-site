@@ -151,3 +151,8 @@
 .advice-people article { padding: 0; }
 .advice-person { display: block; height: 100%; padding: 1.15rem; color: inherit; text-decoration: none; }
 .advice-person img { display: block; margin-block-end: .5rem; }
+
+/* International OrtoFirst cards and paired calls to action */
+.advice-menu-card + .advice-menu-card{margin-top:.75rem}
+.home-actions{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}
+@media(max-width:560px){.home-actions{width:100%;flex-direction:column;align-items:stretch}.home-actions .button{width:100%}}
