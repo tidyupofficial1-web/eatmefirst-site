@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-502G/Eiv2I3+LG9ZAWSoKbos/T/A65uyLASBRNabew0='; style-src 'sha256-hAGtE//fV64thbwVlFzy5MyR55M4ZmSjBu/SzKyZr20='; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>EatMeFirst · Migrazione dati</title>
+<style>:root{color-scheme:light;--green:#235b45;--line:#d6e0d9;--ink:#172a20;--muted:#52665a;--bg:#f4f7f3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:32px 18px 48px}header{margin-bottom:20px}header span{font-size:14px;font-weight:700;color:var(--green)}h1{font-size:clamp(27px,5vw,39px);line-height:1.15;letter-spacing:-.03em;margin:8px 0 12px}h2{font-size:20px;line-height:1.3;margin:0 0 12px}p{margin:8px 0 16px}section{border:1px solid var(--line);border-radius:16px;padding:22px;background:#fff;margin:16px 0}section section{padding:10px}button{background:var(--green);color:white;border:0;border-radius:9px;padding:13px 18px;font:inherit;font-weight:650;cursor:pointer;margin:8px 0}button:disabled{opacity:.48;cursor:not-allowed}a{color:var(--green);font-weight:650}input[type=file]{display:block;max-width:100%;margin:8px 0 16px;padding:10px;border:1px solid var(--line);border-radius:8px}fieldset{border:1px solid var(--line);border-radius:11px;padding:14px;margin:12px 0;min-width:0}legend{font-weight:700;padding:0 6px}label{display:block;font-weight:600}.check{display:flex;align-items:flex-start;gap:8px;margin:16px 0}.check input,fieldset input{margin-top:5px;accent-color:var(--green)}fieldset label{display:flex;gap:8px;margin:8px 0;font-weight:400}.detail{font-size:14px;color:var(--muted);margin:0 0 8px;overflow-wrap:anywhere}#status:not(:empty){border-radius:10px;padding:12px 15px;background:#e8f1eb;white-space:pre-wrap;overflow-wrap:anywhere}#status.error{background:#ffefeb;color:#802c1a}footer{font-size:13px;color:var(--muted);margin-top:24px}[hidden]{display:none!important}:focus-visible{outline:3px solid #68a88a;outline-offset:3px}
+</style>
+
+</head>
+<body>
+<main>
+<header><span>EatMeFirst</span><h1 id="title">Trasferisci i tuoi dati</h1><p id="subtitle"></p></header>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="export" hidden>
+<h2 id="export-title">1. Salva una copia</h2><p id="export-info"></p><button id="export-button" type="button">Scarica copia</button>
+<p id="export-count"></p><p><a id="transfer-link" href="https://eatmefirst.alticino.it/eatmefirst-site/migrazione-dati/">Apri la migrazione su Alticino</a></p>
+</section>
+<section id="import" hidden>
+<h2 id="import-title">1. Carica la copia da GitHub</h2>
+<p id="import-info"></p><label for="source-file" id="source-label">File della vecchia app</label><input id="source-file" type="file" accept=".json,application/json">
+<div id="comparison" hidden><h2 id="compare-title">2. Confronta i dati</h2><p id="compare-info"></p><div id="groups"></div><button id="prepare-button" type="button">Scarica il file di recupero</button></div>
+<div id="verify" hidden><h2 id="verify-title">3. Verifica la copia di sicurezza</h2><p id="verify-info"></p><label for="verify-file" id="verify-label">Seleziona il file di recupero appena scaricato</label><input id="verify-file" type="file" accept=".json,application/json">
+<label class="check"><input id="confirm-check" type="checkbox"><span id="confirm-label">Ho chiuso le altre schede dell'app e conserverò entrambe le copie.</span></label>
+<button id="apply-button" type="button" disabled>Trasferisci i dati</button></div>
+</section>
+<section id="restore" hidden>
+<h2 id="restore-title">Ripristino di emergenza</h2><p id="restore-info"></p><label for="restore-file" id="restore-label">File di recupero</label><input id="restore-file" type="file" accept=".json,application/json"><button id="restore-button" type="button" disabled>Ripristina Alticino com'era prima</button>
+</section>
+<footer id="privacy">I file rimangono sul dispositivo. Nessun dato viene inviato a un server.</footer>
+</main>
+<script>/* EatMeFirst: migration-only, no network, no source writes. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.EMFMigration=api;})(globalThis,function(){
+'use strict';
+const OLD='https://tidyupofficial1-web.github.io', NEW='https://eatmefirst.alticino.it';
+const MARK='eatmefirst_migrazione_in_corso_v1';
+const GROUPS=Object.freeze({
+ pantry:['eat_dispensa_locale','emf_dispensa','eat_lista_spesa_v1','eat_spesa_locale','emf_spesa','eat_cose_da_fare_v1','eat_bacheca_notes_v1','eat_catalogo_prodotti_v1','eat_storico_operazioni_v1','eat_dati_metadati_v1','eat_previsioni_consumi_v1','eat_ubicazioni_personalizzate_v1','eat_categorie_personalizzate_v1','eat_ultimo_scarico_annullabile_v1'],
+ garden:['eat_dispensa_orto_it_v1','eat_agenda_orto_it_v1'],
+ agenda:['eat_agenda_personale_it_v1'],
+ wardrobe:['guardaroba-capi','guardaroba-locali','guardaroba-ubicazioni','guardaroba-riordino'],
+ profile:['eatmefirst_username','eat_user_name','eat_questionario_bozza_it_v1','eat_backup_firma_dispositivo_it_v1'],
+ preferences:['eat_ultima_ubicazione','eat_ultima_categoria','eat_ultima_sottocategoria','eat_ultimo_fornitore','eat_hide_max_carico','eat_hide_menu_guide','eat_eva_welcome_closed','emf_nascondi_intro_inventario','hide_leo_banner_utilita_it','hide_leo_banner_statistiche','eat_backup_spiegazione_nascosta_it_v1','emf_inventario_modifica_guida_v1','eatmefirst_ultima_app_it']
+});
+const ARCHIVE=['eat_backup_precedente_v1','eat_storico_transazione_v1','eatmefirst_consent','eatmefirst_consent_date','eatmefirst_terms_version','eatmefirst_terms_accepted_at','eat_terms_accepted','eatmefirst_consent_de','eatmefirst_consent_en','eatmefirst_consent_es','eatmefirst_consent_fr','eatmefirst_expiry_date','eatmefirst_menu_spots_v1','eatmefirst_analytics_consent_v1',... [5,20,45,90,110].map(n=>'eatmefirst_msg_'+n+'_visto')];
+// Pending prize and license records may contain credentials; excluded, never changed.
+const EXCLUDED=['eat_lemon_dispositivo_test_v1','eat_premio_richiesta_v1',MARK];
+const ACTIVE=Object.values(GROUPS).flat();
+const known=new Set([...ACTIVE,...ARCHIVE]);
+const ownKey=k=>known.has(k)||/^emf_ar_intro_[a-z0-9_-]{1,60}$/i.test(k);
+const ownPrefix=k=>/^(eat_|eatmefirst_|emf_|guardaroba-)/.test(k);
+const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+const canon=v=>JSON.stringify(v===undefined?null:v);
+const sorted=o=>Object.fromEntries(Object.keys(o).sort().map(k=>[k,o[k]]));
+const safeOrigin=o=>o===OLD||o===NEW;
+const date=()=>new Date().toISOString();
+function eq(a,b){return canon(sorted(a))===canon(sorted(b))}
+function scan(store){
+ const data=Object.create(null), ignored=[], excluded=[];
+ for(let i=0;i<store.length;i++){
+  const k=store.key(i); if(typeof k!=='string') continue;
+  if(EXCLUDED.includes(k)){if(k!==MARK)excluded.push(k);continue;}
+  if(ownKey(k)){const v=store.getItem(k);if(v!==null)data[k]=v;}
+  else if(ownPrefix(k)) ignored.push(k);
+ }
+ return {data:sorted(data),unknown:[...new Set(ignored)].sort(),excluded:[...new Set(excluded)].sort()};
+}
+function snapshot(store,origin){
+ if(!safeOrigin(origin))throw Error('Invalid origin');
+ const one=scan(store),two=scan(store);
+ if(canon(one)!==canon(two))throw Error('Storage changed during snapshot. Close other app tabs.');
+ return {origin,created:date(),...one};
+}
+function validateSnapshot(s){
+ if(!obj(s)||!safeOrigin(s.origin)||!Number.isFinite(Date.parse(s.created))||!obj(s.data)||!Array.isArray(s.unknown)||!Array.isArray(s.excluded))throw Error('Invalid snapshot');
+ if(Object.keys(s.data).some(k=>!ownKey(k)||typeof s.data[k]!=='string'))throw Error('Unrecognized storage key or value');
+ if(s.unknown.some(k=>typeof k!=='string'||!ownPrefix(k)||ownKey(k)||EXCLUDED.includes(k))||s.excluded.some(k=>!EXCLUDED.includes(k)||k===MARK))throw Error('Invalid snapshot inventory');
+ return s;
+}
+async function digest(v){
+ const bytes=new TextEncoder().encode(canon(v));
+ const sum=await crypto.subtle.digest('SHA-256',bytes);
+ return Array.from(new Uint8Array(sum),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function seal(kind,payload){const base={format:'EatMeFirst-migration',version:1,kind,payload};return {...base,sha256:await digest(base)}}
+async function open(file,kind){
+ if(!obj(file)||file.format!=='EatMeFirst-migration'||file.version!==1||file.kind!==kind||typeof file.sha256!=='string')throw Error('Unrecognized migration file');
+ const base={format:file.format,version:file.version,kind:file.kind,payload:file.payload};
+ if(await digest(base)!==file.sha256)throw Error('File checksum mismatch');
+ if(kind==='snapshot')validateSnapshot(file.payload);
+ else if(kind==='recovery')validateRecovery(file.payload);
+ else throw Error('Unsupported file');
+ return file.payload;
+}
+const take=(data,keys)=>Object.fromEntries(keys.map(k=>[k,Object.hasOwn(data,k)?data[k]:null]));
+const present=o=>Object.values(o).some(v=>v!==null);
+const arrays=new Set(['eat_dispensa_locale','emf_dispensa','eat_lista_spesa_v1','eat_spesa_locale','emf_spesa','eat_cose_da_fare_v1','eat_bacheca_notes_v1','eat_catalogo_prodotti_v1','eat_storico_operazioni_v1','eat_agenda_personale_it_v1','guardaroba-capi','guardaroba-locali','guardaroba-riordino']);
+const jsonObj=new Set(['eat_dati_metadati_v1','eat_previsioni_consumi_v1','eat_categorie_personalizzate_v1','eat_ultimo_scarico_annullabile_v1','eat_questionario_bozza_it_v1']);
+function cleanObject(v,depth=0){if(depth>80)throw Error('Data nesting too deep');if(v&&typeof v==='object'){for(const k of Object.keys(v)){if(['__proto__','prototype','constructor'].includes(k))throw Error('Forbidden field');cleanObject(v[k],depth+1)}}}
+function validValue(k,v){
+ if(v===null)return true;
+ try{
+  if(arrays.has(k)||jsonObj.has(k)||['eat_ubicazioni_personalizzate_v1','eat_dispensa_orto_it_v1','eat_agenda_orto_it_v1','guardaroba-ubicazioni'].includes(k)){
+   const x=JSON.parse(v);cleanObject(x);
+   const records=a=>Array.isArray(a)&&a.every(obj);
+   if(arrays.has(k)){
+    if(!records(x))return false;
+    if(['eat_lista_spesa_v1','eat_cose_da_fare_v1','eat_bacheca_notes_v1'].includes(k)&&x.some(r=>!Number.isSafeInteger(r.id)||r.id<0))return false;
+    if(k==='eat_storico_operazioni_v1'&&(x.length>15||x.some(r=>typeof r.id!=='string'||!Array.isArray(r.cambiamenti))))return false;
+    if(k==='guardaroba-riordino'&&x.some(r=>typeof r.id!=='string'||typeof r.name!=='string'||(r.quantity!=null&&(!Number.isSafeInteger(r.quantity)||r.quantity<1))))return false;
+    if(k==='guardaroba-capi'&&x.some(r=>r.quantity!==undefined&&(!Number.isSafeInteger(r.quantity)||r.quantity<1)))return false;
+   }else if(jsonObj.has(k)){
+    if(!obj(x))return false;
+    if(k==='eat_dati_metadati_v1'&&(typeof x.dataset!=='string'||!x.dataset||typeof x.revisione!=='string'||!x.revisione||!Array.isArray(x.precedenti)||x.precedenti.some(v=>typeof v!=='string')||(x.modificato_il!==null&&!Number.isFinite(Date.parse(x.modificato_il)))))return false;
+    if(k==='eat_categorie_personalizzate_v1'&&(!Array.isArray(x.gruppi)||!Array.isArray(x.prodotti)||x.gruppi.some(g=>!obj(g)||typeof g.nome!=='string'||!Array.isArray(g.sottocategorie)||g.sottocategorie.some(v=>typeof v!=='string'))))return false;
+    if(k==='eat_previsioni_consumi_v1'&&(x.versione!==1||typeof x.iniziato!=='string'||!Array.isArray(x.giorni)||x.giorni.some(g=>!obj(g)||typeof g.data!=='string'||!Array.isArray(g.prodotti))))return false;
+   }
+   else if(k==='eat_ubicazioni_personalizzate_v1'){if(!Array.isArray(x)||!x.every(a=>typeof a==='string'))return false;}
+   else if(k==='eat_dispensa_orto_it_v1'){if(!obj(x)||!records(x.scorte)||!records(x.acquisti))return false;}
+   else if(k==='eat_agenda_orto_it_v1'){if(!(records(x)||(obj(x)&&records(x.events)&&Array.isArray(x.categories))))return false;}
+   else if(k==='guardaroba-ubicazioni'){if(!(records(x)||(obj(x)&&records(x.places)&&Array.isArray(x.extraColors))))return false;}
+  }
+  return true;
+ }catch{return false;}
+}
+function pending(s){
+ if(s.data.eat_storico_transazione_v1)return true;
+ if(s.data.eat_backup_precedente_v1){try{return JSON.parse(s.data.eat_backup_precedente_v1).stato==='in_corso'}catch{return true}}
+ return false;
+}
+function compare(src,dst){
+ validateSnapshot(src);validateSnapshot(dst);
+ return Object.entries(GROUPS).map(([id,keys])=>{
+  const a=take(src.data,keys),b=take(dst.data,keys);
+  const bad=Object.keys(a).filter(k=>!validValue(k,a[k]));
+  let state=bad.length?'invalid':eq(a,b)?'same':!present(a)?'destination-only':!present(b)?'source-only':'conflict';
+  return {id,state,source:a,destination:b,invalid:bad};
+ });
+}
+function makePlan(src,dst,choices){
+ if(src.origin!==OLD||dst.origin!==NEW)throw Error('Use original GitHub snapshot and Alticino destination');
+ if(src.unknown.length||dst.unknown.length)throw Error('Unrecognized application keys: stop and request a migration update');
+ if(pending(src)||pending(dst))throw Error('Interrupted application operation; recover it in the original app first');
+ const before=take(dst.data,ACTIVE),after={...before};
+ const summary=compare(src,dst);
+ for(const g of summary){
+  if(g.state==='invalid')throw Error('Unrecognized data format in '+g.id);
+  if(g.state==='source-only')Object.assign(after,g.source);
+  else if(g.state==='conflict'){
+   if(!['source','destination'].includes(choices[g.id]))throw Error('Choose a version for '+g.id);
+   if(choices[g.id]==='source')Object.assign(after,g.source);
+  }
+ }
+ return {source:src,destination:dst,choices:{...choices},before,after,created:date()};
+}
+function validateRecovery(r){
+ if(!obj(r)||!obj(r.choices)||!Number.isFinite(Date.parse(r.created)))throw Error('Invalid recovery file');
+ const check=makePlan(r.source,r.destination,r.choices);
+ if(!obj(r.before)||!obj(r.after)||!eq(r.before,check.before)||!eq(r.after,check.after))throw Error('Recovery plan mismatch');
+ return r;
+}
+function activeNow(store){return Object.fromEntries(ACTIVE.map(k=>[k,store.getItem(k)]))}
+function put(store,k,v){if(v===null)store.removeItem(k);else store.setItem(k,v);if(store.getItem(k)!==v)throw Error('Write verification failed: '+k);}
+function order(from,to){return ACTIVE.filter(k=>from[k]!==to[k]).sort((a,b)=>(to[a]?.length||0)-(from[a]?.length||0)-((to[b]?.length||0)-(from[b]?.length||0)))}
+function write(store,from,to){for(const k of order(from,to)){if(store.getItem(k)!==from[k])throw Error('Concurrent edit, stopped: '+k);put(store,k,to[k]);}if(!eq(activeNow(store),to))throw Error('Read-back verification failed');}
+function apply(store,r,hash){
+ validateRecovery(r);
+ if(store.getItem(MARK)!==null)throw Error('Interrupted migration: use verified recovery file');
+ const now=snapshot(store,NEW);
+ if(!eq(now.data,r.destination.data)||canon(now.unknown)!==canon(r.destination.unknown)||canon(now.excluded)!==canon(r.destination.excluded))throw Error('Destination changed since preview; prepare a new recovery file');
+ if(!/^[a-f0-9]{64}$/.test(hash))throw Error('Missing verified recovery file');
+ put(store,MARK,hash);
+ try{write(store,r.before,r.after);put(store,MARK,null);}
+ catch(e){
+  try{const current=activeNow(store);if(ACTIVE.some(k=>current[k]!==r.before[k]&&current[k]!==r.after[k]))throw Error('Concurrent edit');write(store,current,r.before);put(store,MARK,null);}
+  catch{throw Error('Migration interrupted. Keep the recovery file; use Restore on this page.');}
+  throw Error('Migration cancelled; original destination restored. '+e.message);
+ }
+ return activeNow(store);
+}
+function restore(store,r,hash){
+ validateRecovery(r);
+ const marker=store.getItem(MARK);
+ if(marker&&marker!==hash)throw Error('Select the recovery file for the interrupted operation');
+ const cur=activeNow(store);
+ if(ACTIVE.some(k=>cur[k]!==r.before[k]&&cur[k]!==r.after[k]))throw Error('New edits detected; do not overwrite. Export current data and contact support.');
+ if(!marker)put(store,MARK,hash);
+ try{write(store,cur,r.before);put(store,MARK,null);}catch{throw Error('Restore incomplete. Keep recovery file and retry; no automatic deletion.');}
+ return activeNow(store);
+}
+return {OLD,NEW,MARK,GROUPS,ACTIVE,ARCHIVE,EXCLUDED,snapshot,seal,open,compare,makePlan,apply,restore,validateSnapshot,pending,validValue};
+});
+
+
+(function(){
+'use strict';
+const M=window.EMFMigration;
+if(new URLSearchParams(location.search).get('collaudo')!=='1'||![M.OLD,M.NEW].includes(location.origin))return;
+const source=location.origin===M.OLD;
+const prefix='__emf_qa_live_20261225_v1:';
+const actual=window.localStorage;
+const keys=()=>Array.from({length:actual.length},(_,i)=>actual.key(i)).filter(k=>k?.startsWith(prefix)).map(k=>k.slice(prefix.length));
+const mem={get length(){return keys().length},key:i=>keys()[i]??null,getItem:k=>actual.getItem(prefix+k),setItem:(k,v)=>actual.setItem(prefix+k,v),removeItem:k=>actual.removeItem(prefix+k)};
+window.qaStorage=mem;
+// Test-format envelopes are rejected by the normal production migration.
+window.qaMigration={...M,
+ seal:async(kind,payload)=>{const f=await M.seal(kind,payload);return {...f,format:'EatMeFirst-QA-only'}},
+ open:async(f,kind)=>{if(f?.format!=='EatMeFirst-QA-only')throw Error('Only synthetic QA files allowed');return M.open({...f,format:'EatMeFirst-migration'},kind)}
+};
+const j=JSON.stringify;
+const data={
+ eat_dispensa_locale:j([{nome:'PASTA QA',pezzi_rimanenti:3,foto:'data:image/png;base64,TEST',_emf_id:'qa',_emf_rev:'r1'}]),
+ eat_lista_spesa_v1:j([{id:1,text:'PANE QA'}]),
+ eat_cose_da_fare_v1:j([{id:2,text:'FARE QA'}]),
+ eat_bacheca_notes_v1:j([{id:3,text:'NOTA QA'}]),
+ eat_catalogo_prodotti_v1:j([{nome:'Prodotto QA'}]),
+ eat_storico_operazioni_v1:j([]),
+ eat_dati_metadati_v1:j({dataset:'QA',revisione:'R1',precedenti:[],modificato_il:'2026-12-24T00:00:00.000Z'}),
+ eat_previsioni_consumi_v1:j({versione:1,iniziato:'2026-12-24',giorni:[]}),
+ eat_ubicazioni_personalizzate_v1:j(['Cantina QA']),
+ eat_categorie_personalizzate_v1:j({gruppi:[{nome:'Gruppo QA',sottocategorie:['Sub']}],prodotti:[]}),
+ eat_dispensa_orto_it_v1:j({scorte:[{nome:'Semi QA'}],acquisti:[]}),
+ eat_agenda_orto_it_v1:j({events:[{name:'Orto QA'}],categories:['Ortaggi']}),
+ eat_agenda_personale_it_v1:j([{name:'Compleanno QA'}]),
+ 'guardaroba-capi':j([{name:'Cappotto QA',quantity:2}]),
+ 'guardaroba-locali':j([{name:'Casa QA'}]),
+ 'guardaroba-ubicazioni':j({places:[],extraColors:['blu']}),
+ 'guardaroba-riordino':j([{id:'qa-r',name:'Riordino QA',quantity:1}]),
+ eat_questionario_bozza_it_v1:j({funzioni:['prova']}),
+ eatmefirst_username:'Utente QA',
+ eat_backup_precedente_v1:j({stato:'completato',prima:{}}),
+ eatmefirst_consent:'QA synthetic consent',
+ eat_lemon_dispositivo_test_v1:'FAKE-LICENSE-NOT-EXPORTED'
+};
+const dest={eat_dispensa_locale:j([{nome:'RISO QA',pezzi_rimanenti:2}]),eatmefirst_consent:'QA destination consent'};
+const expected=source?data:dest;
+function reset(){keys().forEach(k=>mem.removeItem(k));for(const [k,v] of Object.entries(expected))mem.setItem(k,v)}
+if(!mem.length)reset();
+const span=document.querySelector('header span');span.textContent='EatMeFirst · COLLAUDO — SOLO DATI FITTIZI';
+const link=document.getElementById('transfer-link');link.href='https://eatmefirst.alticino.it/eatmefirst-site/migrazione-dati/?collaudo=1';
+const panel=document.createElement('section'),title=document.createElement('h2'),desc=document.createElement('p'),btn=document.createElement('button'),result=document.createElement('p');
+title.textContent='Collaudo isolato';desc.textContent='Usa solo chiavi con prefisso '+prefix+' e file QA incompatibili con la procedura reale. Nessun dato normale viene letto o scritto. Origine: '+location.origin;
+btn.type='button';btn.textContent='Verifica dati sintetici';result.setAttribute('role','status');
+btn.addEventListener('click',()=>{
+ const exact=(obj,ks)=>ks.every(k=>mem.getItem(k)===(obj[k]??null));
+ const orig=exact(expected,[...new Set([...Object.keys(expected),...M.ACTIVE])]);
+ if(source){result.textContent=orig?'PASS — originale sintetico intatto; '+keys().length+' chiavi.':'FAIL — originale QA diverso';}
+ else{
+  const kept=dest.eat_dispensa_locale===mem.getItem('eat_dispensa_locale');
+  const transferred=M.ACTIVE.filter(k=>!M.GROUPS.pantry.includes(k)&&k in data);
+  const copied=exact(data,transferred);
+  const untouched=mem.getItem('eatmefirst_consent')===dest.eatmefirst_consent;
+  const noMarker=mem.getItem(M.MARK)===null;
+  const fullSource=exact(data,M.ACTIVE)&&untouched&&noMarker;
+  result.textContent=orig&&noMarker?'PASS — situazione QA iniziale/ripristinata':kept&&copied&&untouched&&noMarker?'PASS — conflitto conservato e '+transferred.length+' chiavi trasferite byte per byte; consenso e origine intatti':fullSource?'PASS — versione sorgente completa trasferita byte per byte; consenso locale intatto':'FAIL — stato QA non previsto';
+ }
+});
+panel.append(title,desc,btn,result);document.querySelector('main').append(panel);
+})();
+
+'use strict';
+(()=>{
+const M=window.qaMigration||window.EMFMigration,$=id=>document.getElementById(id);
+const localStorage=window.qaStorage||window.localStorage;
+const it=(navigator.language||'it').toLowerCase().startsWith('it');
+const t=(i,e)=>it?i:e; const text=(id,i,e)=>$(id).textContent=t(i,e);
+document.documentElement.lang=it?'it':'en';
+const strings={
+ title:['Trasferisci i tuoi dati','Transfer your data'],
+ 'export-title':['1. Salva una copia','1. Save a copy'],
+ 'export-button':['Scarica copia','Download copy'],
+ 'transfer-link':['Apri la migrazione su Alticino','Open migration on Alticino'],
+ 'import-title':['1. Carica la copia da GitHub','1. Load your GitHub copy'],
+ 'source-label':['File della vecchia app','Old app file'],
+ 'compare-title':['2. Confronta i dati','2. Compare data'],
+ 'prepare-button':['Scarica il file di recupero','Download recovery file'],
+ 'verify-title':['3. Verifica la copia di sicurezza','3. Verify the recovery copy'],
+ 'verify-label':['Seleziona il file di recupero appena scaricato','Select the recovery file you just saved'],
+ 'confirm-label':["Ho chiuso le altre schede dell'app e conserverò entrambe le copie.","I closed the other app tabs and will keep both copies."],
+ 'apply-button':['Trasferisci i dati','Transfer data'],
+ 'restore-title':['Ripristino di emergenza','Emergency recovery'],
+ 'restore-label':['File di recupero','Recovery file'],
+ 'restore-button':["Ripristina Alticino com’era prima","Restore Alticino to its previous state"],
+ privacy:['I file rimangono sul dispositivo. Nessun dato viene inviato a un server. Conserva i file in un luogo privato: possono contenere dati personali.','Files stay on your device. Nothing is sent to a server. Keep files private: they may contain personal data.']
+};for(const [id,p] of Object.entries(strings))text(id,...p);
+const origin=location.origin;
+let src,dst,plan,recovery,verified,restoreFile,busy=false;
+const status=(s,error=false)=>{$('status').textContent=s;$('status').classList.toggle('error',error);};
+const say=(i,e,error=false)=>status(t(i,e),error);
+const reason=e=>status(t('Operazione non eseguita: ','Operation not completed: ')+e.message,true);
+function download(file,tag){const b=new Blob([JSON.stringify(file)],{type:'application/json'});const u=URL.createObjectURL(b);const link=document.createElement('a');link.href=u;link.download='EatMeFirst-'+tag+'-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(u),15000);}
+async function read(input){const f=input.files[0];if(!f)throw Error('No file selected');if(f.size>64*1024*1024)throw Error('File exceeds 64 MB');return JSON.parse(await f.text());}
+function invalidate(){plan=recovery=verified=undefined;$('verify').hidden=true;$('verify-file').value='';$('confirm-check').checked=false;$('apply-button').disabled=true;}
+const groupNames={pantry:['Dispensa, spesa, storico e note','Pantry, shopping, history and notes'],garden:['OrtoFirst','OrtoFirst'],agenda:['Agenda personale','Personal agenda'],wardrobe:['Guardaroba','Wardrobe'],profile:['Profilo e bozza questionario','Profile and questionnaire draft'],preferences:['Preferenze','Preferences']};
+const keyNames={
+ eat_dispensa_locale:['Dispensa','Pantry'],emf_dispensa:['Dispensa (versione precedente)','Pantry (legacy)'],eat_lista_spesa_v1:['Lista spesa','Shopping list'],eat_spesa_locale:['Spesa locale','Local shopping'],emf_spesa:['Spesa (versione precedente)','Shopping (legacy)'],eat_cose_da_fare_v1:['Cose da fare','To-do list'],eat_bacheca_notes_v1:['Note','Notes'],eat_catalogo_prodotti_v1:['Catalogo','Catalogue'],eat_storico_operazioni_v1:['Storico','History'],eat_dispensa_orto_it_v1:['Scorte e acquisti orto','Garden inventory and purchases'],eat_agenda_orto_it_v1:['Agenda orto','Garden agenda'],eat_agenda_personale_it_v1:['Agenda personale','Personal agenda'],'guardaroba-capi':['Capi e oggetti','Items'],'guardaroba-locali':['Locali','Rooms'],'guardaroba-ubicazioni':['Ubicazioni e colori','Locations and colours'],'guardaroba-riordino':['Riordino','Reorder list'],eat_questionario_bozza_it_v1:['Questionario','Questionnaire']};
+function describe(raw){
+ if(raw===null)return t('assente','absent');
+ try{const x=JSON.parse(raw);if(Array.isArray(x))return x.length+' '+t('voci','records');if(x&&Array.isArray(x.events))return x.events.length+' '+t('eventi','events');if(x&&Array.isArray(x.scorte))return x.scorte.length+' '+t('scorte','stock')+' / '+x.acquisti?.length+' '+t('acquisti','purchases');}catch{}
+ return t('presente','present');
+}
+const names={same:['Identici','Identical'],'destination-only':['Solo su Alticino: mantenuti','Only on Alticino: kept'],'source-only':['Solo su GitHub: trasferiti','Only on GitHub: copied'],conflict:['Entrambe le versioni contengono dati diversi. Non vengono sommate automaticamente.','Both versions contain different data. No automatic merging.'],invalid:['Formato non riconosciuto: trasferimento bloccato.','Unrecognized format: transfer blocked.']};
+function render(){
+ $('groups').replaceChildren();invalidate();
+ for(const g of M.compare(src,dst)){
+  const box=document.createElement('fieldset'),l=document.createElement('legend'),p=document.createElement('p');l.textContent=t(...groupNames[g.id]);p.className='detail';p.textContent=t(...names[g.state]);box.append(l,p);
+  if(g.state==='conflict'){
+   const d=document.createElement('p');d.className='detail';d.textContent=t('Dati presenti in ','Stored entries in ')+Object.values(g.source).filter(v=>v!==null).length+' '+t('chiavi GitHub e ','GitHub keys and ')+Object.values(g.destination).filter(v=>v!==null).length+' '+t('chiavi Alticino. Entrambe le versioni saranno salvate nel file di recupero.','Alticino keys. Both versions will be saved in the recovery file.');box.append(d);
+   const detail=document.createElement('details'),head=document.createElement('summary');head.textContent=t('Differenze per archivio','Differences by data store');detail.append(head);
+   for(const k of Object.keys(g.source))if(g.source[k]!==g.destination[k]){
+    const row=document.createElement('p');row.className='detail';row.textContent=(keyNames[k]?t(...keyNames[k]):k)+': GitHub '+describe(g.source[k])+' · Alticino '+describe(g.destination[k]);detail.append(row);
+   }
+   box.append(detail);
+   for(const [value,i,e] of [['destination','Mantieni i dati di Alticino','Keep Alticino data'],['source','Usa i dati di GitHub (sostituisce questo gruppo)','Use GitHub data (replaces this group)']]){
+    const label=document.createElement('label'),input=document.createElement('input');input.type='radio';input.name=g.id;input.value=value;input.addEventListener('change',invalidate);label.append(input,document.createTextNode(t(i,e)));box.append(label);
+   }
+  }$('groups').append(box);
+ }
+ $('comparison').hidden=false;
+ const unknown=[...new Set([...src.unknown,...dst.unknown])];
+ if(unknown.length)status(t('Chiavi non riconosciute: richiesta assistenza prima di importare. ','Unrecognized keys: contact support before importing. ')+unknown.join(', '),true);
+ else if(M.pending(src)||M.pending(dst))say('È presente un salvataggio interrotto. Recuperalo nella app originale, poi ricrea la copia.','An interrupted app operation exists. Recover it in the original app, then create a fresh copy.',true);
+ else say('Copia letta. Controlla ogni sezione.','Copy loaded. Review every section.');
+}
+function checkApply(){ $('apply-button').disabled=!(verified&&$('confirm-check').checked&&!busy); }
+$('confirm-check').addEventListener('change',checkApply);
+$('export-button').addEventListener('click',async()=>{if(busy)return;busy=true;try{
+ const snap=M.snapshot(localStorage,origin);const f=await M.seal('snapshot',snap);download(f,'dati');
+ $('export-count').textContent=t('Chiavi applicative salvate: ','App data keys saved: ')+Object.keys(snap.data).length;
+ if(!Object.keys(snap.data).length)say('Nessun dato rilevato: verifica di essere nel browser e profilo originali.','No data detected: check the original browser and profile.',true);
+ else if(snap.unknown.length)say('Copia delle chiavi conosciute scaricata. Alcune chiavi non sono riconosciute: non procedere prima di chiedere assistenza.','Known keys exported. Some keys are unrecognized; seek help before proceeding.',true);
+ else if(snap.excluded.length)say('Copia scaricata. Licenze o richieste in corso restano sul vecchio browser; contatta assistenza per trasferirle.','Copy downloaded. Licenses or pending requests remain in the old browser; contact support to transfer them.');
+ else say('Download avviato. Conserva la copia e non cancellare i dati originali.','Download started. Keep the copy and do not clear your old data.');
+}catch(e){reason(e)}finally{busy=false}});
+$('source-file').addEventListener('change',async()=>{if(busy)return;busy=true;invalidate();$('comparison').hidden=true;src=undefined;try{
+ const file=await read($('source-file'));src=await M.open(file,'snapshot');
+ if(src.origin!==M.OLD)throw Error('Select the file exported from GitHub');
+ if(!Object.keys(src.data).length)throw Error('No source data: use the original browser');
+ dst=M.snapshot(localStorage,origin);render();
+}catch(e){src=undefined;reason(e)}finally{busy=false}});
+$('prepare-button').addEventListener('click',async()=>{if(busy||!src)return;busy=true;try{
+ const choices={};for(const [id] of Object.entries(M.GROUPS)){const a=document.querySelector('input[name="'+id+'"]:checked');if(a)choices[id]=a.value;}
+ const now=M.snapshot(localStorage,origin);if(JSON.stringify(now.data)!==JSON.stringify(dst.data)||JSON.stringify(now.unknown)!==JSON.stringify(dst.unknown)||JSON.stringify(now.excluded)!==JSON.stringify(dst.excluded)){dst=now;render();throw Error('Destination changed: review again');}
+ plan=M.makePlan(src,dst,choices);recovery=await M.seal('recovery',plan);download(recovery,'recupero');
+ $('verify').hidden=false;verified=undefined;$('verify-file').value='';$('confirm-check').checked=false;checkApply();
+ say('Salva il file di recupero: contiene le due versioni. Selezionalo di nuovo per verificarlo.','Save the recovery file: it contains both versions. Select it again to verify.');
+}catch(e){reason(e)}finally{busy=false;checkApply()}});
+$('verify-file').addEventListener('change',async()=>{if(busy||!recovery)return;busy=true;verified=undefined;try{
+ const f=await read($('verify-file'));await M.open(f,'recovery');if(f.sha256!==recovery.sha256)throw Error('Different recovery file');
+ verified=f;say('File di recupero verificato. Puoi procedere.','Recovery file verified. You can proceed.');
+}catch(e){reason(e)}finally{busy=false;checkApply()}});
+async function locked(fn){if(!navigator.locks)throw Error('Use an updated browser with Web Locks support');return navigator.locks.request('eatmefirst-migration',{ifAvailable:true},async lock=>{if(!lock)throw Error('Migration is open in another tab');return fn();});}
+$('apply-button').addEventListener('click',async()=>{if(busy||!verified||!$('confirm-check').checked)return;busy=true;checkApply();try{
+ const file=verified,p=await M.open(file,'recovery');await locked(()=>M.apply(localStorage,p,file.sha256));
+ say('Trasferimento verificato. Conserva il file di recupero e controlla i dati nelle app Alticino. I dati GitHub e le versioni non scelte rimangono conservati.','Transfer verified. Keep the recovery file and check the Alticino apps. GitHub data and unselected versions remain preserved.');
+ invalidate();$('comparison').hidden=true;$('source-file').value='';src=undefined;
+}catch(e){reason(e);invalidate()}finally{busy=false;checkApply()}});
+$('restore-file').addEventListener('change',async()=>{if(busy)return;busy=true;restoreFile=undefined;$('restore-button').disabled=true;try{const f=await read($('restore-file'));await M.open(f,'recovery');restoreFile=f;$('restore-button').disabled=false;say('File valido. Il ripristino non procede se rileva modifiche nuove.','Valid file. Recovery stops if newer edits are detected.');}catch(e){reason(e)}finally{busy=false}});
+$('restore-button').addEventListener('click',async()=>{if(busy||!restoreFile)return;if(!confirm(t('Ripristinare la situazione precedente su Alticino? Chiudi prima tutte le altre schede.','Restore the previous Alticino data? Close all other app tabs first.')))return;busy=true;try{const f=restoreFile,p=await M.open(f,'recovery');await locked(()=>M.restore(localStorage,p,f.sha256));say('Ripristino verificato.','Recovery verified.');restoreFile=undefined;$('restore-button').disabled=true;invalidate();$('comparison').hidden=true;src=undefined;}catch(e){reason(e)}finally{busy=false}});
+window.addEventListener('storage',()=>{if(!busy&&src){invalidate();$('comparison').hidden=true;$('source-file').value='';src=undefined;say('Dati modificati in un’altra scheda. Chiudi le altre schede e seleziona di nuovo il file.','Data changed in another tab. Close other tabs and select the file again.',true);}});
+if(!window.crypto?.subtle||![M.OLD,M.NEW].includes(origin)){say('Apri questa pagina dal dominio HTTPS ufficiale o dalla vecchia app GitHub. Nessun dato modificato.','Open this page from the official HTTPS domain or the old GitHub app. No data changed.',true);return;}
+$('export').hidden=false;
+if(origin===M.OLD){
+ text('subtitle','Vecchia app GitHub: scarica i tuoi dati dal browser che usavi abitualmente.','Old GitHub app: export data from the browser you originally used.');
+ text('export-info','Chiudi le altre schede dell’app. Salva la copia gratuita e apri Alticino. Non cancellare i dati originali.','Close other app tabs. Save the free copy and open Alticino. Do not clear original data.');
+}else{
+ text('subtitle','Alticino: confronta e trasferisci i dati della vecchia app.','Alticino: compare and transfer your old app data.');
+ text('export-title','Salva anche una copia dei dati attuali','Save a copy of current data as well');
+ text('export-info','Puoi conservare una copia separata dei dati già presenti su Alticino.','You can save a separate copy of the data already on Alticino.');
+ $('transfer-link').hidden=true;$('import').hidden=false;$('restore').hidden=false;
+ text('import-info','Usa soltanto il file generato dal tuo browser GitHub. Il trasferimento è gratuito.','Only use the file generated by your own GitHub browser. Transfer is free.');
+ text('compare-info','Se entrambe le versioni contengono dati diversi, scegli quale usare per ogni gruppo. Le due copie originali restano nel file di recupero. Nessuna unione automatica di record.','If both versions have different data, choose which to use for each group. Both originals remain in the recovery file. No automatic merging of records.');
+ text('verify-info','Prima di qualsiasi modifica, seleziona il file di recupero appena scaricato. Conserva anche il file GitHub originale.','Before any write, select the recovery file just downloaded. Keep the original GitHub file too.');
+ text('restore-info','Se il trasferimento si interrompe, scegli il file di recupero. Il ripristino non sovrascrive nuove modifiche.','If migration is interrupted, select the recovery file. Restore does not overwrite new edits.');
+ if(localStorage.getItem(M.MARK))say('Trasferimento interrotto: usa il file di recupero prima di continuare.','Interrupted transfer: use the recovery file before continuing.',true);
+}
+})();
+
+</script></body></html>
